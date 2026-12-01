@@ -8,7 +8,9 @@ const {
 
 const decimal = /[0-9][0-9_]*/
 const exponent = /[eE][+-]?[0-9_]+/
-const hex_exponent = /[pP][+-]?[0-9a-fA-F_]+/
+const hex_prefix = /0[xX]_*/
+const hex_digits = /[0-9a-fA-F](?:_*[0-9a-fA-F])*/
+const hex_exponent = /_*[pP][+-]?[0-9](?:_*[0-9])*/
 
 
 module.exports = (hashSuffix = /##?/) => {
@@ -16,11 +18,15 @@ module.exports = (hashSuffix = /##?/) => {
   return {
 
   float: _ => magic_hash(
-    seq(
-      decimal,
-      choice(
-        seq(/\.[0-9_]+/, optional(exponent)),
-        exponent,
+    choice(
+      seq(
+        decimal,
+        choice(seq(/\.[0-9_]+/, optional(exponent)), exponent),
+      ),
+      seq(
+        hex_prefix,
+        hex_digits,
+        choice(seq('.', hex_digits, optional(hex_exponent)), hex_exponent),
       ),
     ),
   ),
@@ -50,13 +56,7 @@ module.exports = (hashSuffix = /##?/) => {
   _binary_literal: _ => magic_hash(/0[bB][01_]+/),
   _octal_literal: _ => magic_hash(/0[oO][0-7]+/),
 
-  _hex_literal: _ => magic_hash(
-    seq(
-      /0[xX][0-9a-fA-F_]+/,
-      optional(/\.[0-9a-fA-F_]+/),
-      optional(hex_exponent),
-    )
-  ),
+  _hex_literal: _ => magic_hash(seq(hex_prefix, hex_digits)),
 
   integer: $ => choice(
     ...(hashSuffix ? [$._sized_integer] : []),

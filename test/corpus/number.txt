@@ -99,12 +99,12 @@ a = 0xFp3
       (variable)
       (match
         (literal
-          (integer))))
+          (float))))
     (bind
       (variable)
       (match
         (literal
-          (integer))))))
+          (float))))))
 
 ================================================================================
 number: float
