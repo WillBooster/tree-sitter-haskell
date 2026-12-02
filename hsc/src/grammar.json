@@ -363,13 +363,22 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "--+"
-              },
-              "named": false,
-              "value": "--"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "--"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "---+"
+                  },
+                  "named": false,
+                  "value": "--"
+                }
+              ]
             },
             {
               "type": "SYMBOL",
@@ -409,6 +418,10 @@
                   {
                     "type": "STRING",
                     "value": "^"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "$"
                   }
                 ]
               },
@@ -429,12 +442,7 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "PATTERN",
-                "value": "--+"
-              },
-              "named": false,
+              "type": "STRING",
               "value": "--"
             },
             {
@@ -453,6 +461,10 @@
                   {
                     "type": "STRING",
                     "value": "^"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "$"
                   }
                 ]
               },

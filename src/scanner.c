@@ -2670,7 +2670,9 @@ static void take_cpp_line(Env *env) {
 // Comments
 // --------------------------------------------------------------------------------------------------------
 
-static bool comment_haddock(Env *env, uint32_t i) {
+static bool comment_haddock(Env *env, uint32_t i, bool block) {
+  if (peek(env, i) == ' ' && peek(env, i + 1) == '$') return true;
+  if (block && peek(env, i) == '$') return true;
   while (not_eof(env)) {
     int32_t c = peek(env, i++);
     if (c == '|' || c == '^') return true;
@@ -2681,7 +2683,7 @@ static bool comment_haddock(Env *env, uint32_t i) {
 
 static Symbol start_comment(Env *env, bool block) {
   if (block ? char0(env, '#') : symop_char(peek0(env))) return FAIL;
-  bool haddock = comment_haddock(env, 0);
+  bool haddock = valid(env, block ? START_HADDOCK_BLOCK : START_HADDOCK_LINE) && comment_haddock(env, 0, block);
   Symbol sym = block
     ? (haddock ? START_HADDOCK_BLOCK : START_COMMENT_BLOCK)
     : (haddock ? START_HADDOCK_LINE : START_COMMENT_LINE);
@@ -2691,10 +2693,10 @@ static Symbol start_comment(Env *env, bool block) {
   return finish(sym, "start_comment");
 }
 
-static bool next_line_haddock(Env *env) {
-  uint32_t i = 2;
-  while (peek(env, i) == '-') i++;
-  return comment_haddock(env, i);
+static bool continues_line_comment(Env *env, bool haddock) {
+  if (!line_comment_herald(env)) return false;
+  if (peek(env, 2) == '-') return !haddock;
+  return haddock ? !seq(env, "-- $") : !comment_haddock(env, 2, false);
 }
 
 static void inline_comment(Env *env) {
@@ -2710,7 +2712,7 @@ static void inline_comment(Env *env) {
       advance_while(env, 0, is_space_or_tab);
       reset_lookahead(env);
     }
-  } while (line_comment_herald(env) && (haddock || !next_line_haddock(env)));
+  } while (continues_line_comment(env, haddock));
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Nested comment delimiters and escaped newlines share one cursor.

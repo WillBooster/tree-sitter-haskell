@@ -421,3 +421,29 @@ d = 4
       (match
         (literal
           (integer))))))
+
+================================================================================
+comment: named documentation chunks retain their boundaries
+================================================================================
+
+-- Ordinary
+-- $intro
+-- First paragraph
+-- $usage
+-- | table row
+--- separator
+f = 1
+{-$details
+Nested information
+-}
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (comment (content))
+  (haddock (content))
+  (haddock (content))
+  (comment (content))
+  (declarations
+    (bind (variable) (match (literal (integer))))
+    (haddock (content))))
