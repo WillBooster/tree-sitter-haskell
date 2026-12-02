@@ -2670,7 +2670,9 @@ static void take_cpp_line(Env *env) {
 // Comments
 // --------------------------------------------------------------------------------------------------------
 
-static bool comment_haddock(Env *env, uint32_t i) {
+static bool comment_haddock(Env *env, uint32_t i, bool block) {
+  if (peek(env, i) == ' ' && peek(env, i + 1) == '$') return true;
+  if (block && peek(env, i) == '$') return true;
   while (not_eof(env)) {
     int32_t c = peek(env, i++);
     if (c == '|' || c == '^') return true;
@@ -2681,7 +2683,7 @@ static bool comment_haddock(Env *env, uint32_t i) {
 
 static Symbol start_comment(Env *env, bool block) {
   if (block ? char0(env, '#') : symop_char(peek0(env))) return FAIL;
-  bool haddock = comment_haddock(env, 0);
+  bool haddock = valid(env, block ? START_HADDOCK_BLOCK : START_HADDOCK_LINE) && comment_haddock(env, 0, block);
   Symbol sym = block
     ? (haddock ? START_HADDOCK_BLOCK : START_COMMENT_BLOCK)
     : (haddock ? START_HADDOCK_LINE : START_COMMENT_LINE);
@@ -2691,10 +2693,19 @@ static Symbol start_comment(Env *env, bool block) {
   return finish(sym, "start_comment");
 }
 
-static bool next_line_haddock(Env *env) {
-  uint32_t i = 2;
-  while (peek(env, i) == '-') i++;
-  return comment_haddock(env, i);
+static bool continues_line_comment(Env *env, bool haddock) {
+  if (haddock) return seq(env, "--") && peek(env, 2) != '-' && !seq(env, "-- $");
+  return line_comment_herald(env) && (peek(env, 2) == '-' || !comment_haddock(env, 2, false));
+}
+
+static bool haddock_indent(int32_t c) {
+  return is_space_char_or_tab(c) || c == '\v' || c == '\f' || c == '\r';
+}
+
+static void consume_comment_newline(Env *env) {
+  int32_t end = PEEK;
+  S_ADVANCE;
+  if (end == '\r' && PEEK == '\n') S_ADVANCE;
 }
 
 static void inline_comment(Env *env) {
@@ -2702,15 +2713,14 @@ static void inline_comment(Env *env) {
   do {
     take_line(env);
     MARK("inline comment");
-    int32_t newline = PEEK;
-    S_ADVANCE;
-    if (haddock && newline == '\r' && PEEK == '\n') S_ADVANCE;
+    if (haddock) consume_comment_newline(env);
+    else S_ADVANCE;
     reset_lookahead(env);
     if (haddock) {
-      advance_while(env, 0, is_space_or_tab);
+      advance_while(env, 0, haddock_indent);
       reset_lookahead(env);
     }
-  } while (line_comment_herald(env) && (haddock || !next_line_haddock(env)));
+  } while (continues_line_comment(env, haddock));
 }
 
 // code-gauge-allow functionCognitiveComplexity -- Nested comment delimiters and escaped newlines share one cursor.
@@ -3118,12 +3128,25 @@ static Symbol newline_post(Env *env) {
   return res;
 }
 
+static void skip_layout_comment(Env *env, bool haddock) {
+  take_line(env);
+  if (haddock && not_eof(env)) consume_comment_newline(env);
+}
+
+static Lexed lex_after_comment(Env *env, bool beginning_of_line, bool *after_haddock) {
+  if (*after_haddock && continues_line_comment(env, true)) return LLineComment;
+  Lexed end = lex(env, beginning_of_line);
+  *after_haddock = end == LLineComment && peek(env, 2) != '-' && comment_haddock(env, 2, false);
+  return end;
+}
+
 /**
  * Repeatedly lex lookahead until encountering something that is neither a comment nor CPP, skipping whitespace and
  * newlines in between.
  */
 // code-gauge-allow functionNcss -- Newline lookahead retains shared layout state across token alternatives.
 static void newline_lookahead(Env *env, Newline *newline) {
+  bool after_haddock = false;
   for (;;) {
     // Using `peek0` to look for whitespace requires the lookahead buffer to have been reset immediately before this
     // statement – so before the call to this function or at the end of the for loop body.
@@ -3131,6 +3154,7 @@ static void newline_lookahead(Env *env, Newline *newline) {
     // skip extras.
     switch (peek0(env)) {
       NEWLINE_CASES:
+        if (peek0(env) == '\n') after_haddock = false;
         skip_over(env, 0);
         newline->indent = 0;
         break;
@@ -3139,12 +3163,12 @@ static void newline_lookahead(Env *env, Newline *newline) {
         newline->indent += 8 - newline->indent % 8;
         break;
       default:
-        if (is_space_char(peek0(env))) {
+        if (is_space_char(peek0(env)) || (after_haddock && peek0(env) == '\v')) {
           skip_over(env, 0);
           newline->indent++;
           break;
         }
-        newline->end = lex(env, newline->indent == 0);
+        newline->end = lex_after_comment(env, newline->indent == 0, &after_haddock);
         dbg("newline token: %s\n", token_names[newline->end]);
         // Newlines without extras are only safe if `lex` didn't advance the lexer over non-whitespace.
         newline->unsafe |= !no_lookahead(env);
@@ -3165,7 +3189,7 @@ static void newline_lookahead(Env *env, Newline *newline) {
             break;
           case LLineComment:
             newline->indent = 0;
-            take_line(env);
+            skip_layout_comment(env, after_haddock);
             break;
           case LCppElse:
             cpp_else(env, false);

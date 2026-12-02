@@ -31,7 +31,7 @@ The fork's main differences from upstream 0.23.1 are:
 - **Comment scanning**: comments and Haddock nodes expose a named `content` child, preserving body whitespace and excluding outer delimiters.
   Empty block comments such as `{--}` terminate at their closing delimiter and preserve following code.
   An ordinary line comment does not absorb a following marked Haddock comment.
-  Unmarked continuation lines remain in their preceding Haddock block, including space or tab indentation and LF or CRLF newlines.
+  A named chunk starts at `-- $name` or `{-$name`. A line Haddock includes subsequent `--` lines after horizontal whitespace, including symbol-led table rows. A blank line, a `---` prefix, or a new `-- $` chunk ends the block.
   First-column ordinary comments combine with LF line endings.
   CRLF and indented ordinary comments remain separate comment nodes.
 - **`test/corpus/varsym.txt`**: the expected recovery tree for the invalid `f = a | a` input matches this generator; the input still reports an error.
