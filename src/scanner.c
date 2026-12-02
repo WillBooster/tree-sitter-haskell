@@ -2694,9 +2694,8 @@ static Symbol start_comment(Env *env, bool block) {
 }
 
 static bool continues_line_comment(Env *env, bool haddock) {
-  if (!line_comment_herald(env)) return false;
-  if (peek(env, 2) == '-') return !haddock;
-  return haddock ? !seq(env, "-- $") : !comment_haddock(env, 2, false);
+  if (haddock) return seq(env, "--") && peek(env, 2) != '-' && !seq(env, "-- $");
+  return line_comment_herald(env) && (peek(env, 2) == '-' || !comment_haddock(env, 2, false));
 }
 
 static void inline_comment(Env *env) {
@@ -2709,7 +2708,7 @@ static void inline_comment(Env *env) {
     if (haddock && newline == '\r' && PEEK == '\n') S_ADVANCE;
     reset_lookahead(env);
     if (haddock) {
-      advance_while(env, 0, is_space_or_tab);
+      advance_while(env, 0, is_space_char_or_tab);
       reset_lookahead(env);
     }
   } while (continues_line_comment(env, haddock));
