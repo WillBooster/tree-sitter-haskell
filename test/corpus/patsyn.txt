@@ -282,6 +282,7 @@ pattern A <- a `A.A` a
           (variable)
           (infix_id
             (qualified
-              (module)
+              (module
+                (module_id))
               (constructor)))
           (variable))))))

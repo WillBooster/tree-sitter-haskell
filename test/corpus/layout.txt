@@ -1100,7 +1100,8 @@ a = a
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (bind
       (variable)
@@ -1119,7 +1120,8 @@ a = a
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (bind
       (variable)
@@ -1137,7 +1139,8 @@ layout: indented module keyword, binds further left
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (bind
       (variable)
@@ -1157,7 +1160,8 @@ a = a
 
 (haskell
   (header
-    (module)
+    (module
+      (module_id))
     (exports))
   (declarations
     (bind
@@ -1213,7 +1217,8 @@ instance A
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (comment)
   (cpp)
   (declarations
@@ -2289,7 +2294,8 @@ a = a
 (haskell
   (comment)
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (bind
       (variable)
@@ -2308,10 +2314,12 @@ import A
 (haskell
   (pragma)
   (header
-    (module))
+    (module
+      (module_id)))
   (imports
     (import
-      (module))))
+      (module
+        (module_id)))))
 
 ================================================================================
 layout: newline, pragma, module, import
@@ -2326,10 +2334,12 @@ import A
 (haskell
   (pragma)
   (header
-    (module))
+    (module
+      (module_id)))
   (imports
     (import
-      (module))))
+      (module
+        (module_id)))))
 
 ================================================================================
 layout: function starting with special token
@@ -2490,7 +2500,8 @@ a = a
 (haskell
   (comment)
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (bind
       (variable)
@@ -2970,7 +2981,8 @@ module A (A (..)) where
   (pragma)
   (cpp)
   (header
-    (module)
+    (module
+      (module_id))
     (exports
       (export
         (name)
@@ -3004,10 +3016,12 @@ import A
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (imports
     (import
-      (module))))
+      (module
+        (module_id)))))
 
 ================================================================================
 layout: brace layout after comment

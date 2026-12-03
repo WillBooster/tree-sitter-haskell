@@ -81,7 +81,9 @@ following = 1
       (variable)
       (match
         (qualified
-          (module)
+          (module
+            (module_id)
+            (module_id))
           (constructor))))
     (bind
       (variable)

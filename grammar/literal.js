@@ -87,9 +87,5 @@ module.exports = (hashSuffix = /##?/) => {
     $._number,
   ),
 
-  _unit_cons: $ => $.unit,
-
-  _tuple_cons: $ => $.prefix_tuple,
-
 }
 }

@@ -428,7 +428,8 @@ type family A a = (r :: A) | r -> a where
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (type_family
       (name)
@@ -722,7 +723,9 @@ type family A where
         (equation
           (apply
             (qualified
-              (module)
+              (module
+                (module_id)
+                (module_id))
               (name))
             (variable))
           (variable))
@@ -730,7 +733,9 @@ type family A where
           (infix_chain
             (variable)
             (qualified
-              (module)
+              (module
+                (module_id)
+                (module_id))
               (operator))
             (variable))
           (variable))))))
@@ -749,7 +754,9 @@ type instance a A.A.++ a = a
     (type_instance
       (apply
         (qualified
-          (module)
+          (module
+            (module_id)
+            (module_id))
           (name))
         (variable))
       (variable))
@@ -757,7 +764,9 @@ type instance a A.A.++ a = a
       (infix_chain
         (variable)
         (qualified
-          (module)
+          (module
+            (module_id)
+            (module_id))
           (operator))
         (variable))
       (variable))))

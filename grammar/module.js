@@ -35,9 +35,13 @@ module.exports = (extensions = true) => ({
   // module names
   // ------------------------------------------------------------------------
 
-  _qualifying_module: _ => token(/(?:[\p{Lu}\p{Lt}][\pL\p{Mn}\pN_']*\.)+/),
+  _modid: $ => alias($.name, $.module_id),
 
-  module: _ => token(prec(-1, /[\p{Lu}\p{Lt}][\pL\p{Mn}\pN_']*(?:\.[\p{Lu}\p{Lt}][\pL\p{Mn}\pN_']*)*/)),
+  _modid_prefix: $ => prec('qualifying-module', seq($._modid, $._any_tight_dot)),
+
+  _qualifying_module: $ => repeat1($._modid_prefix),
+
+  module: $ => seq(repeat($._modid_prefix), $._modid),
 
   // ------------------------------------------------------------------------
   // import/export

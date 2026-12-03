@@ -28,6 +28,7 @@ module.exports = {
     $._conids_ticked,
     $._conop,
     $._op_ticked,
+    $._modid,
 
     // ------------------------------------------------
     // operator
@@ -86,8 +87,6 @@ module.exports = {
 
     $._number,
     $._stringly,
-    $._unit_cons,
-    $._tuple_cons,
     $._universal,
 
     // ------------------------------------------------

@@ -73,13 +73,16 @@ type A = 'A.A.A
       (name)
       (promoted
         (qualified
-          (module)
+          (module
+            (module_id))
           (constructor))))
     (type_synonym
       (name)
       (promoted
         (qualified
-          (module)
+          (module
+            (module_id)
+            (module_id))
           (constructor))))))
 
 ================================================================================
@@ -134,7 +137,9 @@ type A = (A.A.->)
       (name)
       (prefix_id
         (qualified
-          (module)
+          (module
+            (module_id)
+            (module_id))
           (operator))))))
 
 ================================================================================
@@ -286,7 +291,9 @@ type A = A A.A.:++ A
       (infix_chain
         (name)
         (qualified
-          (module)
+          (module
+            (module_id)
+            (module_id))
           (constructor_operator))
         (name)))))
 
@@ -324,7 +331,8 @@ type A = A 'A.:++ A
         (name)
         (promoted
           (qualified
-            (module)
+            (module
+              (module_id))
             (constructor_operator)))
         (name)))))
 
@@ -344,7 +352,8 @@ type A = A `A.A` A
         (name)
         (infix_id
           (qualified
-            (module)
+            (module
+              (module_id))
             (name)))
         (name)))))
 
@@ -480,7 +489,8 @@ type A = A :++ A A ': A (A A a) : '[] ':++ A `A.A` '[]
         (name)
         (infix_id
           (qualified
-            (module)
+            (module
+              (module_id))
             (name)))
         (promoted
           (empty_list))))))
@@ -660,7 +670,8 @@ type role (A.>>) nominal nominal
       (type_role))
     (role_annotation
       (qualified
-        (module)
+        (module
+          (module_id))
         (name))
       (type_role)
       (type_role)
@@ -671,7 +682,8 @@ type role (A.>>) nominal nominal
     (role_annotation
       (prefix_id
         (qualified
-          (module)
+          (module
+            (module_id))
           (operator)))
       (type_role)
       (type_role))))
@@ -1137,7 +1149,9 @@ type A = (A.A.->.)
       (name)
       (prefix_id
         (qualified
-          (module)
+          (module
+            (module_id)
+            (module_id))
           (operator))))))
 
 ================================================================================

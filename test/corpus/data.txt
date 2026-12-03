@@ -1070,7 +1070,8 @@ data A = a `A.A` a => A
               (variable)
               (infix_id
                 (qualified
-                  (module)
+                  (module
+                    (module_id))
                   (name)))
               (variable)))
           (prefix

@@ -28,8 +28,8 @@ module.exports = (hash = '#', magicHash = true) => ({
 
   _qual_dot: $ => seq($._cond_qual_dot, '.'),
   _tight_dot: $ => seq($._cond_tight_dot, '.'),
-  _any_tight_dot: $ => choice($._qual_dot, $._tight_dot),
   _prefix_dot: $ => seq($._cond_prefix_dot, '.'),
+  _any_tight_dot: $ => choice($._qual_dot, $._tight_dot),
   _any_prefix_dot: $ => choice($._qual_dot, $._prefix_dot),
 
   _tight_at: $ => seq($._cond_tight_at, '@'),

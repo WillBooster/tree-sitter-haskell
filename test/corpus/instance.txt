@@ -404,7 +404,8 @@ instance A.A a
     (instance
       (apply
         (qualified
-          (module)
+          (module
+            (module_id))
           (name))
         (variable)))))
 

@@ -58,7 +58,8 @@ module A where
   (pragma)
   (pragma)
   (header
-    (module)))
+    (module
+      (module_id))))
 
 ================================================================================
 pragma: after module
@@ -72,7 +73,8 @@ a = a
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (pragma)
   (declarations
     (bind
@@ -96,14 +98,17 @@ a = a
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (pragma)
   (imports
     (import
-      (module))
+      (module
+        (module_id)))
     (pragma)
     (import
-      (module))
+      (module
+        (module_id)))
     (pragma))
   (declarations
     (bind
@@ -125,15 +130,19 @@ import A
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (imports
     (import
-      (module))
+      (module
+        (module_id)))
     (pragma)
     (import
-      (module))
+      (module
+        (module_id)))
     (import
-      (module))))
+      (module
+        (module_id)))))
 
 ================================================================================
 pragma: instance overlap
@@ -164,7 +173,8 @@ a = a
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (pragma)
   (declarations
     (bind
@@ -308,7 +318,8 @@ a = a
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (pragma)
   (declarations
     (bind

@@ -3887,6 +3887,21 @@
     }
   },
   {
+    "type": "module",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "module_id",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "module_export",
     "named": true,
     "fields": {
@@ -6106,7 +6121,7 @@
     "named": false
   },
   {
-    "type": "module",
+    "type": "module_id",
     "named": true
   },
   {

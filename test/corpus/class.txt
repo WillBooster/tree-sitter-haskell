@@ -437,7 +437,8 @@ class A
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (class
       (name))))

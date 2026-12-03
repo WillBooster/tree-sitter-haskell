@@ -85,7 +85,8 @@ type A = (?a :: A.A, A)
         (implicit_parameter
           (implicit_variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (name)))
         (name)))))
 
@@ -105,7 +106,8 @@ type A = (?a :: A.A, A)
         (implicit_parameter
           (implicit_variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (name)))
         (name)))))
 

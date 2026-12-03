@@ -319,11 +319,11 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_unit_cons"
+          "name": "unit"
         },
         {
           "type": "SYMBOL",
-          "name": "_tuple_cons"
+          "name": "prefix_tuple"
         }
       ]
     },
@@ -679,8 +679,12 @@
           "name": "_promoted_tycons"
         },
         {
-          "type": "SYMBOL",
-          "name": "_tycons"
+          "type": "PREC",
+          "value": "type-name",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_tycons"
+          }
         }
       ]
     },
@@ -2904,30 +2908,34 @@
       "type": "FIELD",
       "name": "qualified_do",
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "FIELD",
-            "name": "module",
-            "content": {
-              "type": "ALIAS",
+        "type": "PREC",
+        "value": "qualified-id",
+        "content": {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "module",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_qualifying_module"
+                },
+                "named": true,
+                "value": "module"
+              }
+            },
+            {
+              "type": "FIELD",
+              "name": "id",
               "content": {
                 "type": "SYMBOL",
-                "name": "_qualifying_module"
-              },
-              "named": true,
-              "value": "module"
+                "name": "_do_keyword"
+              }
             }
-          },
-          {
-            "type": "FIELD",
-            "name": "id",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_do_keyword"
-            }
-          }
-        ]
+          ]
+        }
       }
     },
     "_do": {
@@ -4663,11 +4671,11 @@
           },
           {
             "type": "SYMBOL",
-            "name": "_unit_cons"
+            "name": "unit"
           },
           {
             "type": "SYMBOL",
-            "name": "_tuple_cons"
+            "name": "prefix_tuple"
           },
           {
             "type": "ALIAS",
@@ -5107,23 +5115,54 @@
         }
       }
     },
-    "_qualifying_module": {
-      "type": "TOKEN",
+    "_modid": {
+      "type": "ALIAS",
       "content": {
-        "type": "PATTERN",
-        "value": "(?:[\\p{Lu}\\p{Lt}][\\pL\\p{Mn}\\pN_']*\\.)+"
+        "type": "SYMBOL",
+        "name": "name"
+      },
+      "named": true,
+      "value": "module_id"
+    },
+    "_modid_prefix": {
+      "type": "PREC",
+      "value": "qualifying-module",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_modid"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_any_tight_dot"
+          }
+        ]
+      }
+    },
+    "_qualifying_module": {
+      "type": "REPEAT1",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_modid_prefix"
       }
     },
     "module": {
-      "type": "TOKEN",
-      "content": {
-        "type": "PREC",
-        "value": -1,
-        "content": {
-          "type": "PATTERN",
-          "value": "[\\p{Lu}\\p{Lt}][\\pL\\p{Mn}\\pN_']*(?:\\.[\\p{Lu}\\p{Lt}][\\pL\\p{Mn}\\pN_']*)*"
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_modid_prefix"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_modid"
         }
-      }
+      ]
     },
     "namespace": {
       "type": "STRING",
@@ -6166,30 +6205,34 @@
       "name": "variable"
     },
     "_qfield_name": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "module",
-          "content": {
-            "type": "ALIAS",
+      "type": "PREC",
+      "value": "qualified-id",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "module",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_qualifying_module"
+              },
+              "named": true,
+              "value": "module"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "id",
             "content": {
               "type": "SYMBOL",
-              "name": "_qualifying_module"
-            },
-            "named": true,
-            "value": "module"
+              "name": "field_name"
+            }
           }
-        },
-        {
-          "type": "FIELD",
-          "name": "id",
-          "content": {
-            "type": "SYMBOL",
-            "name": "field_name"
-          }
-        }
-      ]
+        ]
+      }
     },
     "_field_names": {
       "type": "CHOICE",
@@ -10781,39 +10824,35 @@
         }
       ]
     },
-    "_unit_cons": {
-      "type": "SYMBOL",
-      "name": "unit"
-    },
-    "_tuple_cons": {
-      "type": "SYMBOL",
-      "name": "prefix_tuple"
-    },
     "_qualified_variable": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "module",
-          "content": {
-            "type": "ALIAS",
+      "type": "PREC",
+      "value": "qualified-id",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "module",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_qualifying_module"
+              },
+              "named": true,
+              "value": "module"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "id",
             "content": {
               "type": "SYMBOL",
-              "name": "_qualifying_module"
-            },
-            "named": true,
-            "value": "module"
+              "name": "variable"
+            }
           }
-        },
-        {
-          "type": "FIELD",
-          "name": "id",
-          "content": {
-            "type": "SYMBOL",
-            "name": "variable"
-          }
-        }
-      ]
+        ]
+      }
     },
     "_qvarid": {
       "type": "ALIAS",
@@ -10960,30 +10999,34 @@
       "name": "_constructor"
     },
     "_qualified_constructor": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "module",
-          "content": {
-            "type": "ALIAS",
+      "type": "PREC",
+      "value": "qualified-id",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "module",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_qualifying_module"
+              },
+              "named": true,
+              "value": "module"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "id",
             "content": {
               "type": "SYMBOL",
-              "name": "_qualifying_module"
-            },
-            "named": true,
-            "value": "module"
+              "name": "_constructor"
+            }
           }
-        },
-        {
-          "type": "FIELD",
-          "name": "id",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_constructor"
-          }
-        }
-      ]
+        ]
+      }
     },
     "_qconid": {
       "type": "ALIAS",
@@ -11041,8 +11084,12 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_con"
+          "type": "PREC",
+          "value": "con",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_con"
+          }
         },
         {
           "type": "SYMBOL",
@@ -11125,30 +11172,34 @@
       "name": "name"
     },
     "_qualified_type": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "module",
-          "content": {
-            "type": "ALIAS",
+      "type": "PREC",
+      "value": "qualified-id",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "module",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_qualifying_module"
+              },
+              "named": true,
+              "value": "module"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "id",
             "content": {
               "type": "SYMBOL",
-              "name": "_qualifying_module"
-            },
-            "named": true,
-            "value": "module"
+              "name": "_tyconid"
+            }
           }
-        },
-        {
-          "type": "FIELD",
-          "name": "id",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_tyconid"
-          }
-        }
-      ]
+        ]
+      }
     },
     "_qtyconid": {
       "type": "ALIAS",
@@ -11195,44 +11246,48 @@
       ]
     },
     "_qualified_arrow": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "module",
-          "content": {
-            "type": "ALIAS",
+      "type": "PREC",
+      "value": "qualified-id",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "module",
             "content": {
-              "type": "SYMBOL",
-              "name": "_qualifying_module"
-            },
-            "named": true,
-            "value": "module"
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "id",
-          "content": {
-            "type": "ALIAS",
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_qualifying_module"
+              },
+              "named": true,
+              "value": "module"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "id",
             "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_arrow"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "_linear_arrow"
-                }
-              ]
-            },
-            "named": true,
-            "value": "operator"
+              "type": "ALIAS",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_arrow"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_linear_arrow"
+                  }
+                ]
+              },
+              "named": true,
+              "value": "operator"
+            }
           }
-        }
-      ]
+        ]
+      }
     },
     "_qtycon_arrow": {
       "type": "SEQ",
@@ -11612,39 +11667,43 @@
       "value": "prefix_id"
     },
     "_qualified_varsym": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "module",
-          "content": {
-            "type": "ALIAS",
+      "type": "PREC",
+      "value": "qualified-id",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "module",
             "content": {
-              "type": "SYMBOL",
-              "name": "_qualifying_module"
-            },
-            "named": true,
-            "value": "module"
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "id",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
+              "type": "ALIAS",
+              "content": {
                 "type": "SYMBOL",
-                "name": "operator"
+                "name": "_qualifying_module"
               },
-              {
-                "type": "SYMBOL",
-                "name": "_operator_minus"
-              }
-            ]
+              "named": true,
+              "value": "module"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "id",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "operator"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_operator_minus"
+                }
+              ]
+            }
           }
-        }
-      ]
+        ]
+      }
     },
     "_qvarsym": {
       "type": "ALIAS",
@@ -11716,30 +11775,34 @@
       "value": "prefix_id"
     },
     "_qualified_consym": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "module",
-          "content": {
-            "type": "ALIAS",
+      "type": "PREC",
+      "value": "qualified-id",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "module",
+            "content": {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_qualifying_module"
+              },
+              "named": true,
+              "value": "module"
+            }
+          },
+          {
+            "type": "FIELD",
+            "name": "id",
             "content": {
               "type": "SYMBOL",
-              "name": "_qualifying_module"
-            },
-            "named": true,
-            "value": "module"
+              "name": "constructor_operator"
+            }
           }
-        },
-        {
-          "type": "FIELD",
-          "name": "id",
-          "content": {
-            "type": "SYMBOL",
-            "name": "constructor_operator"
-          }
-        }
-      ]
+        ]
+      }
     },
     "_qconsym": {
       "type": "ALIAS",
@@ -12029,19 +12092,6 @@
         }
       ]
     },
-    "_any_tight_dot": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_qual_dot"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_tight_dot"
-        }
-      ]
-    },
     "_prefix_dot": {
       "type": "SEQ",
       "members": [
@@ -12052,6 +12102,19 @@
         {
           "type": "STRING",
           "value": "."
+        }
+      ]
+    },
+    "_any_tight_dot": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_qual_dot"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_tight_dot"
         }
       ]
     },
@@ -12456,6 +12519,36 @@
     [
       {
         "type": "STRING",
+        "value": "qualifying-module"
+      },
+      {
+        "type": "STRING",
+        "value": "qualified-id"
+      }
+    ],
+    [
+      {
+        "type": "STRING",
+        "value": "qualifying-module"
+      },
+      {
+        "type": "STRING",
+        "value": "con"
+      }
+    ],
+    [
+      {
+        "type": "STRING",
+        "value": "qualifying-module"
+      },
+      {
+        "type": "STRING",
+        "value": "type-name"
+      }
+    ],
+    [
+      {
+        "type": "STRING",
         "value": "pat-con"
       },
       {
@@ -12741,6 +12834,7 @@
     "_conids_ticked",
     "_conop",
     "_op_ticked",
+    "_modid",
     "_qvarsym",
     "_qconsym",
     "_sym",
@@ -12773,8 +12867,6 @@
     "_kind_annotation",
     "_number",
     "_stringly",
-    "_unit_cons",
-    "_tuple_cons",
     "_universal",
     "_function_head_patterns",
     "_function_head"

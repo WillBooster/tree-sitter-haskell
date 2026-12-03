@@ -1023,7 +1023,8 @@ a (A a `A` A a) = a
             (variable)
             (infix_id
               (qualified
-                (module)
+                (module
+                  (module_id))
                 (constructor)))
             (variable))))
       (match
@@ -1107,7 +1108,8 @@ a (A a A.:++ A a) = a
           (infix_chain
             (variable)
             (qualified
-              (module)
+              (module
+                (module_id))
               (constructor_operator))
             (variable))))
       (match
@@ -1119,11 +1121,15 @@ a (A a A.:++ A a) = a
           (infix_chain
             (variable)
             (qualified
-              (module)
+              (module
+                (module_id)
+                (module_id))
               (constructor_operator))
             (variable)
             (qualified
-              (module)
+              (module
+                (module_id)
+                (module_id))
               (constructor_operator))
             (variable))))
       (match
@@ -1137,7 +1143,8 @@ a (A a A.:++ A a) = a
               (constructor)
               (variable))
             (qualified
-              (module)
+              (module
+                (module_id))
               (constructor_operator))
             (apply
               (constructor)

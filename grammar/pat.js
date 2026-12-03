@@ -64,7 +64,7 @@ module.exports = (unboxed = true) => ({
    * Only constructors head a pattern application, so a statement or declaration like `f x` stops being a pattern
    * candidate at its second token instead of keeping a runtime conflict alive.
    */
-  _pat_head: $ => prec('pat-head', choice($._con, $._qcon, $._unit_cons, $._tuple_cons, alias($._pat_apply, $.apply))),
+  _pat_head: $ => prec('pat-head', choice($._con, $._qcon, $.unit, $.prefix_tuple, alias($._pat_apply, $.apply))),
 
   _pat_apply: $ => prec.left('apply', seq(
     field('function', $._pat_head),

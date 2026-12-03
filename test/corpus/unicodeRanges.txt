@@ -27,7 +27,8 @@ following = 1
       (variable)
       (match
         (qualified
-          (module)
+          (module
+            (module_id))
           (variable))))
     (bind
       (variable)

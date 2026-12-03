@@ -442,7 +442,8 @@ a ! a = a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))
     (bind
@@ -529,7 +530,8 @@ a = a A.# a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))))
 
@@ -615,7 +617,8 @@ a = a A.$ a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))))
 
@@ -684,7 +687,8 @@ type A = a % a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))
     (type_synonym
@@ -758,7 +762,8 @@ a = a A.& a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))))
 
@@ -826,7 +831,8 @@ a = a A.⋆ a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))))
 
@@ -898,7 +904,8 @@ a = (a *)
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))
     (type_synonym
@@ -981,7 +988,8 @@ a = (a + a)
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))
     (bind
@@ -1057,7 +1065,8 @@ a = a A.. a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))))
 
@@ -1125,7 +1134,8 @@ a = a A./ a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))))
 
@@ -1193,7 +1203,8 @@ a = a A.< a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))))
 
@@ -1261,7 +1272,8 @@ a = a A.> a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))))
 
@@ -1329,7 +1341,8 @@ a = a A.? a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))))
 
@@ -1397,7 +1410,8 @@ a = a A.^ a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))))
 
@@ -1475,7 +1489,8 @@ type A = a - 1
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))
     (bind
@@ -1600,7 +1615,8 @@ a = (a ~~ a)
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))
     (bind
@@ -1683,7 +1699,8 @@ a = a A.: a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (constructor_operator))
           (variable))))))
 

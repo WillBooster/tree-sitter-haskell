@@ -770,7 +770,8 @@ a = a A.## a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))))
 
@@ -931,7 +932,8 @@ import Foreign (Storable, #{type unsigned long}, Int32)
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id))
       (import_list
         (import_name
           (name))
@@ -1261,31 +1263,43 @@ following = 1
 (haskell
   (pragma)
   (header
-    (module))
+    (module
+      (module_id)))
   (imports
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (name)
           (children
             (all_names)))))
     (import
-      (module))
+      (module
+        (module_id)
+        (module_id)))
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (name)
           (children
             (all_names)))))
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (name))))
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (name)
@@ -1533,7 +1547,8 @@ following = 1
 (haskell
   (pragma)
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (signature
       (prefix_id
@@ -1655,7 +1670,8 @@ following = 9
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (bind
       (variable)
@@ -1712,7 +1728,8 @@ following = 1
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (bind
       (variable)
@@ -1784,7 +1801,8 @@ following = 3
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (bind
       (variable)
@@ -1830,7 +1848,8 @@ following = 5
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (bind
       (variable)
@@ -1892,7 +1911,8 @@ following = 7
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (declarations
     (bind
       (variable)

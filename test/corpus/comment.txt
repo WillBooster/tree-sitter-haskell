@@ -110,7 +110,8 @@ a
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (comment)
   (comment))
 
@@ -126,7 +127,8 @@ module A where
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (comment))
 
 ================================================================================
@@ -143,18 +145,13 @@ aaa
 
 --------------------------------------------------------------------------------
 
-(haskell
+(ERROR
   (declarations
     (bind
       (variable)
       (match
-        (variable)))
-    (ERROR
-      (ERROR))
-    (top_splice
-      (variable))
-    (top_splice
-      (variable))))
+        (variable))))
+  (error_sentinel))
 
 ================================================================================
 comment: end of line

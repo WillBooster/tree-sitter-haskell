@@ -78,7 +78,7 @@ module.exports = (unboxed = true) => ({
   _type_name: $ => choice(
     $.variable,
     $._promoted_tycons,
-    $._tycons,
+    prec('type-name', $._tycons),
   ),
 
   _type_star: _ => choice('*', '★'),

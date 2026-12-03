@@ -170,6 +170,8 @@ typedef enum {
   HSC_ARGS_NEWLINE,
 #endif
   UPDATE,
+  // Not an external: the result of an unterminated block comment, see `block_comment`.
+  UNTERMINATED_COMMENT,
 } Symbol;
 
 #ifdef TREE_SITTER_DEBUG
@@ -233,6 +235,7 @@ static const char *sym_names[] = {
   "hsc_args_newline",
 #endif
   "update",
+  "unterminated_comment",
 };
 
 #endif
@@ -2641,8 +2644,7 @@ static uint32_t consume_block_comment(Env *env, uint32_t col) {
 static Symbol block_comment(Env *env) {
   Symbol sym = comment_haddock(env, 2, true) ? HADDOCK : COMMENT;
   consume_block_comment(env, 0);
-  // An unterminated comment is left to the parser, which reports it as an error.
-  if (!env->comment_closed) return FAIL;
+  if (!env->comment_closed) return finish_marked(env, UNTERMINATED_COMMENT, "unterminated block_comment");
   return finish_marked(env, sym, "block_comment");
 }
 
@@ -3628,6 +3630,12 @@ static bool primitive_integer_width(const char *width) {
 
 
 static bool process_result(Env *env, Symbol result) {
+  // An unterminated comment extends to the end of the input as the error sentinel, which no parse state accepts, so
+  // the parser reports it as an error without lexing its content again.
+  if (result == UNTERMINATED_COMMENT) {
+    env->lexer->result_symbol = FAIL;
+    return true;
+  }
   if (result == FAIL && is_eof(env) && no_lookahead(env)) {
     MARK("eof whitespace");
     // Inlined `end_layout` because of perf glitch

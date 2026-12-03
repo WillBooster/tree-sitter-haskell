@@ -12,10 +12,12 @@ a = a
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (imports
     (import
-      (module)))
+      (module
+        (module_id))))
   (declarations
     (bind
       (variable)
@@ -33,7 +35,8 @@ import A ()
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id))
       (import_list))))
 
 ================================================================================
@@ -47,8 +50,10 @@ import A as A
 (haskell
   (imports
     (import
-      (module)
-      (module))))
+      (module
+        (module_id))
+      (module
+        (module_id)))))
 
 ================================================================================
 import: qualified module
@@ -61,7 +66,9 @@ import A.A
 (haskell
   (imports
     (import
-      (module))))
+      (module
+        (module_id)
+        (module_id)))))
 
 ================================================================================
 import: var only
@@ -74,7 +81,9 @@ import Aaa.A (aa)
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (variable))))))
@@ -90,7 +99,9 @@ import Aaa.A (A)
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (name))))))
@@ -106,7 +117,9 @@ import Aaa.A (A(A))
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (name)
@@ -124,7 +137,9 @@ import Aaa.A (A(aa))
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (name)
@@ -142,7 +157,9 @@ import Aaa.A (A((<>)))
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (name)
@@ -161,7 +178,9 @@ import Aaa.A (A(..))
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (name)
@@ -183,22 +202,31 @@ import qualified Aaa.A hiding (A, a)
 (haskell
   (imports
     (import
-      (module))
+      (module
+        (module_id)
+        (module_id)))
     (import
-      (module)
+      (module
+        (module_id))
       (import_list))
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (variable))))
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (variable))))
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (name))
@@ -227,14 +255,21 @@ data A = A
 
 (haskell
   (header
-    (module))
+    (module
+      (module_id)))
   (imports
     (import
-      (module)
-      (module))
+      (module
+        (module_id)
+        (module_id))
+      (module
+        (module_id)))
     (import
-      (module)
-      (module)
+      (module
+        (module_id)
+        (module_id))
+      (module
+        (module_id))
       (import_list
         (import_name
           (name)
@@ -244,19 +279,31 @@ data A = A
         (import_name
           (variable))))
     (import
-      (module)
-      (module)
+      (module
+        (module_id))
+      (module
+        (module_id))
       (import_list))
     (comment)
     (import
-      (module)
-      (module))
+      (module
+        (module_id)
+        (module_id))
+      (module
+        (module_id)))
     (import
-      (module)
-      (module))
+      (module
+        (module_id)
+        (module_id))
+      (module
+        (module_id)
+        (module_id)))
     (import
-      (module)
-      (module)
+      (module
+        (module_id)
+        (module_id))
+      (module
+        (module_id))
       (import_list
         (import_name
           (variable)))))
@@ -279,7 +326,9 @@ import Aaa.Aa (Aa#, aa#)
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id)
+        (module_id))
       (import_list
         (import_name
           (name))
@@ -299,11 +348,16 @@ import qualified "a" Aaa.Aa as Aa (Aa(a))
   (imports
     (import
       (import_package)
-      (module))
+      (module
+        (module_id)
+        (module_id)))
     (import
       (import_package)
-      (module)
-      (module)
+      (module
+        (module_id)
+        (module_id))
+      (module
+        (module_id))
       (import_list
         (import_name
           (name)
@@ -321,7 +375,8 @@ import A ((:<|>)((:<|>)))
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id))
       (import_list
         (import_name
           (prefix_id
@@ -341,7 +396,8 @@ import A ((<=<))
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id))
       (import_list
         (import_name
           (prefix_id
@@ -358,7 +414,8 @@ import A (pattern A, type A)
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id))
       (import_list
         (import_name
           (namespace)
@@ -378,7 +435,8 @@ import A (A,)
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id))
       (import_list
         (import_name
           (name))))))
@@ -394,7 +452,8 @@ import A (type (++)(..))
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id))
       (import_list
         (import_name
           (namespace)
@@ -415,7 +474,8 @@ import A (A (type (#), data A, data a), data A, data a, data (+))
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id))
       (import_list
         (import_name
           (name)
@@ -426,7 +486,8 @@ import A (A (type (#), data A, data a), data A, data a, data (+))
             (constructor)
             (all_names)))))
     (import
-      (module)
+      (module
+        (module_id))
       (import_list
         (import_name
           (name)
@@ -463,7 +524,8 @@ import A ((->.), (⊸))
 (haskell
   (imports
     (import
-      (module)
+      (module
+        (module_id))
       (import_list
         (import_name
           (prefix_id
@@ -491,33 +553,44 @@ import A (splice, quote, safe)
   (imports
     (import
       (import_level)
-      (module))
+      (module
+        (module_id)))
     (import
-      (module)
+      (module
+        (module_id))
       (import_level))
     (import
       (import_level)
-      (module)
-      (module))
+      (module
+        (module_id))
+      (module
+        (module_id)))
     (import
       (import_level)
-      (module)
-      (module))
+      (module
+        (module_id))
+      (module
+        (module_id)))
     (import
-      (module)
+      (module
+        (module_id))
       (import_level)
-      (module))
+      (module
+        (module_id)))
     (import
       (import_level)
       (import_package)
-      (module)
+      (module
+        (module_id))
       (import_list
         (import_name
           (variable))))
     (import
-      (module))
+      (module
+        (module_id)))
     (import
-      (module)
+      (module
+        (module_id))
       (import_list
         (import_name
           (variable))

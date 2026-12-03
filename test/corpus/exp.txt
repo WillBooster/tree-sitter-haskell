@@ -32,7 +32,8 @@ a = a A.a a a
             (apply
               (variable)
               (qualified
-                (module)
+                (module
+                  (module_id))
                 (variable)))
             (variable))
           (variable))))))
@@ -158,7 +159,8 @@ a = (+ a A.+ a)
       (match
         (right_section
           (qualified
-            (module)
+            (module
+              (module_id))
             (constructor_operator))
           (variable))))
     (bind
@@ -174,7 +176,8 @@ a = (+ a A.+ a)
         (right_section
           (infix_id
             (qualified
-              (module)
+              (module
+                (module_id))
               (variable)))
           (variable))))
     (bind
@@ -202,12 +205,14 @@ a = (+ a A.+ a)
       (match
         (right_section
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (operator_chain
             (variable)
             (qualified
-              (module)
+              (module
+                (module_id))
               (operator))
             (variable)))))
     (bind
@@ -215,7 +220,8 @@ a = (+ a A.+ a)
       (match
         (right_section
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (operator_chain
             (variable)
@@ -229,7 +235,8 @@ a = (+ a A.+ a)
           (operator_chain
             (variable)
             (qualified
-              (module)
+              (module
+                (module_id))
               (operator))
             (variable)))))))
 
@@ -273,7 +280,8 @@ a = (a A.A.+ a A.A.+)
         (left_section
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (constructor_operator)))))
     (bind
       (variable)
@@ -297,7 +305,8 @@ a = (a A.A.+ a A.A.+)
             (variable)
             (variable))
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator)))))
     (bind
       (variable)
@@ -313,7 +322,8 @@ a = (a A.A.+ a A.A.+)
           (variable)
           (infix_id
             (qualified
-              (module)
+              (module
+                (module_id))
               (variable))))))
     (bind
       (variable)
@@ -344,7 +354,8 @@ a = (a A.A.+ a A.A.+)
           (operator_chain
             (variable)
             (qualified
-              (module)
+              (module
+                (module_id))
               (operator))
             (variable))
           (operator))))
@@ -357,7 +368,8 @@ a = (a A.A.+ a A.A.+)
             (operator)
             (variable))
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator)))))
     (bind
       (variable)
@@ -366,11 +378,15 @@ a = (a A.A.+ a A.A.+)
           (operator_chain
             (variable)
             (qualified
-              (module)
+              (module
+                (module_id)
+                (module_id))
               (operator))
             (variable))
           (qualified
-            (module)
+            (module
+              (module_id)
+              (module_id))
             (operator)))))))
 
 ================================================================================
@@ -416,7 +432,8 @@ a = (a `
           (variable)
           (infix_id
             (qualified
-              (module)
+              (module
+                (module_id))
               (constructor))))))
     (bind
       (variable)
@@ -432,7 +449,10 @@ a = (a `
           (variable)
           (infix_id
             (qualified
-              (module)
+              (module
+                (module_id)
+                (module_id)
+                (module_id))
               (variable))))))))
 
 ================================================================================
@@ -470,7 +490,9 @@ a = (a
         (left_section
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id)
+              (module_id))
             (operator)))))))
 
 ================================================================================
@@ -583,7 +605,8 @@ a = a `A` a
           (variable)
           (infix_id
             (qualified
-              (module)
+              (module
+                (module_id))
               (variable)))
           (variable))))
     (bind
@@ -743,7 +766,8 @@ a = a a A.+++ a
             (variable)
             (variable))
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))))
 
@@ -1072,7 +1096,9 @@ a = A.A.mdo
       (match
         (do
           (do_module
-            (module))
+            (module
+              (module_id)
+              (module_id)))
           (exp
             (variable)))))
     (bind
@@ -1080,7 +1106,9 @@ a = A.A.mdo
       (match
         (do
           (do_module
-            (module))
+            (module
+              (module_id)
+              (module_id)))
           (exp
             (variable)))))))
 
@@ -1228,7 +1256,8 @@ a = A { A.a }
           (constructor)
           (field_update
             (qualified
-              (module)
+              (module
+                (module_id))
               (field_name
                 (variable)))))))))
 
@@ -1403,7 +1432,8 @@ a = a @A.A a
             (variable)
             (type_application
               (qualified
-                (module)
+                (module
+                  (module_id))
                 (name))))
           (variable))))))
 
@@ -1858,7 +1888,8 @@ a = a A.!? a a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))
     (bind
@@ -1866,7 +1897,8 @@ a = a A.!? a a
       (match
         (prefix_id
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator)))))
     (bind
       (variable)
@@ -1874,7 +1906,8 @@ a = a A.!? a a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))
     (bind
@@ -1887,7 +1920,8 @@ a = a A.!? a a
               (variable))
             (variable))
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))
     (bind
@@ -1896,7 +1930,8 @@ a = a A.!? a a
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (apply
             (variable)
@@ -1918,7 +1953,8 @@ a = '(A..&)
         (th_quoted_name
           (prefix_id
             (qualified
-              (module)
+              (module
+                (module_id))
               (operator))))))))
 
 ================================================================================
@@ -2815,7 +2851,8 @@ a = a A.A
         (apply
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (constructor)))))))
 
 ================================================================================
@@ -2974,7 +3011,8 @@ longer = a ->.. b
         (operator_chain
           (variable)
           (qualified
-            (module)
+            (module
+              (module_id))
             (operator))
           (variable))))
     (bind

@@ -68,10 +68,10 @@ const tuple_parens = ($, unboxed_syntax, ...rule) => unboxed_syntax
 
 const optional_where = ($, rule) => optional(seq($._where, optional(rule)))
 
-const qualified = ($, id) => seq(
+const qualified = ($, id) => prec('qualified-id', seq(
   field('module', alias($._qualifying_module, $.module)),
   field('id', id),
-)
+))
 
 const context = $ => optional(field('context', $.context))
 
