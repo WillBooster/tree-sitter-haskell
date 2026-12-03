@@ -149,7 +149,12 @@ aaa
       (variable)
       (match
         (variable)))
-    (comment)))
+    (ERROR
+      (ERROR))
+    (top_splice
+      (variable))
+    (top_splice
+      (variable))))
 
 ================================================================================
 comment: end of line

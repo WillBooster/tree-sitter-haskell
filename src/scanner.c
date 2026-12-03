@@ -596,6 +596,7 @@ typedef struct {
   const bool *symbols;
   uint32_t symop;
   uint32_t lookahead_column;
+  bool comment_closed;
   State *state;
 #ifdef TREE_SITTER_DEBUG
   Debug debug;
@@ -2599,6 +2600,7 @@ static Symbol line_comment(Env *env) {
 // code-gauge-allow functionNcss -- The loop handles nested delimiters and column updates together.
 static uint32_t consume_block_comment(Env *env, uint32_t col) {
   uint32_t level = 0;
+  env->comment_closed = false;
   while (not_eof(env)) {
     col++;
     switch (PEEK) {
@@ -2614,7 +2616,10 @@ static uint32_t consume_block_comment(Env *env, uint32_t col) {
         if (PEEK != '}') break;
         S_ADVANCE;
         col++;
-        if (level == 0) return col;
+        if (level == 0) {
+          env->comment_closed = true;
+          return col;
+        }
         level--;
         break;
       NEWLINE_CASES:
@@ -2640,6 +2645,8 @@ static uint32_t consume_block_comment(Env *env, uint32_t col) {
 static Symbol block_comment(Env *env) {
   Symbol sym = comment_haddock(env, 2, true) ? HADDOCK : COMMENT;
   consume_block_comment(env, env->state->lookahead.size);
+  // An unterminated comment is left to the parser, which reports it as an error.
+  if (!env->comment_closed) return FAIL;
   return finish_marked(env, sym, "block_comment");
 }
 
