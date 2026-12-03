@@ -12,9 +12,8 @@ const binding = ($, pattern) => prec('bind', seq(
     field('pattern', pattern),
     field('name', $._var),
     // An annotated variable shares its prefix with `signature` in the same items, so the parser decides at the `=` or
-    // guard that starts a binding match. Other
-    // annotated left sides are limited to tuples and records, which cannot begin a signature; a general pattern would
-    // need a runtime conflict.
+    // guard that starts a binding match. Other annotated left sides are limited to tuples and records, which cannot begin
+    // a signature; a general pattern would need a runtime conflict.
     seq(choice(
       field('name', $._var),
       field('pattern', alias($._pat_tuple, $.tuple)),
