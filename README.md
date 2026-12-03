@@ -96,7 +96,7 @@ For GHC2021 lexical syntax without Template Haskell, record-dot syntax, recursiv
 
 For [hsc2hs](https://github.com/haskell/hsc2hs) source in `.hsc` files, load `tree-sitter-hsc.wasm` instead. This dialect parses C directives and the doubled hashes that hsc2hs turns into literal hashes. Its node schema is `hsc/src/node-types.json`.
 
-Function and type declaration-head parentheses are anonymous syntax: the enclosing declaration directly exposes its `name`, parameter groups and infix `head` fields. A symbolic variable operator keeps its required prefix parentheses in `prefix_id`; any further grouping parentheses are ordinary `parens` nodes.
+Function and type declaration-head parentheses are anonymous syntax: the enclosing declaration directly exposes its `name`, parameter groups and infix `head` fields. Instance, type family instance, data instance and family equation heads are instead an ordinary type in a `head` field, where grouping parentheses are `parens` nodes. A symbolic variable operator keeps its required prefix parentheses in `prefix_id`; any further grouping parentheses are ordinary `parens` nodes.
 
 Local `where` clauses form a `where_clause` node spanning the keyword and its binding block. Enclosing bindings, functions and case alternatives expose it through their `binds` field; the clause's optional `binds` field contains `local_binds`. The latter's `decl` fields and source ranges are unchanged. This provides a single named node for selecting or identifying the scope of `where` without including the enclosing declaration. For `let`, `binds` directly contains `local_binds`. Sibling `"where"` and `local_binds` children remain available with their separate ranges.
 
@@ -108,7 +108,7 @@ Node schemas (`src/node-types.json` and `hsc/src/node-types.json`) distinguish o
 
 To keep the parser small and fast, some syntax trees are flatter than the source's semantics:
 
-- Contexts (`Show a => ...`) and instance heads are parsed as types, so classes appear as `name` and `apply` nodes.
+- Contexts (`Show a => ...`) and the heads of instances, family instances and family equations are parsed as types, so classes appear as `name` and `apply` nodes.
 - Unboxed tuples share the `tuple`, `parens`, `unit` and `prefix_tuple` nodes of boxed tuples and differ in their `#` and `#)` delimiter tokens. As with GHC's `UnboxedTuples`, `(#` followed by whitespace opens an unboxed tuple, so a right section of the `#` operator needs a space, as in `( # x)`.
 - A pattern application requires a constructor at its head, and a binding's left side accepts a type annotation only on a variable, a tuple or a record pattern, as in `x :: Int = 1`.
 
