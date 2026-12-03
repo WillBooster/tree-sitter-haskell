@@ -2034,13 +2034,13 @@ a = (# a, a #)
         (name)))
     (signature
       (variable)
-      (unboxed_tuple
+      (tuple
         (name)
         (name)))
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (variable)
           (variable))))))
 
@@ -2057,7 +2057,7 @@ a = (# #)
     (bind
       (variable)
       (match
-        (unboxed_unit)))))
+        (unit)))))
 
 ================================================================================
 exp: unboxed solo
@@ -2072,7 +2072,7 @@ a = (# A a + a #)
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (parens
           (operator_chain
             (apply
               (constructor)
@@ -2094,63 +2094,13 @@ a = (# a,, #)
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (variable))))
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (variable))))))
-
-================================================================================
-exp: unboxed sum
-================================================================================
-
-a :: (# A | (# A, A #) | A #)
-a = (# a | | #)
-a = (#| a #)
-
---------------------------------------------------------------------------------
-
-(haskell
-  (declarations
-    (signature
-      (variable)
-      (unboxed_sum
-        (name)
-        (unboxed_tuple
-          (name)
-          (name))
-        (name)))
-    (bind
-      (variable)
-      (match
-        (unboxed_sum
-          (variable))))
-    (bind
-      (variable)
-      (match
-        (unboxed_sum
-          (variable))))))
-
-================================================================================
-exp: error: unboxed sum with missing space between bar and closing bracket
-================================================================================
-
-a = (# a |#)
-
---------------------------------------------------------------------------------
-
-(haskell
- (declarations
-   (bind
-     (variable)
-     (match
-       (right_section
-         (operator)
-         (variable)
-         (ERROR
-           (operator)))))))
 
 ================================================================================
 exp: label
@@ -2176,7 +2126,7 @@ a = #øøø
       (variable)
       (match
         (apply
-          (parenthesized_name
+          (parens
             (variable))
           (label))))
     (bind
@@ -2563,7 +2513,6 @@ exp: annotation on tuple element
 
 a = (a :: A, a :: A)
 a = (# a :: A, a :: A #)
-a = (# | | a :: A | #)
 
 --------------------------------------------------------------------------------
 
@@ -2582,17 +2531,10 @@ a = (# | | a :: A | #)
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (signature
             (variable)
             (name))
-          (signature
-            (variable)
-            (name)))))
-    (bind
-      (variable)
-      (match
-        (unboxed_sum
           (signature
             (variable)
             (name)))))))
@@ -2813,8 +2755,7 @@ a = if do a then# then a else a
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (bind
       (variable)

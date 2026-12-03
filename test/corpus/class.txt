@@ -250,8 +250,8 @@ class A a where
             (variable)
             (variable)))
         (type_instance
-          (name)
-          (type_patterns
+          (apply
+            (name)
             (variable))
           (name))
         (type_family
@@ -417,8 +417,8 @@ class A a where
           (type_params
             (variable)))
         (type_instance
-          (name)
-          (type_patterns
+          (apply
+            (name)
             (variable))
           (unit))
         (signature

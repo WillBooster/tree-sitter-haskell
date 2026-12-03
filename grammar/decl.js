@@ -7,11 +7,18 @@ const {
 
 const foreignMacro = /[A-Z][A-Za-z_0-9]*/
 
-const binding = ($, pattern) => prec('bind', seq(
+const binding = $ => prec('bind', seq(
   choice(
-    field('pattern', pattern),
+    field('pattern', $.pattern),
     field('name', $._var),
-    field('name', alias($._binding_name_parens, $.parenthesized_name)),
+    // An annotated variable shares its prefix with `signature` in the same items, so the parser decides at the `=` or
+    // guard that starts a binding match. Other annotated left sides are limited to tuples and records, which cannot begin
+    // a signature; a general pattern would need a runtime conflict.
+    seq(choice(
+      field('name', $._var),
+      field('pattern', alias($._pat_tuple, $.tuple)),
+      field('pattern', alias($._pat_record, $.record)),
+    ), $._type_annotation, optional($._phantom_equals)),
     field('implicit', $.implicit_variable),
   ),
   $._bind_matches,
@@ -69,13 +76,7 @@ module.exports = {
 
   _function_name: $ => field('name', $._var),
 
-  _function_head_parens: $ => parens(
-    $,
-    choice(
-      $._function_head,
-      $._function_head_patterns,
-    ),
-  ),
+  _function_head_parens: $ => parens($, $._function_head),
 
   _function_head_patterns: $ => choice(
     $._function_name,
@@ -99,24 +100,14 @@ module.exports = {
     $._bind_matches,
   ),
 
-  _binding_name_parens: $ => parens($, choice($._var, $._binding_name_parens)),
+  bind: $ => binding($),
 
-  bind: $ => binding($, $._pat),
-
-  _multiplicity_bind: $ => seq(field('multiplicity', $.modifier), binding($, $._pat)),
+  _multiplicity_bind: $ => seq(field('multiplicity', $.modifier), binding($)),
 
   _local_binding: $ => choice(
     $.fixity,
     $.decl,
     alias($._multiplicity_bind, $.bind),
-  ),
-
-  _module_bind: $ => binding($, $._binding_pat),
-
-  _module_decl: $ => choice(
-    $.signature,
-    $.function,
-    alias($._module_bind, $.bind),
   ),
 
   decl: $ => choice(

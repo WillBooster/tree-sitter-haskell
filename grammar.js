@@ -1,6 +1,5 @@
 const
   class_ = require('./grammar/class.js'),
-  comment = require('./grammar/comment.js'),
   conflicts = require('./grammar/conflicts.js'),
   context = require('./grammar/context.js'),
   data = require('./grammar/data.js')(),
@@ -30,7 +29,6 @@ module.exports = grammar({
     ),
 
     ...general,
-    ...comment,
     ...type,
     ...context,
     ...exp,
@@ -67,12 +65,8 @@ module.exports = grammar({
   supertypes: $ => [
     $.expression_operand,
     $.pattern_operand,
-    $.binding_pattern_operand,
-    $.binding_field_pattern,
     $.type_operand,
     $.quantified_type,
-    $.constraint_operand,
-    $.constraints,
     $.type_param,
     $.declaration,
     $.decl,

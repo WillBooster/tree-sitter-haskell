@@ -35,12 +35,14 @@ type family A a b c where
         bind: (variable))
       closed_family: (equations
         equation: (equation
-          name: (name)
-          patterns: (type_patterns
-            (variable)
-            (promoted
-              (constructor))
-            (variable))
+          head: (apply
+            constructor: (apply
+              constructor: (apply
+                constructor: (name)
+                argument: (variable))
+              argument: (promoted
+                (constructor)))
+            argument: (variable))
           (apply
             constructor: (variable)
             argument: (variable)))))))
@@ -64,12 +66,13 @@ type family A a b c where
         (variable))
       (equations
         (equation
-          (name)
-          (type_patterns
-            (parens
-              (apply
-                (name)
-                (variable)))
+          (apply
+            (apply
+              (name)
+              (parens
+                (apply
+                  (name)
+                  (variable))))
             (list
               (variable)))
           (apply
@@ -105,9 +108,9 @@ type family A a :: (k -> *) -> 'Just k where
           argument: (variable)))
       closed_family: (equations
         equation: (equation
-          name: (name)
-          patterns: (type_patterns
-            (variable))
+          head: (apply
+            constructor: (name)
+            argument: (variable))
           (variable))))))
 
 ================================================================================
@@ -136,8 +139,8 @@ type family A (a :: ([k] -> *) -> k) where
               (variable)))))
       (equations
         (equation
-          (name)
-          (type_patterns
+          (apply
+            (name)
             (variable))
           (variable))))))
 
@@ -160,19 +163,19 @@ type family A a where
         bind: (variable))
       closed_family: (equations
         equation: (equation
-          name: (name)
-          patterns: (type_patterns
-            (variable))
+          head: (apply
+            constructor: (name)
+            argument: (variable))
           (variable))
         equation: (equation
-          name: (name)
-          patterns: (type_patterns
-            (variable))
+          head: (apply
+            constructor: (name)
+            argument: (variable))
           (variable))
         equation: (equation
-          name: (name)
-          patterns: (type_patterns
-            (variable))
+          head: (apply
+            constructor: (name)
+            argument: (variable))
           (variable))))))
 
 ================================================================================
@@ -196,14 +199,14 @@ type instance A (A A) = A
             (variable))))
       (star))
     (type_instance
-      (name)
-      (type_patterns
+      (apply
+        (name)
         (list
           (name)))
       (name))
     (type_instance
-      (name)
-      (type_patterns
+      (apply
+        (name)
         (parens
           (apply
             (name)
@@ -251,9 +254,10 @@ data instance ∀ a . A a A =
         (forall
           (quantified_variables
             (variable)))
-        (name)
-        (type_patterns
-          (variable)
+        (apply
+          (apply
+            (name)
+            (variable))
           (name))
         (data_constructors
           (data_constructor
@@ -285,8 +289,8 @@ data instance A a where
   (declarations
     (data_instance
       (data_type
-        (name)
-        (type_patterns
+        (apply
+          (name)
           (variable))
         (gadt_constructors
           (gadt_constructor
@@ -314,9 +318,10 @@ newtype instance A a A = A a deriving A
   (declarations
     (data_instance
       (newtype
-        (name)
-        (type_patterns
-          (variable)
+        (apply
+          (apply
+            (name)
+            (variable))
           (name))
         (newtype_constructor
           (constructor)
@@ -341,14 +346,14 @@ newtype instance ∀ a . A a => A (a :: a) :: A where
   (declarations
     (data_instance
       (newtype
-        (name)
-        (type_patterns
+        (apply
+          (name)
           (name))
         (gadt_constructors
           (gadt_constructor
             (constructor)
             (prefix
-              (linear_function
+              (function
                 (name)
                 (modifier
                   (literal
@@ -365,8 +370,8 @@ newtype instance ∀ a . A a => A (a :: a) :: A where
           (apply
             (name)
             (variable)))
-        (name)
-        (type_patterns
+        (apply
+          (name)
           (parens
             (signature
               (variable)
@@ -376,7 +381,7 @@ newtype instance ∀ a . A a => A (a :: a) :: A where
           (gadt_constructor
             (constructor)
             (prefix
-              (linear_function
+              (function
                 (name)
                 (modifier
                   (literal
@@ -446,8 +451,8 @@ type family A a = (r :: A) | r -> a where
         (variable))
       (equations
         (equation
-          (name)
-          (type_patterns
+          (apply
+            (name)
             (variable))
           (variable))))))
 
@@ -494,8 +499,7 @@ type family A a a a a a where
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (type_family
       (name)
@@ -528,8 +532,8 @@ type family A where
       (name)
       (equations
         (equation
-          (name)
-          (type_patterns
+          (apply
+            (name)
             (tuple
               (signature
                 (variable)
@@ -554,36 +558,41 @@ type instance A @a A = a
       (name)
       (equations
         (equation
-          (name)
-          (type_patterns
-            (kind_application
-              (name))
-            (kind_application
-              (variable))
-            (kind_application
-              (parens
+          (apply
+            (apply
+              (apply
                 (apply
-                  (name)
-                  (variable))))
-            (kind_application
-              (parens
-                (signature
-                  (forall
-                    (quantified_variables
-                      (variable))
-                    (apply
-                      (name)
-                      (variable)))
                   (apply
                     (name)
-                    (variable)))))
+                    (kind_application
+                      (name)))
+                  (kind_application
+                    (variable)))
+                (kind_application
+                  (parens
+                    (apply
+                      (name)
+                      (variable)))))
+              (kind_application
+                (parens
+                  (signature
+                    (forall
+                      (quantified_variables
+                        (variable))
+                      (apply
+                        (name)
+                        (variable)))
+                    (apply
+                      (name)
+                      (variable))))))
             (variable))
           (variable))))
     (type_instance
-      (name)
-      (type_patterns
-        (kind_application
-          (variable))
+      (apply
+        (apply
+          (name)
+          (kind_application
+            (variable)))
         (name))
       (variable))))
 
@@ -629,16 +638,16 @@ type instance ∀ a . A a = a
           (forall
             (quantified_variables
               (variable)))
-          (name)
-          (type_patterns
+          (apply
+            (name)
             (variable))
           (variable))))
     (type_instance
       (forall
         (quantified_variables
           (variable)))
-      (name)
-      (type_patterns
+      (apply
+        (name)
         (variable))
       (variable))))
 
@@ -672,8 +681,8 @@ type family A where
       (name)
       (equations
         (equation
-          (name)
-          (type_patterns
+          (apply
+            (name)
             (parens
               (function
                 (variable)
@@ -712,12 +721,12 @@ type family A where
       (name)
       (equations
         (equation
-          (qualified
-            (module
-              (module_id)
-              (module_id))
-            (name))
-          (type_patterns
+          (apply
+            (qualified
+              (module
+                (module_id)
+                (module_id))
+              (name))
             (variable))
           (variable))
         (equation
@@ -743,12 +752,12 @@ type instance a A.A.++ a = a
 (haskell
   (declarations
     (type_instance
-      (qualified
-        (module
-          (module_id)
-          (module_id))
-        (name))
-      (type_patterns
+      (apply
+        (qualified
+          (module
+            (module_id)
+            (module_id))
+          (name))
         (variable))
       (variable))
     (type_instance
@@ -791,8 +800,8 @@ type family Open a :: r | r -> a
         (variable))
       (equations
         (equation
-          (name)
-          (type_patterns
+          (apply
+            (name)
             (promoted
               (constructor)))
           (name))))
@@ -825,7 +834,7 @@ type family A a | a -> a where
         (variable))
       (equations
         (equation
-          (name)
-          (type_patterns
+          (apply
+            (name)
             (variable))
           (variable))))))

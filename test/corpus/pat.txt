@@ -592,7 +592,7 @@ a (# a, a, a #) = a
     (function
       (variable)
       (patterns
-        (unboxed_tuple
+        (tuple
           (variable)
           (variable)
           (variable)))
@@ -612,7 +612,7 @@ a (# #) = a
     (function
       (variable)
       (patterns
-        (unboxed_unit))
+        (unit))
       (match
         (variable)))))
 
@@ -629,28 +629,10 @@ a (# A a #) = a
     (function
       (variable)
       (patterns
-        (unboxed_tuple
+        (parens
           (apply
             (constructor)
             (variable))))
-      (match
-        (variable)))))
-
-================================================================================
-pat: unboxed sum, nullary tuple
-================================================================================
-
-a (# (# #) | | #) = a
-
---------------------------------------------------------------------------------
-
-(haskell
-  (declarations
-    (function
-      (variable)
-      (patterns
-        (unboxed_sum
-          (unboxed_unit)))
       (match
         (variable)))))
 
@@ -722,9 +704,8 @@ a :: A = a
 (haskell
   (declarations
     (bind
-      (signature
-        (variable)
-        (name))
+      (variable)
+      (name)
       (match
         (variable)))))
 

@@ -10,8 +10,7 @@ comment: line
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content)))
+  (comment))
 
 ================================================================================
 comment: multi
@@ -27,15 +26,13 @@ f = a
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (bind
       (variable)
       (match
         (variable)))
-    (comment
-      (content))))
+    (comment)))
 
 ================================================================================
 comment: hash inside
@@ -46,8 +43,7 @@ comment: hash inside
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content)))
+  (comment))
 
 ================================================================================
 comment: newline termination
@@ -58,8 +54,7 @@ comment: newline termination
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content)))
+  (comment))
 
 ================================================================================
 comment: nested
@@ -78,8 +73,7 @@ a = a
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (bind
       (variable)
@@ -97,10 +91,8 @@ comment: unicode symbol
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
-  (comment
-    (content)))
+  (comment)
+  (comment))
 
 ================================================================================
 comment: repeated minus before multiline end
@@ -120,10 +112,8 @@ a
   (header
     (module
       (module_id)))
-  (comment
-    (content))
-  (comment
-    (content)))
+  (comment)
+  (comment))
 
 ================================================================================
 comment: double brace before nested begin
@@ -139,8 +129,7 @@ module A where
   (header
     (module
       (module_id)))
-  (comment
-    (content)))
+  (comment))
 
 ================================================================================
 comment: terminated by eof
@@ -156,14 +145,13 @@ aaa
 
 --------------------------------------------------------------------------------
 
-(haskell
+(ERROR
   (declarations
     (bind
       (variable)
       (match
-        (variable)))
-    (ERROR
-      (content))))
+        (variable))))
+  (error_sentinel))
 
 ================================================================================
 comment: end of line
@@ -179,8 +167,7 @@ a = a -- a
       (variable)
       (match
         (variable)))
-    (comment
-      (content))))
+    (comment)))
 
 ================================================================================
 comment: escaped heralds
@@ -194,8 +181,7 @@ comment: escaped heralds
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content)))
+  (comment))
 
 ================================================================================
 comment: multiple braces
@@ -209,8 +195,7 @@ comment: multiple braces
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content)))
+  (comment))
 
 ================================================================================
 comment: symop char after first space
@@ -229,14 +214,12 @@ a = a
       (variable)
       (match
         (variable)))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
         (variable)))
-    (comment
-      (content))))
+    (comment)))
 
 ================================================================================
 comment: haddock
@@ -266,19 +249,15 @@ data A
           (prefix
             (constructor)
             (name)
-            (haddock
-              (content))
+            (haddock)
             (name)))))
-    (haddock
-      (content))
-    (haddock
-      (content))
+    (haddock)
+    (haddock)
     (bind
       (variable)
       (match
         (variable)))
-    (haddock
-      (content))
+    (haddock)
     (data_type
       (name))))
 
@@ -294,10 +273,8 @@ f :: Int
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
-  (haddock
-    (content))
+  (comment)
+  (haddock)
   (declarations
     (signature
       (variable)
@@ -322,14 +299,11 @@ f ::
   (declarations
     (signature
       (variable)
-      (comment
-        (content))
-      (haddock
-        (content))
+      (comment)
+      (haddock)
       (function
         (name)
-        (haddock
-          (content))
+        (haddock)
         (name)))))
 
 ================================================================================
@@ -349,10 +323,8 @@ f = do
       (variable)
       (match
         (do
-          (comment
-            (content))
-          (comment
-            (content))
+          (comment)
+          (comment)
           (exp
             (variable)))))))
 
@@ -367,8 +339,7 @@ f :: Int
 --------------------------------------------------------------------------------
 
 (haskell
-  (haddock
-    (content))
+  (haddock)
   (declarations
     (signature
       (variable)
@@ -390,32 +361,27 @@ d = 4
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (bind
       (variable)
       (match
         (literal
           (integer))))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
-        (comment
-          (content))
+        (comment)
         (literal
           (integer))))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
         (literal
           (integer))))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -440,10 +406,14 @@ Nested information
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment (content))
-  (haddock (content))
-  (haddock (content))
-  (comment (content))
+  (comment)
+  (haddock)
+  (haddock)
+  (comment)
   (declarations
-    (bind (variable) (match (literal (integer))))
-    (haddock (content))))
+    (bind
+      (variable)
+      (match
+        (literal
+          (integer))))
+    (haddock)))

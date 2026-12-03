@@ -721,7 +721,7 @@ type A = a %m -> a
   (declarations
     (type_synonym
       (name)
-      (linear_function
+      (function
         (variable)
         (modifier
           (literal
@@ -729,7 +729,7 @@ type A = a %m -> a
         (variable)))
     (type_synonym
       (name)
-      (linear_function
+      (function
         (variable)
         (modifier
           (literal
@@ -737,14 +737,14 @@ type A = a %m -> a
         (variable)))
     (type_synonym
       (name)
-      (linear_function
+      (function
         (variable)
         (modifier
           (name))
         (variable)))
     (type_synonym
       (name)
-      (linear_function
+      (function
         (variable)
         (modifier
           (variable))
@@ -763,12 +763,12 @@ type A = A ⊸ A
   (declarations
     (type_synonym
       (name)
-      (linear_function
+      (function
         (name)
         (name)))
     (type_synonym
       (name)
-      (linear_function
+      (function
         (name)
         (name)))))
 
@@ -785,10 +785,10 @@ type A = (##)
   (declarations
     (type_synonym
       (name)
-      (unboxed_unit))
+      (unit))
     (type_synonym
       (name)
-      (unboxed_unit))))
+      (unit))))
 
 ================================================================================
 type: unboxed unary tuple
@@ -802,7 +802,7 @@ type A = (# a #)
   (declarations
     (type_synonym
       (name)
-      (unboxed_tuple
+      (parens
         (variable)))))
 
 ================================================================================
@@ -819,7 +819,7 @@ type A =
   (declarations
     (type_synonym
       (name)
-      (unboxed_tuple
+      (parens
         (variable)))))
 
 ================================================================================
@@ -836,24 +836,8 @@ type A =
   (declarations
     (type_synonym
       (name)
-      (unboxed_tuple
+      (parens
         (variable)))))
-
-================================================================================
-type: unboxed sum
-================================================================================
-
-type A = (# A | A# #)
-
---------------------------------------------------------------------------------
-
-(haskell
-  (declarations
-    (type_synonym
-      (name)
-      (unboxed_sum
-        (name)
-        (name)))))
 
 ================================================================================
 type: prefix notation unboxed tuple
@@ -871,45 +855,7 @@ type A = (# ,,, #) @A @A A# A#
         (apply
           (apply
             (apply
-              (prefix_unboxed_tuple)
-              (kind_application
-                (name)))
-            (kind_application
-              (name)))
-          (name))
-        (name)))))
-
-================================================================================
-type: prefix notation unboxed sum
-================================================================================
-
-type A = (# | #) @A @A A# A#
-type A = (# | | | #) @A @A A# A#
-
---------------------------------------------------------------------------------
-
-(haskell
-  (declarations
-    (type_synonym
-      (name)
-      (apply
-        (apply
-          (apply
-            (apply
-              (prefix_unboxed_sum)
-              (kind_application
-                (name)))
-            (kind_application
-              (name)))
-          (name))
-        (name)))
-    (type_synonym
-      (name)
-      (apply
-        (apply
-          (apply
-            (apply
-              (prefix_unboxed_sum)
+              (prefix_tuple)
               (kind_application
                 (name)))
             (kind_application
@@ -1150,7 +1096,7 @@ type A = ∀ a (a :: A) {a :: A} -> forall a -> forall a . a
   (declarations
     (type_synonym
       (name)
-      (forall_required
+      (forall
         (quantified_variables
           (variable)
           (parens
@@ -1161,7 +1107,7 @@ type A = ∀ a (a :: A) {a :: A} -> forall a -> forall a . a
             (annotated
               (variable)
               (name))))
-        (forall_required
+        (forall
           (quantified_variables
             (variable))
           (forall
@@ -1186,7 +1132,7 @@ type A = ∀ -> a
         (variable)))
     (type_synonym
       (name)
-      (forall_required
+      (forall
         (variable)))))
 
 ================================================================================
@@ -1239,7 +1185,7 @@ h :: a -> Show a => String
   (declarations
     (signature
       (variable)
-      (linear_function
+      (function
         (variable)
         (context
           (apply
@@ -1248,7 +1194,7 @@ h :: a -> Show a => String
           (name))))
     (signature
       (variable)
-      (linear_function
+      (function
         (variable)
         (context
           (apply

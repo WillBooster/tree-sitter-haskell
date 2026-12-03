@@ -87,18 +87,6 @@ describe.each(['haskell_ghc2021'] as const)('%s comprehension and quotation boun
     }
   });
 
-  test.each(['Int.(Maybe Bool)', 'Int.[Bool]'])('parses structured instance head %s', (head) => {
-    const parser = new Parser().setLanguage(language);
-    const source = `module StructuredInstance where\nclass a . b where\ninstance ${head} where\n`;
-    const tree = parser.parse(source)!;
-    try {
-      expect(tree.rootNode.hasError, source).toBe(false);
-    } finally {
-      tree.delete();
-      parser.delete();
-    }
-  });
-
   test('retains qualified class constraints', () => {
     const source =
       'module Qualified where\nimport qualified Data.Foldable as F\nf :: F.Foldable t => t a -> Int\nf = F.length\n';

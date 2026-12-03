@@ -108,7 +108,7 @@ poke2 foo bar = do
           (exp
             (apply
               (apply
-                (parenthesized_name
+                (parens
                   (hsc
                     (hsc_directive_name)
                     (hsc_args)))
@@ -315,7 +315,7 @@ foo x = x + #{size foo_t} + (#size struct bar_t) + #{size SDL_Color}
             (hsc_directive_name)
             (hsc_args))
           (operator)
-          (parenthesized_name
+          (parens
             (hsc
               (hsc_directive_name)
               (hsc_args)))
@@ -341,7 +341,7 @@ foo x =
       (patterns
         (variable))
       (match
-        (parenthesized_name
+        (parens
           (hsc
             (hsc_directive_name)
             (hsc_args)))))))
@@ -384,7 +384,7 @@ foo x =
       (patterns
         (variable))
       (match
-        (parenthesized_name
+        (parens
           (hsc
             (hsc_directive_name)
             (hsc_args)))))))
@@ -406,7 +406,7 @@ foo x =
       (patterns
         (variable))
       (match
-        (parenthesized_name
+        (parens
           (hsc
             (hsc_directive_name)
             (hsc_args)))))))
@@ -428,7 +428,7 @@ foo x =
       (patterns
         (variable))
       (match
-        (parenthesized_name
+        (parens
           (hsc
             (hsc_directive_name)
             (hsc_args)))))))
@@ -513,12 +513,10 @@ pattern AcceptConn = SockOpt (-1) (-1)
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (cpp)
   (cpp)
-  (haddock
-    (content))
+  (haddock)
   (declarations
     (pattern_synonym
       (signature
@@ -564,55 +562,23 @@ a = (####)
         (name)))
     (signature
       (variable)
-      (unboxed_tuple
+      (tuple
         (name)
         (name)))
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (variable)
           (variable))))
     (bind
       (variable)
       (match
-        (unboxed_unit)))
+        (unit)))
     (bind
       (variable)
       (match
-        (unboxed_unit)))))
-
-================================================================================
-hsc: exp: unboxed sum
-:language(hsc)
-================================================================================
-
-a :: (## A | (## A, A ##) | A ##)
-a = (## a | | ##)
-a = (##| a ##)
-
---------------------------------------------------------------------------------
-
-(haskell
-  (declarations
-    (signature
-      (variable)
-      (unboxed_sum
-        (name)
-        (unboxed_tuple
-          (name)
-          (name))
-        (name)))
-    (bind
-      (variable)
-      (match
-        (unboxed_sum
-          (variable))))
-    (bind
-      (variable)
-      (match
-        (unboxed_sum
-          (variable))))))
+        (unit)))))
 
 ================================================================================
 hsc: regular #enum
@@ -728,7 +694,7 @@ g #{const A}#### = A
     (function
       (variable)
       (patterns
-        (literal
+        (hsc
           (hsc_directive_name)
           (hsc_args)))
       (match
@@ -736,7 +702,7 @@ g #{const A}#### = A
     (function
       (variable)
       (patterns
-        (literal
+        (hsc
           (hsc_directive_name)
           (hsc_args)))
       (match
@@ -1377,7 +1343,7 @@ following = 1
     (bind
       (variable)
       (match
-        (parenthesized_name
+        (parens
           (hsc
             (hsc_directive_name)
             (hsc_args)))))
@@ -1438,7 +1404,7 @@ following = 1
     (bind
       (variable)
       (match
-        (parenthesized_name
+        (parens
           (cpp)
           (hsc
             (hsc_directive_name)
@@ -1490,15 +1456,16 @@ following = 1
       (patterns
         (unit))
       (match
-        (unboxed_tuple
+        (tuple
           (literal
             (integer))
           (literal
             (integer)))))
     (instance
-      (name)
-      (type_patterns
-        (variable)
+      (apply
+        (apply
+          (name)
+          (variable))
         (parens
           (apply
             (name)

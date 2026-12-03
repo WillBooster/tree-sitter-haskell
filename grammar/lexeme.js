@@ -28,8 +28,8 @@ module.exports = (hash = '#', magicHash = true) => ({
 
   _qual_dot: $ => seq($._cond_qual_dot, '.'),
   _tight_dot: $ => seq($._cond_tight_dot, '.'),
-  _any_tight_dot: $ => choice($._qual_dot, $._tight_dot),
   _prefix_dot: $ => seq($._cond_prefix_dot, '.'),
+  _any_tight_dot: $ => choice($._qual_dot, $._tight_dot),
   _any_prefix_dot: $ => choice($._qual_dot, $._prefix_dot),
 
   _tight_at: $ => seq($._cond_tight_at, '@'),
@@ -52,9 +52,8 @@ module.exports = (hash = '#', magicHash = true) => ({
   _bracket_open: $ => seq('[', $._cmd_texp_start),
   _bracket_close: $ => seq(']', $._cmd_texp_end),
 
-  _unboxed_open: $ => seq(optional($._unboxed_label_start), alias(seq($._paren_open, token.immediate(hash)), '(#')),
-  _unboxed_close: $ => seq(`${hash})`, $._cmd_texp_end),
-  _unboxed_bar: _ => choice('|', token.immediate('|')),
+  _unboxed_open: $ => seq(alias(/\(/, '('), alias($._cmd_unboxed_start, hash)),
+  _unboxed_close: $ => alias($._cmd_unboxed_end, `${hash})`),
 
   _where: $ => seq(optional($._phantom_where), 'where'),
 

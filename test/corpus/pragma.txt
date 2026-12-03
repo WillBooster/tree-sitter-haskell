@@ -208,8 +208,7 @@ data A = A {- a -}~A
         (data_constructor
           (prefix
             (constructor)
-            (comment
-              (content))
+            (comment)
             (lazy_field
               (name))))))))
 
@@ -327,8 +326,7 @@ a = a
       (variable)
       (match
         (variable)))
-    (comment
-      (content))))
+    (comment)))
 
 ================================================================================
 pragma: between decls
@@ -368,8 +366,7 @@ a = a
       (match
         (variable)))
     (pragma)
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -392,8 +389,7 @@ a = a
       (match
         (variable)))
     (pragma)
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -418,8 +414,7 @@ a = a
         (do
           (exp
             (variable)))))
-    (comment
-      (content))
+    (comment)
     (pragma)
     (bind
       (variable)

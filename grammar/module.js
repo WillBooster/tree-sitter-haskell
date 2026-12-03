@@ -7,28 +7,6 @@ const {
   semis,
 } = require('./util.js')
 
-const declaration = ($, bindings, extensions) => choice(
-    bindings,
-    $.type_synonym,
-    $.kind_signature,
-    $.type_family,
-    $.type_instance,
-    $.role_annotation,
-    $.data_type,
-    $.newtype,
-    $.data_family,
-    $.data_instance,
-    $.class,
-    $.instance,
-    $.default_types,
-    $.deriving_instance,
-    ...(extensions ? [$.pattern_synonym] : []),
-    $.foreign_import,
-    $.foreign_export,
-    $.fixity,
-    $.top_splice,
-  )
-
 module.exports = (extensions = true) => ({
 
   // ------------------------------------------------------------------------
@@ -142,28 +120,13 @@ module.exports = (extensions = true) => ({
 
   imports: $ => seq(semis($, field('import', $.import)), semi($)),
 
-  _non_import_declaration: $ => seq($._cond_non_import_declaration, $.declaration),
-
-  _cpp_declaration: $ => seq($._cond_cpp_declaration, choice($.import, $.declaration)),
-
-  _cpp_initial_declarations: $ => seq($.declaration,
-    repeat(seq(semi($), choice($._non_import_declaration, $._cpp_declaration))), semi_opt($)),
-
-  _cpp_initial_body: $ => seq($._cond_cpp_initial,
-    field('imports', optional($.imports)),
-    field('declarations', optional(alias($._cpp_initial_declarations, $.declarations))),
-  ),
-
-  declarations: $ => seq($._non_import_declaration,
-    repeat(seq(semi($), choice($._non_import_declaration, $._cpp_declaration))), semi_opt($)),
+  declarations: $ => seq($.declaration, repeat(seq(semi($), choice($.declaration, $.import))), semi_opt($)),
 
   _body: $ => seq(
     choice($._cmd_layout_start, alias($._cmd_layout_start_explicit, '{')),
     semi_opt($),
-    choice($._cpp_initial_body, seq(
-      field('imports', optional($.imports)),
-      field('declarations', optional($.declarations)),
-    )),
+    field('imports', optional($.imports)),
+    field('declarations', optional($.declarations)),
     $._layout_end,
   ),
 
@@ -172,8 +135,26 @@ module.exports = (extensions = true) => ({
     alias($._cond_layout_end_explicit, '}'),
   ),
 
-  declaration: $ => declaration($, $._module_decl, extensions),
-
-  _quoted_declaration: $ => declaration($, $.decl, extensions),
+  declaration: $ => choice(
+    $.decl,
+    $.type_synonym,
+    $.kind_signature,
+    $.type_family,
+    $.type_instance,
+    $.role_annotation,
+    $.data_type,
+    $.newtype,
+    $.data_family,
+    $.data_instance,
+    $.class,
+    $.instance,
+    $.default_types,
+    $.deriving_instance,
+    ...(extensions ? [$.pattern_synonym] : []),
+    $.foreign_import,
+    $.foreign_export,
+    $.fixity,
+    $.top_splice,
+  ),
 
 })

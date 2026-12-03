@@ -211,8 +211,7 @@ a = [e|
       (variable)
       (match
         (quote
-          (comment
-            (content)))))
+          (comment))))
     (bind
       (variable)
       (match
@@ -224,12 +223,10 @@ a = [e|
       (variable)
       (match
         (quote
-          (comment
-            (content))
+          (comment)
           (quoted_expression
             (variable))
-          (comment
-            (content)))))))
+          (comment))))))
 
 ================================================================================
 th: error: comment in expression quote body ranging over closing bracket
@@ -245,8 +242,7 @@ a = [t|-- a|]
       (variable)
       (match
         (quote
-          (comment
-            (content))
+          (comment)
           (MISSING "|]"))))))
 
 ================================================================================
@@ -452,8 +448,8 @@ a = a
                 (apply
                   (name)
                   (variable)))
-              (name)
-              (type_patterns
+              (apply
+                (name)
                 (variable))
               (instance_declarations
                 (function
@@ -592,8 +588,7 @@ a = a $⟦a|]
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (bind
       (variable)
@@ -826,15 +821,13 @@ y = [d| f = "a|]b" {- |] -}
               (match
                 (literal
                   (string))))
-            (haddock
-              (content))
+            (haddock)
             (bind
               (variable)
               (match
                 (literal
                   (integer))))
-            (haddock
-              (content))))))))
+            (haddock)))))))
 
 ================================================================================
 th: decl quote in tuple expressions

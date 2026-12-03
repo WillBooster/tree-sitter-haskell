@@ -383,7 +383,7 @@ data A a where
         (gadt_constructor
           (constructor)
           (prefix
-            (linear_function
+            (function
               (variable)
               (modifier
                 (literal

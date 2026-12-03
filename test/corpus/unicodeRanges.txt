@@ -9,4 +9,29 @@ following = 1
 
 ---
 
-(haskell (declarations (bind (variable) (match (projection (variable) (field_name (variable))))) (bind (variable) (match (projection_selector (variable)))) (bind (variable) (match (qualified (module (module_id)) (variable)))) (bind (variable) (match (literal (integer))))))
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (projection
+          (variable)
+          (field_name
+            (variable)))))
+    (bind
+      (variable)
+      (match
+        (projection_selector
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (qualified
+          (module
+            (module_id))
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (literal
+          (integer))))))

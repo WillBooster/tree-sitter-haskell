@@ -3,9 +3,7 @@ module.exports = {
   inline: $ => [
     $.expression,
     $.pattern,
-    $.binding_pattern,
     $.type,
-    $.constraint,
 
 
     // ------------------------------------------------
@@ -43,7 +41,6 @@ module.exports = {
     $._pqsym,
     $._any_prefix_dot,
     $._any_tight_dot,
-    $._unboxed_bar,
 
     // ------------------------------------------------
     // expression
@@ -63,9 +60,6 @@ module.exports = {
     $._pat_name,
     $._pat_texp,
     $._pat_wildcard,
-    $._binding_pat_apply_arg,
-    $._binding_pat_name,
-    $._binding_pat_texp,
 
     // ------------------------------------------------
     // type
@@ -80,12 +74,10 @@ module.exports = {
     $._tyops,
 
     $._type_name,
-    $._forall,
     $._type_apply_arg,
     $._parameter_type,
     $._field_type,
     $._type_head,
-    $._type_instance_head,
     $._type_annotation,
     $._kind_annotation,
 
@@ -95,8 +87,6 @@ module.exports = {
 
     $._number,
     $._stringly,
-    $._unit_cons,
-    $._tuple_cons,
     $._universal,
 
     // ------------------------------------------------

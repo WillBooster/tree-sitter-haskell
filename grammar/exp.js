@@ -6,8 +6,7 @@ const {
   brackets,
   layout_sort,
   layout,
-  unboxed_tuple_nonempty,
-  unboxed_sum_single,
+  tuple_parens,
   qualified,
 } = require('./util.js')
 
@@ -37,7 +36,7 @@ module.exports = (extensions = true) => ({
   // tuples and parens
   // ------------------------------------------------------------------------
 
-  _exp_parens: $ => parens($, field('expression', $._exp)),
+  _exp_parens: $ => tuple_parens($, extensions, field('expression', $._exp)),
 
   // Having this separate reduces size by ~15kB
   _exp_tuple_elems: $ => seq(
@@ -60,18 +59,7 @@ module.exports = (extensions = true) => ({
     * means that the optional `_exp` after `(5,)` needs to be included in the `choice`, otherwise a simple pair
     * would be impossible.
     */
-  _exp_tuple: $ => parens($, $._exp_tuple_elems),
-
-  /**
-   * Unlike their boxed variants, unboxed tuples may be nullary and unary, making it simpler to parse them.
-   */
-  _exp_unboxed_tuple: $ => unboxed_tuple_nonempty($, $._exp),
-
-  /**
-   * Unboxed sums must have at least one separating `|`, otherwise the expression would be a unary or nullary tuple.
-   * This is a lenient parser that allows multiple variants to be filled in, for simplicity.
-   */
-  _exp_unboxed_sum: $ => unboxed_sum_single($, $._exp),
+  _exp_tuple: $ => tuple_parens($, extensions, $._exp_tuple_elems),
 
   // ------------------------------------------------------------------------
   // lists
@@ -284,10 +272,6 @@ module.exports = (extensions = true) => ({
 
   explicit_type: $ => parens($, 'type', field('type', $.type)),
 
-  _grouped_name: $ => choice($._vars, parens($, $._grouped_name)),
-
-  parenthesized_name: $ => prec.dynamic(1, parens($, $._grouped_name)),
-
   _exp_apply: $ => prec.left('apply', seq(
     field('function', $.expression_operand),
     field('argument', choice(
@@ -360,13 +344,11 @@ module.exports = (extensions = true) => ({
   // ------------------------------------------------------------------------
 
   expression_operand: $ => choice(
-    $.parenthesized_name,
     alias($._exp_apply, $.apply),
     alias($._exp_record, $.record),
     ...(extensions ? [alias($._exp_projection, $.projection)] : []),
     alias($._exp_arithmetic_sequence, $.arithmetic_sequence),
     alias($._exp_list_comprehension, $.list_comprehension),
-    ...(extensions ? [alias($._exp_unboxed_tuple, $.unboxed_tuple), alias($._exp_unboxed_sum, $.unboxed_sum)] : []),
     ...(extensions ? [alias($._exp_projection_selector, $.projection_selector)] : []),
     ...(extensions ? [alias($._exp_quote, $.quote)] : []),
     ...(extensions ? [alias($._exp_typed_quote, $.typed_quote)] : []),

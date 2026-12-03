@@ -5,6 +5,7 @@ import { Language, Parser, type Tree } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
 import { currentWasmPath } from '../helpers/generationInputs.js';
+import { unboxedTuples } from '../helpers/unboxedTuples.js';
 
 const root = path.join(import.meta.dirname, '../..');
 await Parser.init();
@@ -58,7 +59,7 @@ test('retains directive names, C body ranges, doubled hashes and following Haske
       '##define',
       '##let',
     ]);
-    expect(tree.rootNode.descendantsOfType('unboxed_tuple')).toHaveLength(1);
+    expect(unboxedTuples(tree.rootNode)).toHaveLength(1);
     expect(tree.rootNode.descendantsOfType('bind').at(-1)?.childForFieldName('name')?.text).toBe('following');
   } finally {
     tree.delete();

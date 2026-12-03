@@ -8,7 +8,6 @@ string = (#"a", right #)
 character = (#'c', right #)
 lower = (# left, right #)
 label = (##Foo, right #)
-sum = (#| right #)
 boxed = ( #Foo)
 following = 1
 
@@ -19,46 +18,41 @@ following = 1
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (constructor)
           (variable))))
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (literal
             (integer))
           (variable))))
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (literal
             (string))
           (variable))))
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (literal
             (char))
           (variable))))
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (variable)
           (variable))))
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (label)
-          (variable))))
-    (bind
-      (variable)
-      (match
-        (unboxed_sum
           (variable))))
     (bind
       (variable)

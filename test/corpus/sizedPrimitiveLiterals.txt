@@ -55,8 +55,11 @@ value = case x of 1 -> 2
           (variable)
           (alternatives
             (alternative
-              (literal (integer))
-              (match (literal (integer))))))))))
+              (literal
+                (integer))
+              (match
+                (literal
+                  (integer))))))))))
 
 ================================================================================
 Numeric statements reset explicit semicolons
@@ -74,9 +77,14 @@ value = do
       (variable)
       (match
         (do
-          (exp (variable))
-          (exp (literal (integer)))
-          (exp (literal (integer))))))))
+          (exp
+            (variable))
+          (exp
+            (literal
+              (integer)))
+          (exp
+            (literal
+              (integer))))))))
 
 ================================================================================
 Numeric constraint heads precede context arrows

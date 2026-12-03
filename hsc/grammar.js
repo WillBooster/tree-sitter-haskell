@@ -36,23 +36,18 @@ module.exports = grammar(haskell, {
     ...literal(/(?:##){1,2}/),
     ...lexeme('##'),
 
-    _operator_hash_head: _ => seq(
-      choice('##', token.immediate('##')),
-      optional(choice(token.immediate('##'), token.immediate('|'))),
-    ),
-
     _foreign_calling_convention: ($, previous) => choice(previous, $.hsc),
     _foreign_safety: ($, previous) => choice(previous, $.hsc),
     _ie_entity: ($, previous) => choice(previous, $.hsc),
     entity: ($, previous) => choice(previous, $.hsc),
-    literal: ($, previous) => choice(previous, $._hsc_literal),
     _var: ($, previous) => choice(previous, $.hsc),
     _tycon: ($, previous) => choice(previous, $.hsc),
     _decl_con: ($, previous) => choice(previous, $.hsc),
     _decl_constructor: ($, previous) => choice(previous, $.hsc),
 
     hsc: $ => choice(
-      braced($, '}'),
+      // A magic hash suffix after the brace makes the directive an unboxed literal.
+      braced($, choice('}', '}##', '}####')),
       seq(
         $._cond_hsc_hash,
         '#',
@@ -61,7 +56,6 @@ module.exports = grammar(haskell, {
         field('body', alias($.hsc_args_newline, $.hsc_args)),
       ),
     ),
-    _hsc_literal: $ => braced($, choice('}##', '}####')),
     _hsc_name_space: _ => token.immediate(/(?:[\t\v\f\r\p{Zs}\x85\u2028\u2029]|\\\r?\n)+/),
     _hsc_braced_space: _ => token.immediate(/(?:\p{White_Space}|\\\r?\n)+/),
     hsc_directive_name: _ => token.immediate(prec(-1, /[\pL_](?:[\pL\pN_]|\\\r?\n)*/)),

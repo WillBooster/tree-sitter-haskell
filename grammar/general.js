@@ -47,8 +47,8 @@ module.exports = {
     $.splice,
     $.quasiquote,
     $.literal,
-    $._unit_cons,
-    $._tuple_cons,
+    $.unit,
+    $.prefix_tuple,
   ),
 
 }

@@ -17,8 +17,6 @@ module.exports = grammar(haskell, {
     ...data(false),
     ...patterns(false),
     ...types(false),
-    _unit_cons: $ => $.unit,
-    _tuple_cons: $ => $.prefix_tuple,
-    _universal: $ => choice($.literal, $._unit_cons, $._tuple_cons),
+    _universal: $ => choice($.literal, $.unit, $.prefix_tuple),
   },
 })

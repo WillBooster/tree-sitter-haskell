@@ -116,8 +116,7 @@ f = a =>> a
       (match
         (apply
           (variable)
-          (ERROR
-            (UNEXPECTED '>'))
+          (ERROR)
           (variable))))
     (bind
       (variable)
@@ -284,14 +283,12 @@ a = a ----- a
       (variable)
       (match
         (variable)))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
         (variable)))
-    (comment
-      (content))))
+    (comment)))
 
 ================================================================================
 varsym: operator with large number of dashes
@@ -310,8 +307,7 @@ a = a ------> a ----- %
           (variable)
           (operator)
           (variable))))
-    (comment
-      (content))))
+    (comment)))
 
 ================================================================================
 varsym: implicit parameter
@@ -352,8 +348,7 @@ a = a $[a]
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (bind
       (variable)
@@ -565,8 +560,7 @@ a = a A.$ a
       (match
         (prefix_id
           (operator))))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -1306,8 +1300,7 @@ a = a A.? a
       (match
         (prefix_id
           (operator))))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -1467,8 +1460,7 @@ type A = a - 1
           (variable)
           (operator)
           (variable))))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -1532,7 +1524,7 @@ type A = a - 1
       (match
         (operator_chain
           (prefix_negation)
-          (parenthesized_name
+          (parens
             (variable)))))
     (bind
       (variable)

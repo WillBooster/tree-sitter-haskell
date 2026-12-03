@@ -133,11 +133,9 @@ typedef enum {
   LINEAR_ARROW,
   BAR,
   DERIVING,
-  START_COMMENT_BLOCK,
-  START_HADDOCK_BLOCK,
-  START_COMMENT_LINE,
-  START_HADDOCK_LINE,
-  COMMENT_CONTENT,
+  EQUALS,
+  COMMENT,
+  HADDOCK,
   CPP,
   PRAGMA,
   QQ_START,
@@ -159,16 +157,13 @@ typedef enum {
   NO_SECTION_OP,
   MINUS,
   CONTEXT,
-  INFIX,
   DATA_INFIX,
   TYPE_INSTANCE,
   VARSYM,
   CONSYM,
-  UNBOXED_LABEL_START,
+  UNBOXED_START,
+  UNBOXED_END,
   SIZED_INTEGER,
-  NON_IMPORT_DECLARATION,
-  CPP_DECLARATION,
-  CPP_INITIAL,
 #ifdef HSC_EXT
   HSC_START_BRACE,
   HSC_HASH,
@@ -176,6 +171,8 @@ typedef enum {
   HSC_ARGS_NEWLINE,
 #endif
   UPDATE,
+  // Not an external: the result of an unterminated block comment, see `block_comment`.
+  UNTERMINATED_COMMENT,
 } Symbol;
 
 #ifdef TREE_SITTER_DEBUG
@@ -202,11 +199,9 @@ static const char *sym_names[] = {
   "linear_arrow",
   "bar",
   "deriving",
-  "start_comment_block",
-  "start_haddock_block",
-  "start_comment_line",
-  "start_haddock_line",
-  "comment_content",
+  "equals",
+  "comment",
+  "haddock",
   "cpp",
   "pragma",
   "qq_start",
@@ -228,16 +223,13 @@ static const char *sym_names[] = {
   "no_section_op",
   "minus",
   "context",
-  "infix",
   "data_infix",
   "type_instance",
   "varsym",
   "consym",
-  "unboxed_label_start",
+  "unboxed_start",
+  "unboxed_end",
   "sized_integer",
-  "non_import_declaration",
-  "cpp_declaration",
-  "cpp_initial",
 #ifdef HSC_EXT
   "hsc_start_brace",
   "hsc_hash",
@@ -245,6 +237,7 @@ static const char *sym_names[] = {
   "hsc_args_newline",
 #endif
   "update",
+  "unterminated_comment",
 };
 
 #endif
@@ -345,10 +338,10 @@ typedef enum {
   LLArrow,
   LCArrow,
   LTexpCloser,
+  LEquals,
   LQuoteClose,
   LPragma,
   LBlockComment,
-  LBlockCommentClose,
   LLineComment,
   LBraceClose,
   LBraceOpen,
@@ -392,6 +385,7 @@ static const char *token_names[] = {
   "linear-arrow",
   "ctr",
   "texp-closer",
+  "equals",
   "quote-close",
   "pragma",
   "block-comment",
@@ -595,41 +589,7 @@ typedef struct {
 } Lookahead;
 
 typedef struct {
-  bool active;
-  bool block;
-  bool haddock;
-} Comment;
-
-enum { ImportMacroObject = 1, ImportMacroFunction = 2 };
-
-typedef struct {
-  bool valid;
-  bool result;
-  uint32_t start;
-  uint32_t end;
-} ImportInvocationMemo;
-
-typedef struct {
-  bool has_start;
-  bool has_end;
-  bool resolved;
-  bool result;
-  uint32_t start;
-  uint32_t end;
-} ImportInvocationProbe;
-
-typedef struct {
-  Comment comment;
-  uint8_t import_macros;
-  uint8_t input_import_macros;
-  bool input_has_cpp;
-  bool input_has_unclosed_cpp_comment;
-  uint32_t input_unclosed_cpp_comment_start;
-  ImportInvocationMemo input_invocation_memo;
   bool initialized;
-  bool definite_declaration;
-  bool cpp_state_unknown;
-  uint32_t cpp_depth;
   Contexts contexts;
   Newline newline;
   Lookahead lookahead;
@@ -643,6 +603,7 @@ typedef struct {
   const bool *symbols;
   uint32_t symop;
   uint32_t lookahead_column;
+  bool comment_closed;
   State *state;
 #ifdef TREE_SITTER_DEBUG
   Debug debug;
@@ -1856,10 +1817,72 @@ static Symbol start_layout_newline(Env *env) {
   return result;
 }
 
+#ifdef HSC_EXT
+#define HASH_WIDTH 2
+#else
+#define HASH_WIDTH 1
+#endif
+
+static bool parenthesized_label(Env *env);
+
+/**
+ * Decide whether the hash right after an opening parenthesis opens an unboxed tuple, consuming it if so.
+ * The grammar does not know which extensions are enabled, so `(#` opens an unboxed tuple unless a symbolic operator like
+ * in `(#)` or `(#.)`, or a label like in `(#Name)` follows, which lets operator sections and labels parse as well.
+ */
+static bool unboxed_start(Env *env) {
+  for (uint32_t i = 0; i < HASH_WIDTH; i++) if (!char_at(env, i, '#')) return false;
+  int32_t next = peek(env, HASH_WIDTH);
+  TSLexerCheckpoint after_hash;
+  env->lexer->get_checkpoint(env->lexer, &after_hash);
+  bool result = true;
+  if (next == '#') {
+    int32_t after = peek(env, 2 * HASH_WIDTH);
+    result = after == ')' || after == '"' || is_id_char(after);
+  }
+  else if (next == ')' || symop_char(next) || varid_start_char(next)) result = false;
+  // The label check advances the lexer without recording the characters, which is safe because the run ends with
+  // either symbol.
+  else if (is_id_char(next) || next == '"') result = !parenthesized_label(env);
+  if (result) env->lexer->mark_end_at(env->lexer, &after_hash);
+  return result;
+}
+
+static Symbol unboxed_end(Env *env) {
+  advance_over(env, HASH_WIDTH);
+  MARK("unboxed end");
+  if (current_context(env) == TExp) pop(env);
+  return UNBOXED_END;
+}
+
+/**
+ * A label like `#name` or `#"name"` is lexed by the grammar.
+ */
+static bool label_start(Env *env) {
+  int32_t next = peek(env, HASH_WIDTH);
+  return is_id_char(next) || next == '"';
+}
+
+static Symbol finish_symop(Env *env, Symbol s);
+
+/**
+ * A hash is an ordinary operator unless it closes an unboxed tuple or starts a label.
+ */
+static Symbol hash_symop(Env *env, Lexed next) {
+  if (next == LUnboxedClose && valid(env, UNBOXED_END)) return unboxed_end(env);
+  if (next == LHash && label_start(env)) return FAIL;
+  return finish_symop(env, VARSYM);
+}
+
 /**
  * See `token_end_layout_texp`.
  */
 static Symbol texp_context(Env *env) {
+  // Both are valid right after an opening parenthesis, so the run ends with one of them.
+  if (valid(env, UNBOXED_START) && unboxed_start(env)) {
+    push_context(env, TExp, 0);
+    return UNBOXED_START;
+  }
   if (valid(env, START_TEXP)) {
     push_context(env, TExp, 0);
     return finish(START_TEXP, "texp_context");
@@ -2197,6 +2220,7 @@ static Lexed lex_single_symop(Env *env, int32_t c1) {
     case 0x21d2: // ⇒
       return LCArrow;
     case '=':
+      return LEquals;
     case 0x27e7: // ⟧
     case 0x2988: // ⦈
       return LTexpCloser;
@@ -2232,7 +2256,7 @@ static Lexed lex_double_symop(Env *env, int32_t c1) {
     case '.':
       return c2 == '.' ? LDotDot : LDotSymop;
     case '#':
-      return c2 == '#' || c2 == '|' ? LSymopSpecial : LSymop;
+      return LSymop;
     default:
       return valid_symop_two_chars(c1, c2) ? LSymop : LNothing;
   }
@@ -2427,7 +2451,6 @@ static Lexed lex_extras(Env *env, bool allow_cpp) {
 #endif
       break;
     case '-':
-      if (char1(env, '}')) return LBlockCommentClose;
       if (line_comment_herald(env)) return LLineComment;
       break;
     default:
@@ -2490,16 +2513,6 @@ static Lexed lex(Env *env, bool bol) {
 static void hsc_skip_cpp_else(Env *env, bool emit);
 #endif
 
-static bool track_import_macro(Env *env);
-static uint32_t import_macro_space(Env *env, uint32_t start, ImportInvocationProbe *probe);
-static uint32_t cpp_splices(Env *env, uint32_t start, bool spaced);
-static uint32_t import_macro_comment(Env *env, uint32_t start, ImportInvocationProbe *probe);
-static bool import_comment_position(Env *env, uint32_t cursor, uint32_t *position);
-static bool import_comment_cached(Env *env, uint32_t position, ImportInvocationProbe *probe);
-static void import_comment_unclosed(State *state, bool known, uint32_t position);
-static bool import_comment_finished(Env *env, uint32_t cursor, bool known, uint32_t position);
-static bool import_macro_word(Env *env, uint32_t *start, const char *word);
-
 static Symbol cpp_else(Env *env, bool emit) {
 #ifdef HSC_EXT
   hsc_skip_cpp_else(env, emit);
@@ -2507,7 +2520,6 @@ static Symbol cpp_else(Env *env, bool emit) {
 #else
   uint32_t nesting = 1;
   do {
-    if (emit && !track_import_macro(env)) return FAIL;
     take_line_escaped_newline(env);
     if (emit) MARK("cpp_else");
     S_ADVANCE;
@@ -2532,130 +2544,8 @@ static Symbol cpp_else(Env *env, bool emit) {
 static void take_cpp_line(Env *env);
 
 static Symbol cpp_line(Env *env) {
-  CppDirective directive = cpp_directive(env);
-  if (directive == CppStart) env->state->cpp_depth++;
-  else if (directive == CppEnd && env->state->cpp_depth) env->state->cpp_depth--;
-  if (!track_import_macro(env)) return FAIL;
   take_cpp_line(env);
   return finish_marked(env, CPP, "cpp");
-}
-
-static bool track_import_macro(Env *env) {
-  if (!char0(env, '#') || char1(env, '!')) return true;
-#ifdef HSC_EXT
-  if (cpp_directive(env) == CppOther) return true;
-#endif
-  env->state->input_has_cpp = true;
-#ifndef HSC_EXT
-  uint32_t start = import_macro_space(env, 1, NULL);
-  if (start == UINT32_MAX) return false;
-  bool define = import_macro_word(env, &start, "define");
-  if (!define && !import_macro_word(env, &start, "undef")) return true;
-  start = import_macro_space(env, start, NULL);
-  if (start == UINT32_MAX) return false;
-  if (!import_macro_word(env, &start, "import")) return true;
-  State *state = env->state;
-  uint8_t kind = char_at(env, start, '(') ? ImportMacroFunction : ImportMacroObject;
-  if (define) state->input_import_macros |= kind;
-  if (!state->cpp_state_unknown && state->cpp_depth == 0) state->import_macros = define ? kind : 0;
-  else if (define) state->import_macros |= kind;
-#endif
-  return true;
-}
-
-static uint32_t import_macro_space(Env *env, uint32_t start, ImportInvocationProbe *probe) {
-  for (;;) {
-    start = cpp_splices(env, start, true);
-    if (is_space_char_or_tab(peek(env, start))) start++;
-    else if (char_at(env, start, '/') && char_at(env, cpp_splices(env, start + 1, true), '*')) {
-      start = import_macro_comment(env, cpp_splices(env, start + 1, true) + 1, probe);
-      if (start == UINT32_MAX) return start;
-    }
-    else return start;
-  }
-}
-
-static uint32_t import_macro_comment(Env *env, uint32_t start, ImportInvocationProbe *probe) {
-  State *state = env->state;
-  uint32_t origin = 0;
-  bool known_origin = import_comment_position(env, start, &origin);
-  if (known_origin && import_comment_cached(env, origin, probe)) return UINT32_MAX;
-  for (;;) {
-    start = cpp_splices(env, start, true);
-    int32_t c = peek(env, start);
-    uint32_t position = 0;
-    bool known_position = (c == '*' || state->input_has_unclosed_cpp_comment)
-      && import_comment_position(env, start, &position);
-    if (import_comment_finished(env, start, known_position, position)) {
-      import_comment_unclosed(state, known_origin, origin);
-      return UINT32_MAX;
-    }
-    start++;
-    if (c != '*') continue;
-    start = cpp_splices(env, start, true);
-    if (peek(env, start) != '/') continue;
-    if (probe && known_position) { probe->has_end = true; probe->end = position; }
-    return start + 1;
-  }
-}
-
-static bool import_comment_finished(Env *env, uint32_t cursor, bool known, uint32_t position) {
-  State *state = env->state;
-  return (known && state->input_has_unclosed_cpp_comment && position >= state->input_unclosed_cpp_comment_start)
-    || (is_eof(env) && state->lookahead.offset + cursor >= state->lookahead.size);
-}
-
-static bool import_comment_position(Env *env, uint32_t cursor, uint32_t *position) {
-  peek(env, cursor);
-  if (env->state->lookahead.offset + cursor != env->state->lookahead.size) return false;
-  TSLexerPosition current;
-  env->lexer->get_position(env->lexer, &current);
-  *position = current.bytes;
-  return true;
-}
-
-static bool import_comment_cached(Env *env, uint32_t position, ImportInvocationProbe *probe) {
-  State *state = env->state;
-  if (state->input_has_unclosed_cpp_comment && position >= state->input_unclosed_cpp_comment_start) return true;
-  if (!probe) return false;
-  if (!probe->has_start) { probe->has_start = true; probe->start = position; }
-  ImportInvocationMemo *memo = &state->input_invocation_memo;
-  if (!memo->valid || position < memo->start || position > memo->end) return false;
-  probe->resolved = true;
-  probe->result = memo->result;
-  probe->has_end = true;
-  probe->end = memo->end;
-  return true;
-}
-
-static void import_comment_unclosed(State *state, bool known, uint32_t position) {
-  if (!known) return;
-  if (!state->input_has_unclosed_cpp_comment || position < state->input_unclosed_cpp_comment_start)
-    state->input_unclosed_cpp_comment_start = position;
-  state->input_has_unclosed_cpp_comment = true;
-}
-
-static uint32_t cpp_splices(Env *env, uint32_t start, bool spaced) {
-  while (char_at(env, start, '\\')) {
-    uint32_t end = start + 1;
-    if (spaced) while (is_space_or_tab(peek(env, end))) end++;
-    if (char_at(env, end, '\n')) start = end + 1;
-    else if (char_at(env, end, '\r') && char_at(env, end + 1, '\n')) start = end + 2;
-    else break;
-  }
-  return start;
-}
-
-static bool import_macro_word(Env *env, uint32_t *start, const char *word) {
-  uint32_t cursor = *start;
-  for (; *word; word++) {
-    cursor = cpp_splices(env, cursor, true);
-    if (peek(env, cursor++) != *word) return false;
-  }
-  cursor = cpp_splices(env, cursor, true);
-  if (is_identifier_char(peek(env, cursor)) || peek(env, cursor) == '_') return false;
-  *start = cursor;
-  return true;
 }
 
 static void take_cpp_line(Env *env) {
@@ -2681,18 +2571,6 @@ static bool comment_haddock(Env *env, uint32_t i, bool block) {
   return false;
 }
 
-static Symbol start_comment(Env *env, bool block) {
-  if (block ? char0(env, '#') : symop_char(peek0(env))) return FAIL;
-  bool haddock = valid(env, block ? START_HADDOCK_BLOCK : START_HADDOCK_LINE) && comment_haddock(env, 0, block);
-  Symbol sym = block
-    ? (haddock ? START_HADDOCK_BLOCK : START_COMMENT_BLOCK)
-    : (haddock ? START_HADDOCK_LINE : START_COMMENT_LINE);
-  if (!valid(env, sym)) return FAIL;
-  env->state->comment = (Comment) {.active = true, .block = block, .haddock = haddock};
-  if (newline_init(env)) env->state->newline.state = NProcess;
-  return finish(sym, "start_comment");
-}
-
 static bool continues_line_comment(Env *env, bool haddock) {
   if (haddock) return seq(env, "--") && peek(env, 2) != '-' && !seq(env, "-- $");
   return line_comment_herald(env) && (peek(env, 2) == '-' || !comment_haddock(env, 2, false));
@@ -2708,8 +2586,11 @@ static void consume_comment_newline(Env *env) {
   if (end == '\r' && PEEK == '\n') S_ADVANCE;
 }
 
-static void inline_comment(Env *env) {
-  bool haddock = env->state->comment.haddock;
+/**
+ * Consecutive line comments form one node, except that a Haddock comment starts a new node.
+ */
+static Symbol line_comment(Env *env) {
+  bool haddock = peek(env, 2) != '-' && comment_haddock(env, 2, false);
   do {
     take_line(env);
     MARK("inline comment");
@@ -2721,12 +2602,13 @@ static void inline_comment(Env *env) {
       reset_lookahead(env);
     }
   } while (continues_line_comment(env, haddock));
+  return haddock ? HADDOCK : COMMENT;
 }
 
-// code-gauge-allow functionCognitiveComplexity -- Nested comment delimiters and escaped newlines share one cursor.
 // code-gauge-allow functionNcss -- The loop handles nested delimiters and column updates together.
-static uint32_t consume_block_comment(Env *env, uint32_t col, bool content) {
+static uint32_t consume_block_comment(Env *env, uint32_t col) {
   uint32_t level = 0;
+  env->comment_closed = false;
   while (not_eof(env)) {
     col++;
     switch (PEEK) {
@@ -2738,12 +2620,14 @@ static uint32_t consume_block_comment(Env *env, uint32_t col, bool content) {
         level++;
         break;
       case '-':
-        if (content) MARK("block content");
         S_ADVANCE;
         if (PEEK != '}') break;
         S_ADVANCE;
         col++;
-        if (level == 0) return col;
+        if (level == 0) {
+          env->comment_closed = true;
+          return col;
+        }
         level--;
         break;
       NEWLINE_CASES:
@@ -2759,16 +2643,14 @@ static uint32_t consume_block_comment(Env *env, uint32_t col, bool content) {
         break;
     }
   }
-  if (content) MARK("unterminated block content");
   return col;
 }
 
-static Symbol comment_content(Env *env) {
-  if (!valid(env, COMMENT_CONTENT)) return FAIL;
-  if (env->state->comment.block) consume_block_comment(env, 0, true);
-  else inline_comment(env);
-  env->state->comment = (Comment) {0};
-  return finish(COMMENT_CONTENT, "comment_content");
+static Symbol block_comment(Env *env) {
+  Symbol sym = comment_haddock(env, 2, true) ? HADDOCK : COMMENT;
+  consume_block_comment(env, 0);
+  if (!env->comment_closed) return finish_marked(env, UNTERMINATED_COMMENT, "unterminated block_comment");
+  return finish_marked(env, sym, "block_comment");
 }
 
 // --------------------------------------------------------------------------------------------------------
@@ -2894,7 +2776,6 @@ static Symbol resolve_semicolon(Env *env, Lexed next) {
     switch(next) {
       case LLineComment:
       case LBlockComment:
-      case LBlockCommentClose:
       case LPragma:
       case LSemi:
         break;
@@ -2941,9 +2822,9 @@ static Symbol process_token_safe(Env *env, Lexed next, bool allow_pragma) {
     case LPragma:
       return allow_pragma ? pragma(env) : FAIL;
     case LBlockComment:
-    case LBlockCommentClose:
+      return block_comment(env);
     case LLineComment:
-      return finish(COMMENT_CONTENT, "comment delimiter");
+      return line_comment(env);
     case LCppElse:
       return cpp_else(env, true);
     case LCpp:
@@ -2961,6 +2842,10 @@ static Symbol process_token_safe(Env *env, Lexed next, bool allow_pragma) {
     case LArrow:
       if (!valid(env, ARROW)) return token_end_layout_texp(env);
       break;
+    case LEquals:
+      // An `=` that continues an annotated binding, as in `let x :: Int = 1`, does not end the binding's layout.
+      if (valid(env, EQUALS)) return FAIL;
+      return token_end_layout_texp(env);
     case LTexpCloser:
       return token_end_layout_texp(env);
     case LQuoteClose:
@@ -3012,7 +2897,7 @@ static Symbol process_token_symop(Env *env, bool whitespace, Lexed next) {
       break;
     case LUnboxedClose:
     case LHash:
-      return left_section_op(env, symop_lookahead(env));
+      return hash_symop(env, next);
     case LTick:
       return left_section_ticked(env);
     case LUpper:
@@ -3185,7 +3070,7 @@ static void newline_lookahead(Env *env, Newline *newline) {
             newline->no_semi = true;
             return;
           case LBlockComment:
-            newline->indent = consume_block_comment(env, newline->indent + 2, false);
+            newline->indent = consume_block_comment(env, newline->indent + 2);
             break;
           case LLineComment:
             newline->indent = 0;
@@ -3238,46 +3123,17 @@ static Symbol newline_resume(Env *env) {
 // --------------------------------------------------------------------------------------------------------
 
 /**
- * The following mechanism avoids the conflict between types and classes.
- * Consider this situation:
+ * Constraint lookahead resolves declaration positions where the same tokens can start different constructs:
  *
- * > data A = B b % C => D d :+ E
- * > data E = F f => G g
+ * > class Eq a => Ord a
+ * > data A = Show b => B b | Int :+ Int
+ * > class C a where type F a = a
  *
- * After the `=`, a diverse set of constructs are valid.
- *
- * - Data constructor
- *   - Infix `D d :+ E` -> `(type/name) (type/variable) (constructor_operator) (type/name)`
- *   - Prefix `G g` -> `(name) (type/variable)`
- * - Context
- *   - Infix `B b % C` -> `(type/name) (type/variable) (operator) (type/name)`
- *   - Prefix `F f` -> `(constraint/name) (type/variable)`
- *
- * Each of these starts with a `(name)` with different reduction rules that can only be resolved when the arrow or a
- * data constructor-ending token is encountered.
- * The conflict between `D` and `G` is an additional hurdle that is not addressed here.
- *
- * Constraint lookahead scans ahead until it finds `=>` or a clear rejection criterion like `=` or (layout) semicolon,
- * emitting `_cond_context` to unlock the rules `_qtype_context`, `context` and `_ctr_context`.
- *
- * However, even the two context variants conflict, since infix classes have types in their operands, while a prefix
- * constraint starts with a class name.
- * To mitigate this, constraint lookahead additionally emits `_cond_infix` when it encounters an infix operator.
- * This symbol is only emitted when `_cond_context` is not valid (because it was parsed right before) or because no `=>`
- * is encountered afterwards (because the current position is in parentheses).
- * This only works because infix classes are localized within contexts – disambiguating all infix types like this is
- * impossible without completely restructuring the grammar.
- *
- * Note that this problem could easily be avoided by parsing all contexts as types, accepting that queries for class
- * names would be more verbose and couldn't match more complex constraints.
- * Furthermore, a much simpler fix would be a runtime conflict, which has the potential to result in randomly incorrect
- * parse trees.
- *
- * Similarly to contexts, data constructor heads have infix type-related conflicts that aren't as severe but can easily
- * piggyback on this mechanism, so they are included.
- *
- * Lastly, associated type families and instances conflict because they can both be heralded by `type` alone, so the
- * decision to reduce to type head or instance head nodes is informed by the presence of `::` or `=` without `|`.
+ * It scans ahead until it finds `=>` or a clear rejection criterion like `=` or (layout) semicolon, emitting
+ * `_cond_context` when a declaration context precedes the head, `_cond_data_infix` when a data constructor is an infix
+ * operator application, and `_cond_assoc_tyinst` when an associated `type` declaration is an instance because an `=`
+ * without `|` follows.
+ * Contexts in types need no lookahead because they are parsed as types followed by `=>`.
  */
 
 /**
@@ -3323,8 +3179,7 @@ typedef struct {
   uint32_t brackets;
   // A context arrow was found.
   bool context;
-  // An infix operator was found.
-  bool infix;
+  // A constructor operator, symbolic or backticked, was found.
   bool data_infix;
   bool type_instance;
 #ifdef GHC2021_LEXICAL
@@ -3390,6 +3245,7 @@ static CtrResult ctr_top(Env *env, Lexed next) {
     case LDotDot:
     case LSemi:
       break;
+    case LEquals:
     case LTexpCloser:
       switch (peek0(env)) {
         case '=':
@@ -3460,6 +3316,7 @@ static CtrResult ctr_lookahead_step(Env *env, CtrState *state, Lexed next) {
     case LPragma:
       if (consume_pragma(env)) state->reset = 3;
       return CtrUndecided;
+    case LEquals:
     case LTexpCloser:
     case LNothing:
       switch (peek0(env)) {
@@ -3528,7 +3385,6 @@ static Symbol constraint_lookahead(Env *env) {
         break;
       case CtrInfixFound:
         if (char0(env, ':') || char0(env, '`')) state.data_infix = true;
-        state.infix = true;
         // Context has precedence, e.g. `instance a + a => A` finds `+` first and would treat that as the class name of
         // the head, then failing on the right operand.
         done = !valid(env, CONTEXT);
@@ -3550,7 +3406,6 @@ static Symbol constraint_lookahead(Env *env) {
     state.reset = 0;
   }
   if (state.context) SEQ(finish_if_valid(env, CONTEXT, "ctr"));
-  if (state.infix) SEQ(finish_if_valid(env, INFIX, "ctr"));
   if (state.data_infix) SEQ(finish_if_valid(env, DATA_INFIX, "ctr"));
   if (state.type_instance) SEQ(finish_if_valid(env, TYPE_INSTANCE, "ctr"));
   return FAIL;
@@ -3570,19 +3425,11 @@ static Symbol process_token_constraint(Env *env, Lexed next) {
 
 static Symbol sized_integer(Env *env);
 
-static Symbol non_import_declaration(Env *env);
-static Symbol import_declaration_boundary(Env *env);
-static uint8_t possible_import_macros(Env *env);
-static bool parenthesized_import_macro(Env *env);
-static bool import_macro_invocation(Env *env);
-static void memoize_import_invocation(State *state, ImportInvocationProbe probe, bool result);
-
 static Symbol interior(Env *env, bool whitespace) {
   Lexed next = lex(env, false);
   dbg("interior, column %d, ws %d, token %s\n", column(env), whitespace, token_names[next]);
   SEQ(resolve_semicolon(env, next));
   SEQ(process_token_interior(env, next));
-  SEQ(non_import_declaration(env));
   if (valid(env, SIZED_INTEGER) && peek0(env) >= '0' && peek0(env) <= '9' &&
       !constraint_lookahead_valid(env)) {
     return sized_integer(env);
@@ -3593,66 +3440,8 @@ static Symbol interior(Env *env, bool whitespace) {
   return FAIL;
 }
 
-static Symbol non_import_declaration(Env *env) {
-  if ((!valid(env, NON_IMPORT_DECLARATION) && !valid(env, CPP_DECLARATION) && !valid(env, CPP_INITIAL))
-      || char0(env, ';')) return FAIL;
-  State *state = env->state;
-#ifdef HSC_EXT
-  if (char0(env, '#') && cpp_directive(env) == CppNothing) state->input_has_cpp = true;
-#endif
-  if (token(env, "import")) return import_declaration_boundary(env);
-  if (!valid(env, NON_IMPORT_DECLARATION)) return FAIL;
-  if (!state->input_has_cpp) state->definite_declaration = true;
-  return finish(NON_IMPORT_DECLARATION, "non-import declaration");
-}
-
-static Symbol import_declaration_boundary(Env *env) {
-  if (parenthesized_import_macro(env))
-    return finish_if_valid(env, NON_IMPORT_DECLARATION, "macro call declaration");
-  bool uncertain_macro = possible_import_macros(env) & ImportMacroObject;
-  if (uncertain_macro && valid(env, CPP_INITIAL)) return finish(CPP_INITIAL, "CPP initial alternatives");
-  State *state = env->state;
-  if (valid(env, CPP_DECLARATION) && (uncertain_macro || state->cpp_depth > 0 || (state->input_has_cpp && !state->definite_declaration)))
-    return finish(CPP_DECLARATION, "CPP declaration alternatives");
-  return FAIL;
-}
-
-static uint8_t possible_import_macros(Env *env) {
-  State *state = env->state;
-  return state->import_macros | (state->cpp_state_unknown ? state->input_import_macros : 0);
-}
-
-static bool parenthesized_import_macro(Env *env) {
-  return possible_import_macros(env) && import_macro_invocation(env);
-}
-
-static bool import_macro_invocation(Env *env) {
-  uint32_t cursor = 6;
-  ImportInvocationProbe probe = {0};
-  bool result = false;
-  for (;;) {
-    cursor = import_macro_space(env, cursor, &probe);
-    if (probe.resolved) { result = probe.result; break; }
-    if (cursor == UINT32_MAX) return false;
-    if (is_newline(peek(env, cursor))) cursor++;
-    else { result = char_at(env, cursor, '('); break; }
-  }
-  memoize_import_invocation(env->state, probe, result);
-  return result;
-}
-
-static void memoize_import_invocation(State *state, ImportInvocationProbe probe, bool result) {
-  if (!probe.has_start || !probe.has_end) return;
-  ImportInvocationMemo *memo = &state->input_invocation_memo;
-  if (memo->valid && memo->result == result && probe.start <= memo->end && probe.end >= memo->start) {
-    if (memo->start < probe.start) probe.start = memo->start;
-    if (memo->end > probe.end) probe.end = memo->end;
-  }
-  *memo = (ImportInvocationMemo) { .valid = true, .result = result, .start = probe.start, .end = probe.end };
-}
-
 static bool constraint_lookahead_valid(Env *env) {
-  return valid(env, CONTEXT) || valid(env, INFIX) || valid(env, DATA_INFIX) || valid(env, TYPE_INSTANCE);
+  return valid(env, CONTEXT) || valid(env, DATA_INFIX) || valid(env, TYPE_INSTANCE);
 }
 
 // --------------------------------------------------------------------------------------------------------
@@ -3774,20 +3563,15 @@ static bool skip_label_line_comment(TSLexer *lexer) {
 
 static unsigned integer_radix(TSLexer *lexer, int32_t first);
 static bool integer_digit(int32_t c, unsigned radix);
-static Symbol unboxed_label_start(Env *env, bool whitespace);
 static bool primitive_integer_type(TSLexer *lexer);
 
 static Symbol scan_main(Env *env) {
   MARK("main");
-  if (env->state->comment.active) return comment_content(env);
-  if (valid(env, START_COMMENT_BLOCK) || valid(env, START_HADDOCK_BLOCK)) return start_comment(env, true);
-  if (valid(env, START_COMMENT_LINE) || valid(env, START_HADDOCK_LINE)) return start_comment(env, false);
   SEQ(pre_ws_commands(env));
   bool whitespace = skip_space(env);
 #ifdef HSC_EXT
   if (PEEK == '#' && valid(env, HSC_HASH)) MARK("hsc hash boundary");
 #endif
-  if (valid(env, UNBOXED_LABEL_START) && char0(env, '(')) return unboxed_label_start(env, whitespace);
   if (is_newline(PEEK)) return newline_start(env);
   else if (not_eof(env)) return interior(env, whitespace);
   return FAIL;
@@ -3855,23 +3639,14 @@ static bool primitive_integer_width(const char *width) {
     || (width[0] == '6' && width[1] == '4');
 }
 
-static Symbol unboxed_label_start(Env *env, bool whitespace) {
-  MARK("unboxed label start");
-  if (char1(env, '#')) {
-    int32_t next = peek2(env);
-#ifdef HSC_EXT
-    if (next != '#') return interior(env, whitespace);
-    next = peek(env, 3);
-#endif
-    if ((is_id_char(next) && !varid_start_char(next)) || next == '"') {
-      return parenthesized_label(env) ? FAIL : UNBOXED_LABEL_START;
-    }
-  }
-  return interior(env, whitespace);
-}
 
 static bool process_result(Env *env, Symbol result) {
-  if (result == COMMENT_CONTENT && !valid(env, COMMENT_CONTENT)) return false;
+  // An unterminated comment extends to the end of the input as the error sentinel, which no parse state accepts, so
+  // the parser reports it as an error without lexing its content again.
+  if (result == UNTERMINATED_COMMENT) {
+    env->lexer->result_symbol = FAIL;
+    return true;
+  }
   if (result == FAIL && is_eof(env) && no_lookahead(env)) {
     MARK("eof whitespace");
     // Inlined `end_layout` because of perf glitch
@@ -3911,9 +3686,7 @@ enum {
   ContextRepeat = 1 << 4,
   ContextIndent = 1 << 5,
   ContextReference = 1 << 6,
-  ContextCppState = ContextReference | 1,
   ContextPattern = ContextReference | 2,
-  CppHasDepth = 1 << 4,
   ContextSearchWindow = 64,
   ContextSortMask = ContextRepeat - 1,
 };
@@ -3928,9 +3701,7 @@ typedef struct {
 } ContextMatch;
 
 static bool serialize_contexts(const Contexts *contexts, char *buffer, unsigned *length, bool compress);
-static unsigned serialize_cpp_state(const State *state, char *buffer, unsigned length);
 static void deserialize_payload(State *state, const char *cursor, const char *end);
-static void deserialize_cpp_state(State *state, const char **cursor, const char *end);
 static void deserialize_context_run(Contexts *contexts, uint32_t tag, const char **cursor, const char *end);
 static bool serialize_context(char *buffer, unsigned *length, Context context, uint32_t count);
 static bool serialize_context_reference(char *buffer, unsigned *length, ContextMatch match);
@@ -3959,38 +3730,21 @@ unsigned tree_sitter_haskell_external_scanner_serialize(void *payload, char *buf
   unsigned length = 0;
   uint32_t flags = newline.state | (newline.eof << 2) | (newline.no_semi << 3)
     | (newline.skip_semi << 4) | (newline.unsafe << 5)
-    | (state->comment.active << 6) | (state->comment.block << 7) | (state->comment.haddock << 8) | (state->initialized << 9);
+    | (state->initialized << 6);
   if (!serialize_uint(buffer, &length, flags)) return 0;
   if (newline.state != NInactive
       && (!serialize_uint(buffer, &length, newline.end)
           || !serialize_uint(buffer, &length, newline.indent))) return 0;
   unsigned prefix = length;
-  if (!serialize_contexts(&state->contexts, buffer, &length, false)) {
-    length = prefix;
-    if (!serialize_contexts(&state->contexts, buffer, &length, true)) return 0;
-  }
-  return serialize_cpp_state(state, buffer, length);
-}
-
-static unsigned serialize_cpp_state(const State *state, char *buffer, unsigned length) {
-  unsigned prefix = length;
-  uint32_t flags = state->import_macros | (state->cpp_state_unknown << 2)
-    | (state->definite_declaration << 3) | ((state->cpp_depth > 0) ? CppHasDepth : 0);
-  if (serialize_uint(buffer, &length, ContextCppState)
-      && serialize_uint(buffer, &length, flags)
-      && (state->cpp_depth == 0 || serialize_uint(buffer, &length, state->cpp_depth))) return length;
-  return prefix;
+  if (serialize_contexts(&state->contexts, buffer, &length, false)) return length;
+  length = prefix;
+  return serialize_contexts(&state->contexts, buffer, &length, true) ? length : 0;
 }
 
 void tree_sitter_haskell_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
   State *state = (State *) payload;
   state->contexts.size = 0;
   state->initialized = false;
-  state->comment = (Comment) {0};
-  state->import_macros = 0;
-  state->definite_declaration = false;
-  state->cpp_state_unknown = length > 0;
-  state->cpp_depth = 0;
   state->newline = (Newline) {.state = NResume};
   if (length > 0) deserialize_payload(state, buffer, buffer + length);
   state->lookahead.size = 0;
@@ -3999,8 +3753,7 @@ void tree_sitter_haskell_external_scanner_deserialize(void *payload, const char 
 
 static void deserialize_payload(State *state, const char *cursor, const char *end) {
   uint32_t flags = deserialize_uint(&cursor, end);
-  state->initialized = flags & 512;
-  state->comment = (Comment) {.active = flags & 64, .block = flags & 128, .haddock = flags & 256};
+  state->initialized = flags & 64;
   uint32_t newline_state = flags & 3;
   uint32_t newline_end = 0;
   uint32_t newline_indent = 0;
@@ -4019,10 +3772,6 @@ static void deserialize_payload(State *state, const char *cursor, const char *en
   };
   while (cursor < end) {
     uint32_t tag = deserialize_uint(&cursor, end);
-    if (tag == ContextCppState) {
-      deserialize_cpp_state(state, &cursor, end);
-      break;
-    }
     if (tag == ContextPattern) {
       Context marker = {.sort = NoContext};
       marker.pattern_width = deserialize_uint(&cursor, end);
@@ -4032,14 +3781,6 @@ static void deserialize_payload(State *state, const char *cursor, const char *en
     else if (tag == ContextReference) deserialize_context_reference(&state->contexts, &cursor, end);
     else deserialize_context_run(&state->contexts, tag, &cursor, end);
   }
-}
-
-static void deserialize_cpp_state(State *state, const char **cursor, const char *end) {
-  uint32_t cpp_flags = deserialize_uint(cursor, end);
-  state->import_macros = cpp_flags & 3;
-  state->cpp_state_unknown = cpp_flags & 4;
-  state->definite_declaration = cpp_flags & 8;
-  state->cpp_depth = (cpp_flags & CppHasDepth) ? deserialize_uint(cursor, end) : 0;
 }
 
 static void deserialize_context_run(Contexts *contexts, uint32_t tag, const char **cursor, const char *end) {

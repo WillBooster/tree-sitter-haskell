@@ -4,6 +4,7 @@ import { Language, Parser } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
 import { currentWasmPath } from '../helpers/generationInputs.js';
+import { unboxedTuples } from '../helpers/unboxedTuples.js';
 
 const root = path.join(import.meta.dirname, '../..');
 await Parser.init();
@@ -53,7 +54,7 @@ test.each(['(#1)', '(1#)', '(#Int8)', '(#)'])('GHC2021 retains the parenthesized
     expect(tree.rootNode.hasError).toBe(false);
     expect(tree.rootNode.descendantsOfType('operator').map((node) => node.text)).toEqual(['#']);
     expect(tree.rootNode.descendantsOfType('label')).toHaveLength(0);
-    expect(tree.rootNode.descendantsOfType('unboxed_tuple')).toHaveLength(0);
+    expect(unboxedTuples(tree.rootNode)).toHaveLength(0);
   } finally {
     tree.delete();
     parser.delete();

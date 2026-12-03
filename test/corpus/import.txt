@@ -284,8 +284,7 @@ data A = A
       (module
         (module_id))
       (import_list))
-    (comment
-      (content))
+    (comment)
     (import
       (module
         (module_id)

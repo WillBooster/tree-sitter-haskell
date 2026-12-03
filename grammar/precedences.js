@@ -58,6 +58,12 @@ module.exports = {
       'type-name',
     ],
 
+    // A constructor followed by another pattern is an argument, not the head of a nested application.
+    [
+      'pat-con',
+      'pat-head',
+    ],
+
     // ------------------------------------------------
     // types and constraints
     // ------------------------------------------------
@@ -96,8 +102,6 @@ module.exports = {
       'patterns',
       'apply',
     ],
-
-    [$._grouped_name, $.parenthesized_name, $._exp_parens],
 
   ],
 
