@@ -4861,10 +4861,6 @@
           },
           "named": true,
           "value": "type_binder"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "explicit_type"
         }
       ]
     },
@@ -5150,6 +5146,10 @@
           },
           "named": true,
           "value": "irrefutable"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "explicit_type"
         },
         {
           "type": "PREC",

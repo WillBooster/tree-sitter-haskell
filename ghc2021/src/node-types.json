@@ -288,6 +288,10 @@
         "named": true
       },
       {
+        "type": "explicit_type",
+        "named": true
+      },
+      {
         "type": "irrefutable",
         "named": true
       },
@@ -638,10 +642,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "explicit_type",
-            "named": true
-          },
           {
             "type": "expression_operand",
             "named": true
@@ -4222,10 +4222,6 @@
       "multiple": true,
       "required": true,
       "types": [
-        {
-          "type": "explicit_type",
-          "named": true
-        },
         {
           "type": "pattern_operand",
           "named": true

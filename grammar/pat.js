@@ -57,7 +57,6 @@ module.exports = (unboxed = true) => ({
   _pat_apply_arg: $ => choice(
     $.pattern_operand,
     alias($._at_type, $.type_binder),
-    $.explicit_type,
   ),
 
   /**
@@ -109,6 +108,7 @@ module.exports = (unboxed = true) => ({
     alias($._plist, $.list),
     alias($._pat_strict, $.strict),
     alias($._pat_irrefutable, $.irrefutable),
+    $.explicit_type,
     prec('pat-con', $._universal),
   ),
 
