@@ -7,28 +7,6 @@ const {
   semis,
 } = require('./util.js')
 
-const declaration = ($, bindings, extensions) => choice(
-    bindings,
-    $.type_synonym,
-    $.kind_signature,
-    $.type_family,
-    $.type_instance,
-    $.role_annotation,
-    $.data_type,
-    $.newtype,
-    $.data_family,
-    $.data_instance,
-    $.class,
-    $.instance,
-    $.default_types,
-    $.deriving_instance,
-    ...(extensions ? [$.pattern_synonym] : []),
-    $.foreign_import,
-    $.foreign_export,
-    $.fixity,
-    $.top_splice,
-  )
-
 module.exports = (extensions = true) => ({
 
   // ------------------------------------------------------------------------
@@ -157,7 +135,27 @@ module.exports = (extensions = true) => ({
     alias($._cond_layout_end_explicit, '}'),
   ),
 
-  declaration: $ => declaration($, $.decl, extensions),
+  declaration: $ => choice(
+  $.decl,
+  $.type_synonym,
+  $.kind_signature,
+  $.type_family,
+  $.type_instance,
+  $.role_annotation,
+  $.data_type,
+  $.newtype,
+  $.data_family,
+  $.data_instance,
+  $.class,
+  $.instance,
+  $.default_types,
+  $.deriving_instance,
+  ...(extensions ? [$.pattern_synonym] : []),
+  $.foreign_import,
+  $.foreign_export,
+  $.fixity,
+  $.top_splice,
+  ),
 
 
 })

@@ -7,9 +7,9 @@ const {
 
 const foreignMacro = /[A-Z][A-Za-z_0-9]*/
 
-const binding = ($, pattern) => prec('bind', seq(
+const binding = $ => prec('bind', seq(
   choice(
-    field('pattern', pattern),
+    field('pattern', $.pattern),
     field('name', $._var),
     // An annotated variable shares its prefix with `signature` in the same items, so the parser decides at the `=` or
     // guard that starts a binding match. Other annotated left sides are limited to tuples and records, which cannot begin
@@ -100,9 +100,9 @@ module.exports = {
     $._bind_matches,
   ),
 
-  bind: $ => binding($, $.pattern),
+  bind: $ => binding($),
 
-  _multiplicity_bind: $ => seq(field('multiplicity', $.modifier), binding($, $.pattern)),
+  _multiplicity_bind: $ => seq(field('multiplicity', $.modifier), binding($)),
 
   _local_binding: $ => choice(
     $.fixity,
