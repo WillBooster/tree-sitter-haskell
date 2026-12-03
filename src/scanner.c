@@ -338,6 +338,7 @@ typedef enum {
   LLArrow,
   LCArrow,
   LTexpCloser,
+  LEquals,
   LQuoteClose,
   LPragma,
   LBlockComment,
@@ -384,6 +385,7 @@ static const char *token_names[] = {
   "linear-arrow",
   "ctr",
   "texp-closer",
+  "equals",
   "quote-close",
   "pragma",
   "block-comment",
@@ -2218,6 +2220,7 @@ static Lexed lex_single_symop(Env *env, int32_t c1) {
     case 0x21d2: // ⇒
       return LCArrow;
     case '=':
+      return LEquals;
     case 0x27e7: // ⟧
     case 0x2988: // ⦈
       return LTexpCloser;
@@ -2839,9 +2842,11 @@ static Symbol process_token_safe(Env *env, Lexed next, bool allow_pragma) {
     case LArrow:
       if (!valid(env, ARROW)) return token_end_layout_texp(env);
       break;
-    case LTexpCloser:
+    case LEquals:
       // An `=` that continues an annotated binding, as in `let x :: Int = 1`, does not end the binding's layout.
-      if (char0(env, '=') && valid(env, EQUALS)) return FAIL;
+      if (valid(env, EQUALS)) return FAIL;
+      return token_end_layout_texp(env);
+    case LTexpCloser:
       return token_end_layout_texp(env);
     case LQuoteClose:
       return end_layout_quote(env);
@@ -3240,6 +3245,7 @@ static CtrResult ctr_top(Env *env, Lexed next) {
     case LDotDot:
     case LSemi:
       break;
+    case LEquals:
     case LTexpCloser:
       switch (peek0(env)) {
         case '=':
@@ -3310,6 +3316,7 @@ static CtrResult ctr_lookahead_step(Env *env, CtrState *state, Lexed next) {
     case LPragma:
       if (consume_pragma(env)) state->reset = 3;
       return CtrUndecided;
+    case LEquals:
     case LTexpCloser:
     case LNothing:
       switch (peek0(env)) {
