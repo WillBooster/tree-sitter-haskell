@@ -1971,7 +1971,7 @@
       ]
     },
     "implicit_parameter": {
-      "type": "PREC_LEFT",
+      "type": "PREC_RIGHT",
       "value": 0,
       "content": {
         "type": "SEQ",
@@ -4527,12 +4527,8 @@
           "type": "PREC",
           "value": "pat-name",
           "content": {
-            "type": "PREC_DYNAMIC",
-            "value": -1000,
-            "content": {
-              "type": "SYMBOL",
-              "name": "_var"
-            }
+            "type": "SYMBOL",
+            "name": "_var"
           }
         },
         {
@@ -4664,6 +4660,10 @@
           {
             "type": "SYMBOL",
             "name": "_qcon"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_unit_cons"
           },
           {
             "type": "SYMBOL",
@@ -5106,15 +5106,6 @@
           "name": "_pat_apply_arg"
         }
       }
-    },
-    "_modid": {
-      "type": "ALIAS",
-      "content": {
-        "type": "SYMBOL",
-        "name": "name"
-      },
-      "named": true,
-      "value": "module_id"
     },
     "_qualifying_module": {
       "type": "TOKEN",
@@ -6886,6 +6877,27 @@
             "named": true,
             "value": "fields"
           }
+        }
+      ]
+    },
+    "_datacon_unboxed_parens": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_unboxed_open"
+        },
+        {
+          "type": "FIELD",
+          "name": "type",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_ktype"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_unboxed_close"
         }
       ]
     },

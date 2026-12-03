@@ -936,10 +936,8 @@ data List a = [] | a : List a
       (data_constructors
         (data_constructor
           (special
-            (parens)
             (parens
-              (variable))
-            (parens)))))
+              (variable))))))
     (data_type
       (name)
       (data_constructors

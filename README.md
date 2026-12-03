@@ -110,7 +110,7 @@ To keep the parser small and fast, some syntax trees are flatter than the source
 
 - Contexts (`Show a => ...`) and instance heads are parsed as types, so classes appear as `name` and `apply` nodes.
 - Unboxed tuples share the `tuple`, `parens`, `unit` and `prefix_tuple` nodes of boxed tuples and differ in their `#` and `#)` delimiter tokens. As with GHC's `UnboxedTuples`, `(#` followed by whitespace opens an unboxed tuple, so a right section of the `#` operator needs a space, as in `( # x)`.
-- A module qualifier such as `Data.Map.` in `Data.Map.lookup`, and a module name in imports and headers, is a single `module` token.
+- A module qualifier such as `Data.Map.` in `Data.Map.lookup`, and a module name in imports and headers, is a single `module` token Because the qualifier ends at its last dot, composition written without a space before the dot after a constructor, as in `Just. f`, is not parsed as composition.
 - A pattern application requires a constructor at its head, and a binding's left side accepts a type annotation only on a variable or a tuple, as in `x :: Int = 1`.
 
 The grammar does not parse unboxed sums, parenthesized function names such as `(f) x = x`, or the `[A..]` enumeration spelling, which GHC also lexes as a qualified operator.

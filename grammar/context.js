@@ -11,7 +11,7 @@ module.exports = {
    * > A => ?a :: A   | associates as |   A => (?a :: A)
    * > ?a :: A -> A   | associates as |   ?a :: (A -> A)
    */
-  implicit_parameter: $ => prec.left(seq(field('name', $.implicit_variable), $._type_annotation)),
+  implicit_parameter: $ => prec.right(seq(field('name', $.implicit_variable), $._type_annotation)),
 
   /**
    * Constraints are parsed as types.

@@ -4328,14 +4328,6 @@
           "named": true
         },
         {
-          "type": "quantified_type",
-          "named": true
-        },
-        {
-          "type": "signature",
-          "named": true
-        },
-        {
           "type": "wildcard",
           "named": true
         }
@@ -5182,20 +5174,9 @@
   {
     "type": "special",
     "named": true,
-    "fields": {
-      "type": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "parens",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": true,
       "types": [
         {

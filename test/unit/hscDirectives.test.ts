@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { Language, type Node, Parser, type Tree } from '@willbooster/web-tree-sitter';
+import { Language, Parser, type Tree } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
 import { currentWasmPath } from '../helpers/generationInputs.js';
+import { unboxedTuples } from '../helpers/unboxedTuples.js';
 
 const root = path.join(import.meta.dirname, '../..');
 await Parser.init();
@@ -185,11 +186,4 @@ function parseWithoutError(parser: Parser, source: string): Tree {
   const tree = parser.parse(source)!;
   expect(tree.rootNode.hasError, source).toBe(false);
   return tree;
-}
-
-/** Unboxed tuples share the boxed node types and differ only in their delimiter tokens. */
-function unboxedTuples(root: Node): Node[] {
-  return root
-    .descendantsOfType(['tuple', 'parens', 'unit', 'prefix_tuple'])
-    .filter((node): node is Node => node?.child(1)?.type.startsWith('#') === true);
 }

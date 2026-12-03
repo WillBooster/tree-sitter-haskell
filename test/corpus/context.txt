@@ -36,13 +36,13 @@ a ::
               (variable))
             (context
               (parens
-                (function
-                  (implicit_parameter
-                    (implicit_variable)
-                    (variable))
+                (implicit_parameter
+                  (implicit_variable)
                   (function
                     (variable)
-                    (variable))))
+                    (function
+                      (variable)
+                      (variable)))))
               (context
                 (parens
                   (forall

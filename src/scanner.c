@@ -2638,13 +2638,9 @@ static uint32_t consume_block_comment(Env *env, uint32_t col) {
   return col;
 }
 
-/**
- * Block comments can be nested, so this tracks how many have been opened to avoid closing the outermost one
- * prematurely.
- */
 static Symbol block_comment(Env *env) {
   Symbol sym = comment_haddock(env, 2, true) ? HADDOCK : COMMENT;
-  consume_block_comment(env, env->state->lookahead.size);
+  consume_block_comment(env, 0);
   // An unterminated comment is left to the parser, which reports it as an error.
   if (!env->comment_closed) return FAIL;
   return finish_marked(env, sym, "block_comment");
@@ -3116,46 +3112,17 @@ static Symbol newline_resume(Env *env) {
 // --------------------------------------------------------------------------------------------------------
 
 /**
- * The following mechanism avoids the conflict between types and classes.
- * Consider this situation:
+ * Constraint lookahead resolves declaration positions where the same tokens can start different constructs:
  *
- * > data A = B b % C => D d :+ E
- * > data E = F f => G g
+ * > class Eq a => Ord a
+ * > data A = Show b => B b | Int :+ Int
+ * > class C a where type F a = a
  *
- * After the `=`, a diverse set of constructs are valid.
- *
- * - Data constructor
- *   - Infix `D d :+ E` -> `(type/name) (type/variable) (constructor_operator) (type/name)`
- *   - Prefix `G g` -> `(name) (type/variable)`
- * - Context
- *   - Infix `B b % C` -> `(type/name) (type/variable) (operator) (type/name)`
- *   - Prefix `F f` -> `(constraint/name) (type/variable)`
- *
- * Each of these starts with a `(name)` with different reduction rules that can only be resolved when the arrow or a
- * data constructor-ending token is encountered.
- * The conflict between `D` and `G` is an additional hurdle that is not addressed here.
- *
- * Constraint lookahead scans ahead until it finds `=>` or a clear rejection criterion like `=` or (layout) semicolon,
- * emitting `_cond_context` to unlock the rules `_qtype_context`, `context` and `_ctr_context`.
- *
- * However, even the two context variants conflict, since infix classes have types in their operands, while a prefix
- * constraint starts with a class name.
- * To mitigate this, constraint lookahead additionally emits `_cond_infix` when it encounters an infix operator.
- * This symbol is only emitted when `_cond_context` is not valid (because it was parsed right before) or because no `=>`
- * is encountered afterwards (because the current position is in parentheses).
- * This only works because infix classes are localized within contexts – disambiguating all infix types like this is
- * impossible without completely restructuring the grammar.
- *
- * Note that this problem could easily be avoided by parsing all contexts as types, accepting that queries for class
- * names would be more verbose and couldn't match more complex constraints.
- * Furthermore, a much simpler fix would be a runtime conflict, which has the potential to result in randomly incorrect
- * parse trees.
- *
- * Similarly to contexts, data constructor heads have infix type-related conflicts that aren't as severe but can easily
- * piggyback on this mechanism, so they are included.
- *
- * Lastly, associated type families and instances conflict because they can both be heralded by `type` alone, so the
- * decision to reduce to type head or instance head nodes is informed by the presence of `::` or `=` without `|`.
+ * It scans ahead until it finds `=>` or a clear rejection criterion like `=` or (layout) semicolon, emitting
+ * `_cond_context` when a declaration context precedes the head, `_cond_data_infix` when a data constructor is an infix
+ * operator application, and `_cond_assoc_tyinst` when an associated `type` declaration is an instance because an `=`
+ * without `|` follows.
+ * Contexts in types need no lookahead because they are parsed as types followed by `=>`.
  */
 
 /**
@@ -3201,7 +3168,7 @@ typedef struct {
   uint32_t brackets;
   // A context arrow was found.
   bool context;
-  // An infix operator was found.
+  // A constructor operator, symbolic or backticked, was found.
   bool data_infix;
   bool type_instance;
 #ifdef GHC2021_LEXICAL
