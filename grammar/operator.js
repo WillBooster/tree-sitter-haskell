@@ -11,14 +11,8 @@ module.exports = {
 
   _operator_qual_dot_head: $ => seq($._cond_qual_dot, $._varsym),
 
-  _operator_hash_head: _ => seq(
-    choice('#', token.immediate('#')),
-    optional(choice(token.immediate('#'), token.immediate('|'))),
-  ),
-
   operator: $ => choice(
     seq(optional($._cond_prefix_dot), $._varsym),
-    $._operator_hash_head,
     '*',
   ),
 

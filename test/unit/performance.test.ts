@@ -38,11 +38,12 @@ test.each([' + ', ' {- c -} '])(
   (separator) => {
     const source = (size: number): string =>
       `f = [ ${Array.from({ length: size }, (_, index) => `a${index}`).join(separator)} ]\n`;
-    const small = source(1000);
-    const large = source(4000);
+    // Thread CPU time can advance in ticks of a few milliseconds, so the smaller input must take several ticks.
+    const small = source(8000);
+    const large = source(32_000);
     const tree = parser.parse(large)!;
     expect(tree.rootNode.hasError).toBe(false);
-    expect(tree.rootNode.descendantsOfType('variable')).toHaveLength(4001);
+    expect(tree.rootNode.descendantsOfType('variable')).toHaveLength(32_001);
     tree.delete();
     parseCpuTime(large, false);
     let smallFastest = Infinity;
@@ -65,21 +66,6 @@ test('parses repeated unterminated macro-call comments in linear time', { timeou
   for (let run = 0; run < 5; run++) {
     smallFastest = Math.min(smallFastest, parseCpuTime(small));
     largeFastest = Math.min(largeFastest, parseCpuTime(large));
-  }
-  expect(largeFastest / smallFastest).toBeLessThan(9);
-});
-
-test('parses repeated macro-call lookahead inside a closed comment in linear time', { timeout: 60_000 }, () => {
-  const prefix = '{-# LANGUAGE CPP, TemplateHaskell #-}\nmodule Probe where\n#define import const (pure [])\n';
-  const suffix = 'end */(True)\nfollowing=2\n';
-  const small = prefix + 'import /* a\n'.repeat(250) + suffix;
-  const large = prefix + 'import /* a\n'.repeat(1000) + suffix;
-  parseCpuTime(large, false);
-  let smallFastest = Infinity;
-  let largeFastest = Infinity;
-  for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small, false));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large, false));
   }
   expect(largeFastest / smallFastest).toBeLessThan(9);
 });

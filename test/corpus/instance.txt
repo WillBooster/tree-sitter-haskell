@@ -9,8 +9,8 @@ instance A a
 (haskell
   (declarations
     (instance
-      (name)
-      (type_patterns
+      (apply
+        (name)
         (variable)))))
 
 ================================================================================
@@ -24,10 +24,12 @@ instance A A a A
 (haskell
   (declarations
     (instance
-      (name)
-      (type_patterns
-        (name)
-        (variable)
+      (apply
+        (apply
+          (apply
+            (name)
+            (name))
+          (variable))
         (name)))))
 
 ================================================================================
@@ -89,8 +91,8 @@ instance A a where a a = Just a
 (haskell
   (declarations
     (instance
-      (name)
-      (type_patterns
+      (apply
+        (name)
         (variable))
       (instance_declarations
         (function
@@ -115,8 +117,8 @@ instance A a where
 (haskell
   (declarations
     (instance
-      (name)
-      (type_patterns
+      (apply
+        (name)
         (variable))
       (instance_declarations
         (signature
@@ -174,8 +176,8 @@ instance A ~~ A => ((A) a)
           (apply
             (name)
             (variable))))
-      (name)
-      (type_patterns
+      (apply
+        (name)
         (variable)))
     (instance
       (context
@@ -183,9 +185,11 @@ instance A ~~ A => ((A) a)
           (name)
           (operator)
           (name)))
-      (name)
-      (type_patterns
-        (variable)))))
+      (parens
+        (apply
+          (parens
+            (name))
+          (variable))))))
 
 ================================================================================
 instance: associated type instance
@@ -203,18 +207,20 @@ instance A where
       (name)
       (instance_declarations
         (type_instance
-          (name)
-          (type_patterns
-            (name)
+          (apply
+            (apply
+              (name)
+              (name))
             (variable))
           (apply
             (name)
             (variable)))
         (type_instance
-          (name)
-          (type_patterns
-            (kind_application
-              (name))
+          (apply
+            (apply
+              (name)
+              (kind_application
+                (name)))
             (variable))
           (name))))))
 
@@ -239,8 +245,8 @@ instance A where
       (instance_declarations
         (data_instance
           (data_type
-            (name)
-            (type_patterns
+            (apply
+              (name)
               (variable))
             (data_constructors
               (data_constructor
@@ -264,8 +270,8 @@ instance A where
               (apply
                 (name)
                 (variable)))
-            (name)
-            (type_patterns
+            (apply
+              (name)
               (variable))
             (data_constructors
               (data_constructor
@@ -273,14 +279,14 @@ instance A where
                   (constructor))))))
         (data_instance
           (newtype
-            (name)
-            (type_patterns
+            (apply
+              (name)
               (name))
             (gadt_constructors
               (gadt_constructor
                 (constructor)
                 (prefix
-                  (linear_function
+                  (function
                     (name)
                     (modifier
                       (literal
@@ -325,8 +331,8 @@ deriving instance (A a, A a a) => A (A a)
 (haskell
   (declarations
     (deriving_instance
-      (name)
-      (type_patterns
+      (apply
+        (name)
         (parens
           (apply
             (name)
@@ -341,8 +347,8 @@ deriving instance (A a, A a a) => A (A a)
         (apply
           (name)
           (variable)))
-      (name)
-      (type_patterns
+      (apply
+        (name)
         (parens
           (apply
             (name)
@@ -358,8 +364,8 @@ deriving instance (A a, A a a) => A (A a)
               (name)
               (variable))
             (variable))))
-      (name)
-      (type_patterns
+      (apply
+        (name)
         (parens
           (apply
             (name)
@@ -381,8 +387,8 @@ deriving via (A a) instance A a
           (apply
             (name)
             (variable))))
-      (name)
-      (type_patterns
+      (apply
+        (name)
         (variable)))))
 
 ================================================================================
@@ -396,11 +402,10 @@ instance A.A a
 (haskell
   (declarations
     (instance
-      (qualified
-        (module
-          (module_id))
-        (name))
-      (type_patterns
+      (apply
+        (qualified
+          (module)
+          (name))
         (variable)))))
 
 ================================================================================
@@ -434,16 +439,22 @@ instance ((A :: Type -> Constraint) A :: Constraint)
 (haskell
   declarations: (declarations
     (instance
-      name: (name)
-      kind: (name))
+      head: (parens
+        type: (signature
+          type: (name)
+          kind: (name))))
     (instance
-      name: (name)
-      kind: (function
-        parameter: (name)
-        result: (name))
-      patterns: (type_patterns
-        (name))
-      kind: (name))))
+      head: (parens
+        type: (signature
+          type: (apply
+            constructor: (parens
+              type: (signature
+                type: (name)
+                kind: (function
+                  parameter: (name)
+                  result: (name))))
+            argument: (name))
+          kind: (name))))))
 
 ================================================================================
 instance: minus

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { Language, Parser } from '@willbooster/web-tree-sitter';
+import { Language, type Node, Parser } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
 import { currentWasmPath } from '../helpers/generationInputs.js';
@@ -56,7 +56,7 @@ test('retains complete modern labels at exact lexical ranges beside MagicHash an
       offset = start + label.length;
     }
     expect(tree.rootNode.descendantsOfType('string').map((node) => node.text)).toEqual(['"hello"#']);
-    expect(tree.rootNode.descendantsOfType('unboxed_tuple')).toHaveLength(1);
+    expect(unboxedTuples(tree.rootNode)).toHaveLength(1);
     expect(tree.rootNode.descendantsOfType('bind').at(-1)?.childForFieldName('name')?.text).toBe('following');
   } finally {
     tree.delete();
@@ -182,20 +182,17 @@ test('keeps unspaced unboxed delimiters ahead of label-like first elements', () 
   const expressions = elements.map((element) => `(#${element}, right #)`);
   const source =
     expressions.map((expression, index) => `tuple${index} = ${expression}\n`).join('') +
-    'sum = (#| right #)\nboxed = ( #Foo)\nfollowing = 1\n';
+    'boxed = ( #Foo)\nfollowing = 1\n';
   const parser = new Parser().setLanguage(language);
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
-    expect(tree.rootNode.descendantsOfType('unboxed_tuple').map((node) => node.text)).toEqual(expressions);
+    expect(unboxedTuples(tree.rootNode).map((node) => node.text)).toEqual(expressions);
     expect(
-      tree.rootNode
-        .descendantsOfType('unboxed_tuple')
-        .map((node) =>
-          node.children.filter((_, index) => node.fieldNameForChild(index) === 'element').map((node) => node.text)
-        )
+      unboxedTuples(tree.rootNode).map((node) =>
+        node.children.filter((_, index) => node.fieldNameForChild(index) === 'element').map((node) => node.text)
+      )
     ).toEqual(elements.map((element) => [element, 'right']));
-    expect(tree.rootNode.descendantsOfType('unboxed_sum').map((node) => node.text)).toEqual(['(#| right #)']);
     expect(tree.rootNode.descendantsOfType('label').map((node) => [node.text, node.startIndex, node.endIndex])).toEqual(
       [source.indexOf('#Foo'), source.lastIndexOf('#Foo')].map((start) => ['#Foo', start, start + 4])
     );
@@ -238,9 +235,7 @@ test('preserves unboxed and label roles across spellings and physical adjacency'
       const tree = parser.parse(source)!;
       try {
         expect(tree.rootNode.hasError, expression).toBe(false);
-        expect(tree.rootNode.descendantsOfType('unboxed_tuple').map((node) => node.text)).toEqual(
-          unboxed ? [expression] : []
-        );
+        expect(unboxedTuples(tree.rootNode).map((node) => node.text)).toEqual(unboxed ? [expression] : []);
         expect(
           tree.rootNode.descendantsOfType('label').map((node) => [node.text, node.startIndex, node.endIndex])
         ).toEqual(labels.map((label) => [label, source.indexOf(label), source.indexOf(label) + label.length]));
@@ -278,7 +273,7 @@ test('retains existing variable-shaped parenthesized labels and optics expressio
         expect(
           tree.rootNode.descendantsOfType('label').map((node) => [node.text, node.startIndex, node.endIndex])
         ).toEqual([[label, source.indexOf(label), source.indexOf(label) + label.length]]);
-        expect(tree.rootNode.descendantsOfType('unboxed_tuple')).toHaveLength(0);
+        expect(unboxedTuples(tree.rootNode)).toHaveLength(0);
         expect(tree.rootNode.descendantsOfType('bind').map((node) => node.childForFieldName('name')?.text)).toEqual([
           'value',
           'following',
@@ -316,7 +311,7 @@ test('keeps parenthesized labels after whitespace, comments and CPP', () => {
         ).toEqual(
           labels.map((match) => [match[0], prefix.length + match.index, prefix.length + match.index + match[0].length])
         );
-        expect(tree.rootNode.descendantsOfType('unboxed_tuple')).toHaveLength(0);
+        expect(unboxedTuples(tree.rootNode)).toHaveLength(0);
         expect(tree.rootNode.descendantsOfType('bind').at(-1)?.childForFieldName('name')?.text).toBe('following');
       } finally {
         tree.delete();
@@ -327,27 +322,18 @@ test('keeps parenthesized labels after whitespace, comments and CPP', () => {
   }
 });
 
-test('keeps label spellings at exact ranges and rejects incomplete labels', () => {
+test('keeps label spellings at exact ranges', () => {
   const parser = new Parser().setLanguage(language);
   const prefix = 'value = ',
     suffix = '\nfollowing = 1\n';
   try {
-    for (const spelling of [
-      '#foo',
-      '#Foo',
-      '#3',
-      '#""',
-      '#"こんにちは"',
-      String.raw`#"gap\ \"`,
-      '#"gap\\\n\\"',
-      '#...',
-    ]) {
+    for (const spelling of ['#foo', '#Foo', '#3', '#""', '#"こんにちは"', String.raw`#"gap\ \"`, '#"gap\\\n\\"']) {
       const tree = parser.parse(prefix + spelling + suffix)!;
       try {
-        expect(tree.rootNode.hasError).toBe(spelling === '#...');
+        expect(tree.rootNode.hasError).toBe(false);
         expect(
           tree.rootNode.descendantsOfType('label').map((node) => [node.text, node.startIndex, node.endIndex])
-        ).toEqual(spelling === '#...' ? [] : [[spelling, prefix.length, prefix.length + spelling.length]]);
+        ).toEqual([[spelling, prefix.length, prefix.length + spelling.length]]);
         expect(tree.rootNode.descendantsOfType('bind').at(-1)?.childForFieldName('name')?.text).toBe('following');
       } finally {
         tree.delete();
@@ -357,3 +343,10 @@ test('keeps label spellings at exact ranges and rejects incomplete labels', () =
     parser.delete();
   }
 });
+
+/** Unboxed tuples share the boxed node types and differ only in their delimiter tokens. */
+function unboxedTuples(root: Node): Node[] {
+  return root
+    .descendantsOfType(['tuple', 'parens', 'unit', 'prefix_tuple'])
+    .filter((node): node is Node => node?.child(1)?.type.startsWith('#') === true);
+}

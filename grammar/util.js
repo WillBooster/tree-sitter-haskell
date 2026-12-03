@@ -59,36 +59,23 @@ const layout = ($, rule) => layout_sort($, $._cmd_layout_start, rule)
 
 const unboxed = ($, ...rules) => seq($._unboxed_open, ...rules, $._unboxed_close)
 
-const unboxed_tuple_nonempty = ($, rule) => unboxed(
-  $,
-  repeat(','),
-  field('element', rule),
-  repeat(seq(',', optional(field('element', rule))))
-)
-
-const unboxed_tuple_full = ($, rule) => unboxed($, sep1(',', field('element', rule)))
-
-const unboxed_sum_single = ($, rule) => unboxed(
-  $,
-  choice(
-    seq(repeat1($._unboxed_bar), field('element', rule)),
-    seq(field('element', rule), $._unboxed_bar)
-  ),
-  repeat($._unboxed_bar),
-)
-
-const unboxed_sum_full = ($, rule) => unboxed($, sep2($._unboxed_bar, field('element', rule)))
+/**
+ * Unboxed tuples share the node types of their boxed counterparts and differ only in their delimiters.
+ */
+const tuple_parens = ($, unboxed_syntax, ...rule) => unboxed_syntax
+  ? choice(parens($, ...rule), unboxed($, ...rule))
+  : parens($, ...rule)
 
 const optional_where = ($, rule) => optional(seq($._where, optional(rule)))
 
-const qualified = ($, id) => prec('qualified-id', seq(
+const qualified = ($, id) => seq(
   field('module', alias($._qualifying_module, $.module)),
   field('id', id),
-))
+)
 
 const context = $ => optional(field('context', $.context))
 
-const forall = $ => optional(field('forall', $._forall))
+const forall = $ => optional(field('forall', $.forall))
 
 module.exports = {
   sep1,
@@ -110,10 +97,7 @@ module.exports = {
   layout_single,
   layout,
   unboxed,
-  unboxed_tuple_nonempty,
-  unboxed_tuple_full,
-  unboxed_sum_single,
-  unboxed_sum_full,
+  tuple_parens,
   optional_where,
   qualified,
   context,

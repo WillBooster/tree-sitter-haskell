@@ -3,11 +3,14 @@ const {
   sep,
   braces,
   layout,
-  unboxed_sum_single,
   qualified,
   context,
   forall,
+  unboxed,
 } = require('./util.js')
+
+// The unboxed unary tuple `(# a #)` is a special constructor in GHC.Prim.
+const unboxed_parens = $ => unboxed($, field('type', $._ktype))
 
 module.exports = (unboxed = true) => ({
 
@@ -49,7 +52,7 @@ module.exports = (unboxed = true) => ({
     optional($._phantom_deriving),
     'deriving',
     optional(field('strategy', $.deriving_strategy)),
-    field('classes', $.constraint),
+    field('classes', $.type),
     optional(field('via', $.via)),
   ),
 
@@ -113,17 +116,14 @@ module.exports = (unboxed = true) => ({
     field('fields', alias($._record_fields, $.fields)),
   ),
 
-  _datacon_unboxed_sum: $ => unboxed_sum_single($, $.quantified_type),
-
   /**
    * Special constructors occurring in GHC code
    */
   _datacon_special: $ => choice(
     $.unit,
-    ...(unboxed ? [$.unboxed_unit] : []),
     alias($._plist, $.empty_list),
     alias($._type_tuple, $.tuple),
-    ...(unboxed ? [alias($._type_unboxed_tuple, $.unboxed_tuple), alias($._datacon_unboxed_sum, $.unboxed_sum)] : []),
+    ...(unboxed ? [alias(unboxed_parens($), $.parens)] : []),
   ),
 
   /**

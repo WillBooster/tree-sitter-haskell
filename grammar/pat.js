@@ -5,8 +5,7 @@ const {
   parens,
   braces,
   brackets,
-  unboxed_tuple_full,
-  unboxed_sum_single,
+  tuple_parens,
 } = require('./util.js')
 
 const patternRules = (name, recordField, unboxed) => {
@@ -17,17 +16,13 @@ const patternRules = (name, recordField, unboxed) => {
     // tuples and parens
     // ------------------------------------------------------------------------
 
-    [name('_pat_parens')]: $ => parens($, field('pattern', rule($, '_pat_texp'))),
+    [name('_pat_parens')]: $ => tuple_parens($, unboxed, field('pattern', rule($, '_pat_texp'))),
 
     [name('_pat_tuple_elems')]: $ => sep2(',', field('element', rule($, '_pat_texp'))),
 
-    [name('_pat_tuple')]: $ => parens($, rule($, '_pat_tuple_elems')),
+    [name('_pat_tuple')]: $ => tuple_parens($, unboxed, rule($, '_pat_tuple_elems')),
 
     [name('_pat_or')]: $ => parens($, sep2(';', field('alternative', rule($, '_pat_texp')))),
-
-    [name('_pat_unboxed_tuple')]: $ => unboxed_tuple_full($, rule($, '_pat_texp')),
-
-    [name('_pat_unboxed_sum')]: $ => unboxed_sum_single($, rule($, '_pat_texp')),
 
     [name('_pat_list')]: $ => brackets($, sep1(',', field('element', rule($, '_pat_texp')))),
 
@@ -63,7 +58,7 @@ const patternRules = (name, recordField, unboxed) => {
      */
     [name('_pat_name')]: $ => choice(
       prec('pat-name', prec.dynamic(-1000, $._var)),
-      $._cons,
+      prec('pat-con', choice($._con, $._qcon)),
     ),
 
     [name('_pat_as')]: $ => prec('prefix', seq(field('bind', $.variable), $._tight_at, field('pattern', rule($, 'pattern_operand')))),
@@ -84,8 +79,10 @@ const patternRules = (name, recordField, unboxed) => {
       $.explicit_type,
     ),
 
+    [name('_pat_head')]: $ => prec('pat-head', choice($._con, $._qcon, $._tuple_cons, alias(rule($, '_pat_apply'), $.apply))),
+
     [name('_pat_apply')]: $ => prec.left('apply', seq(
-      field('function', rule($, 'pattern_operand')),
+      field('function', rule($, '_pat_head')),
       field('argument', rule($, '_pat_apply_arg')),
     )),
 
@@ -115,7 +112,7 @@ const patternRules = (name, recordField, unboxed) => {
 
     [name('pattern_operand')]: $ => choice(
       alias(rule($, '_pat_negation'), $.negation),
-      alias(rule($, '_pat_apply'), $.apply),
+      prec('pat-con', alias(rule($, '_pat_apply'), $.apply)),
       rule($, '_pat_name'),
       alias(rule($, '_pat_as'), $.as),
       alias(rule($, '_pat_record'), $.record),
@@ -123,12 +120,11 @@ const patternRules = (name, recordField, unboxed) => {
       alias(rule($, '_pat_parens'), $.parens),
       alias(rule($, '_pat_tuple'), $.tuple),
       alias(rule($, '_pat_or'), $.or_pattern),
-      ...(unboxed ? [alias(rule($, '_pat_unboxed_tuple'), $.unboxed_tuple), alias(rule($, '_pat_unboxed_sum'), $.unboxed_sum)] : []),
       alias(rule($, '_pat_list'), $.list),
       alias($._plist, $.list),
       alias(rule($, '_pat_strict'), $.strict),
       alias(rule($, '_pat_irrefutable'), $.irrefutable),
-      $._universal,
+      prec('pat-con', $._universal),
     ),
 
     [name('pattern')]: $ => choice(
@@ -156,12 +152,6 @@ const patternRules = (name, recordField, unboxed) => {
   }
 }
 
-const bindingRuleName = name => {
-  if (['_pat_negation', '_pat_wildcard'].includes(name)) return name
-  if (name === 'view_pattern') return '_binding_view_pattern'
-  return name.startsWith('_') ? `_binding${name}` : `binding_${name}`
-}
-
 const recordField = ($, pattern) => choice(
   alias('..', $.wildcard),
   seq(field('field', $._field_names), optional(seq('=', field('pattern', pattern)))),
@@ -169,10 +159,6 @@ const recordField = ($, pattern) => choice(
 
 module.exports = (unboxed = true) => ({
   ...patternRules(name => name, $ => $.field_pattern, unboxed),
-  ...patternRules(bindingRuleName, $ => $.binding_field_pattern, unboxed),
-
-  binding_field_pattern: $ => choice(alias($._binding_field_pattern, $.field_pattern)),
-  _binding_field_pattern: $ => recordField($, $._binding_pat_texp),
   field_pattern: $ => recordField($, $._pat_texp),
   patterns: $ => repeat1(prec('patterns', $._pat_apply_arg)),
 })

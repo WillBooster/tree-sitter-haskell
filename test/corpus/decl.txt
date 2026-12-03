@@ -292,16 +292,14 @@ a = a
       (variable)
       (match
         (variable)))
-    (haddock
-      (content))
+    (haddock)
     (bind
       (variable)
       (match
         (do
           (exp
             (variable)))))
-    (haddock
-      (content))
+    (haddock)
     (bind
       (variable)
       (match
@@ -463,13 +461,13 @@ a == a + a = a
 (haskell
   (declarations
     (top_splice
-     (operator_chain
-       (variable)
-       (operator)
+      (operator_chain
+        (variable)
+        (operator)
         (variable)
         (operator)
         (apply
-         (variable)
+          (variable)
           (ERROR)
           (variable))))))
 
@@ -529,7 +527,7 @@ decl: parens con application pattern binder
 decl: function head with parens
 ================================================================================
 
-(((((f) a)) b c) d) e f = a
+(((f a) b c) d) e f = a
 
 --------------------------------------------------------------------------------
 

@@ -116,8 +116,7 @@ f = a =>> a
       (match
         (apply
           (variable)
-          (ERROR
-            (UNEXPECTED '>'))
+          (ERROR)
           (variable))))
     (bind
       (variable)
@@ -284,14 +283,12 @@ a = a ----- a
       (variable)
       (match
         (variable)))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
         (variable)))
-    (comment
-      (content))))
+    (comment)))
 
 ================================================================================
 varsym: operator with large number of dashes
@@ -310,8 +307,7 @@ a = a ------> a ----- %
           (variable)
           (operator)
           (variable))))
-    (comment
-      (content))))
+    (comment)))
 
 ================================================================================
 varsym: implicit parameter
@@ -352,8 +348,7 @@ a = a $[a]
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (bind
       (variable)
@@ -447,8 +442,7 @@ a ! a = a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))
     (bind
@@ -535,8 +529,7 @@ a = a A.# a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))))
 
@@ -565,8 +558,7 @@ a = a A.$ a
       (match
         (prefix_id
           (operator))))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -623,8 +615,7 @@ a = a A.$ a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))))
 
@@ -693,8 +684,7 @@ type A = a % a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))
     (type_synonym
@@ -768,8 +758,7 @@ a = a A.& a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))))
 
@@ -837,8 +826,7 @@ a = a A.⋆ a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))))
 
@@ -910,8 +898,7 @@ a = (a *)
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))
     (type_synonym
@@ -994,8 +981,7 @@ a = (a + a)
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))
     (bind
@@ -1071,8 +1057,7 @@ a = a A.. a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))))
 
@@ -1140,8 +1125,7 @@ a = a A./ a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))))
 
@@ -1209,8 +1193,7 @@ a = a A.< a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))))
 
@@ -1278,8 +1261,7 @@ a = a A.> a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))))
 
@@ -1306,8 +1288,7 @@ a = a A.? a
       (match
         (prefix_id
           (operator))))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -1348,8 +1329,7 @@ a = a A.? a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))))
 
@@ -1417,8 +1397,7 @@ a = a A.^ a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))))
 
@@ -1467,8 +1446,7 @@ type A = a - 1
           (variable)
           (operator)
           (variable))))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -1497,8 +1475,7 @@ type A = a - 1
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))
     (bind
@@ -1532,7 +1509,7 @@ type A = a - 1
       (match
         (operator_chain
           (prefix_negation)
-          (parenthesized_name
+          (parens
             (variable)))))
     (bind
       (variable)
@@ -1623,8 +1600,7 @@ a = (a ~~ a)
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))
     (bind
@@ -1707,8 +1683,7 @@ a = a A.: a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (constructor_operator))
           (variable))))))
 

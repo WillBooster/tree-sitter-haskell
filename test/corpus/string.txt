@@ -73,7 +73,18 @@ after = "ordinary"
 
 --------------------------------------------------------------------------------
 
-(haskell (declarations (bind (variable) (match (literal (string)))) (bind (variable) (match (literal (string))))))
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (literal
+          (string))))
+    (bind
+      (variable)
+      (match
+        (literal
+          (string))))))
 
 ================================================================================
 string: multiline escaped delimiter
@@ -84,7 +95,18 @@ after = "ordinary"
 
 --------------------------------------------------------------------------------
 
-(haskell (declarations (bind (variable) (match (literal (string)))) (bind (variable) (match (literal (string))))))
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (literal
+          (string))))
+    (bind
+      (variable)
+      (match
+        (literal
+          (string))))))
 
 ================================================================================
 string: multiline quotes before escape
@@ -95,7 +117,18 @@ after = "ordinary"
 
 --------------------------------------------------------------------------------
 
-(haskell (declarations (bind (variable) (match (literal (string)))) (bind (variable) (match (literal (string))))))
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (literal
+          (string))))
+    (bind
+      (variable)
+      (match
+        (literal
+          (string))))))
 
 ================================================================================
 string: multiline gap
@@ -107,7 +140,18 @@ after = "ordinary"
 
 --------------------------------------------------------------------------------
 
-(haskell (declarations (bind (variable) (match (literal (string)))) (bind (variable) (match (literal (string))))))
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (literal
+          (string))))
+    (bind
+      (variable)
+      (match
+        (literal
+          (string))))))
 
 ================================================================================
 string: multiline arrow inside type string
@@ -118,7 +162,18 @@ value = undefined
 
 --------------------------------------------------------------------------------
 
-(haskell (declarations (signature (variable) (apply (name) (literal (string)))) (bind (variable) (match (variable)))))
+(haskell
+  (declarations
+    (signature
+      (variable)
+      (apply
+        (name)
+        (literal
+          (string))))
+    (bind
+      (variable)
+      (match
+        (variable)))))
 
 ================================================================================
 string: multiline context after type string
@@ -129,7 +184,20 @@ value = undefined
 
 --------------------------------------------------------------------------------
 
-(haskell (declarations (signature (variable) (context (apply (name) (literal (string))) (name))) (bind (variable) (match (variable)))))
+(haskell
+  (declarations
+    (signature
+      (variable)
+      (context
+        (apply
+          (name)
+          (literal
+            (string)))
+        (name)))
+    (bind
+      (variable)
+      (match
+        (variable)))))
 
 ================================================================================
 string: multiline closing gap
@@ -140,7 +208,18 @@ after = """second"""
 
 --------------------------------------------------------------------------------
 
-(haskell (declarations (bind (variable) (match (literal (string)))) (bind (variable) (match (literal (string))))))
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (literal
+          (string))))
+    (bind
+      (variable)
+      (match
+        (literal
+          (string))))))
 
 ================================================================================
 string: multiline caret controls in context
@@ -151,4 +230,18 @@ after = """second"""
 
 --------------------------------------------------------------------------------
 
-(haskell (declarations (signature (variable) (context (apply (name) (literal (string))) (name))) (bind (variable) (match (literal (string))))))
+(haskell
+  (declarations
+    (signature
+      (variable)
+      (context
+        (apply
+          (name)
+          (literal
+            (string)))
+        (name)))
+    (bind
+      (variable)
+      (match
+        (literal
+          (string))))))

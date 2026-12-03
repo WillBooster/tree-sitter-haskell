@@ -28,7 +28,7 @@ The fork's main differences from upstream 0.23.1 are:
 - **NamedDefaults**: `default` declarations accept a class name before the type list, such as `default Monoid ([Int])`, in a `class` field, and export lists accept `default` items such as `default Monoid` as `default_export` nodes.
 - **OrPatterns**: parenthesized alternatives separated by semicolons, such as `(A; B)`, parse as an `or_pattern` node with an `alternative` field for each pattern.
 - **MultilineStrings**: triple-quoted literals retain their complete source as a single `string` node, including embedded quotes, escapes, and string gaps.
-- **Comment scanning**: comments and Haddock nodes expose a named `content` child, preserving body whitespace and excluding outer delimiters.
+- **Comment scanning**: each comment or Haddock block is a single `comment` or `haddock` node including its delimiters.
   Empty block comments such as `{--}` terminate at their closing delimiter and preserve following code.
   An ordinary line comment does not absorb a following marked Haddock comment.
   A named chunk starts at `-- $name` or `{-$name`. A line Haddock includes subsequent `--` lines after horizontal whitespace, including symbol-led table rows. A blank line, a `---` prefix, or a new `-- $` chunk ends the block.
@@ -96,7 +96,7 @@ For GHC2021 lexical syntax without Template Haskell, record-dot syntax, recursiv
 
 For [hsc2hs](https://github.com/haskell/hsc2hs) source in `.hsc` files, load `tree-sitter-hsc.wasm` instead. This dialect parses C directives and the doubled hashes that hsc2hs turns into literal hashes. Its node schema is `hsc/src/node-types.json`.
 
-Function and type declaration-head parentheses are anonymous syntax: the enclosing declaration directly exposes its `name`, parameter groups and infix `head` fields. Parentheses inside parameters and types retain their existing nodes. A grouped variable name, including a qualified name, uses one `parenthesized_name` node with a direct name child, independent of grouping depth. A symbolic variable operator keeps its required prefix parentheses in `prefix_id`: `(<+>)` and `(Demo.<+>)` remain `prefix_id`, while redundant grouping such as `((<+>))` adds one `parenthesized_name` wrapper around that node. This also applies to unapplied names. A parenthesized simple binding name uses `parenthesized_name` in the `bind` node's `name` field, retaining one wrapper at any grouping depth. Complex expressions retain ordinary `parens` nodes. These changes affect public syntax trees.
+Function and type declaration-head parentheses are anonymous syntax: the enclosing declaration directly exposes its `name`, parameter groups and infix `head` fields. A symbolic variable operator keeps its required prefix parentheses in `prefix_id`; any further grouping parentheses are ordinary `parens` nodes.
 
 Local `where` clauses form a `where_clause` node spanning the keyword and its binding block. Enclosing bindings, functions and case alternatives expose it through their `binds` field; the clause's optional `binds` field contains `local_binds`. The latter's `decl` fields and source ranges are unchanged. This provides a single named node for selecting or identifying the scope of `where` without including the enclosing declaration. For `let`, `binds` directly contains `local_binds`. Sibling `"where"` and `local_binds` children remain available with their separate ranges.
 
@@ -104,7 +104,16 @@ Operator uses retain unresolved source order. Expressions use `operator_chain` w
 
 Type, pattern and constraint operators use `infix_chain` with repeated `operand` and `operator` fields, even for a single operator. Function, type and data declaration heads retain the `infix` node because they define one operator.
 
-Node schemas (`src/node-types.json` and `hsc/src/node-types.json`) distinguish operands through the `expression_operand`, `type_operand`, `pattern_operand`, `binding_pattern_operand` and `constraint_operand` supertypes while keeping shared concrete operand node names across contexts. Inspect chains directly through `operator_chain` or `infix_chain` and their fields. A `field_pattern` under `binding_field_pattern` with a `field` field and no `pattern` field is a module binding record pun. The `decl` supertype covers bindings in local blocks and declaration quotes, except multiplicity-annotated local bindings, which are `bind` nodes directly; module declarations use `declaration`.
+Node schemas (`src/node-types.json` and `hsc/src/node-types.json`) distinguish operands through the `expression_operand`, `type_operand` and `pattern_operand` supertypes while keeping shared concrete operand node names across contexts. Inspect chains directly through `operator_chain` or `infix_chain` and their fields. The `decl` supertype covers bindings in module, local and declaration-quote blocks, except multiplicity-annotated local bindings, which are `bind` nodes directly.
+
+To keep the parser small and fast, some syntax trees are flatter than the source's semantics:
+
+- Contexts (`Show a => ...`) and instance heads are parsed as types, so classes appear as `name` and `apply` nodes.
+- Unboxed tuples share the `tuple`, `parens`, `unit` and `prefix_tuple` nodes of boxed tuples and differ in their `#` and `#)` delimiter tokens. As with GHC's `UnboxedTuples`, `(#` followed by whitespace opens an unboxed tuple, so a right section of the `#` operator needs a space, as in `( # x)`.
+- A module qualifier such as `Data.Map.` in `Data.Map.lookup`, and a module name in imports and headers, is a single `module` token.
+- A pattern application requires a constructor at its head, and a binding's left side accepts a type annotation only on a variable or a tuple, as in `x :: Int = 1`.
+
+The grammar does not parse unboxed sums, parenthesized function names such as `(f) x = x`, or the `[A..]` enumeration spelling, which GHC also lexes as a qualified operator.
 
 In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-haskell) and on
 [willbooster-tree-sitter](https://crates.io/crates/willbooster-tree-sitter), the runtime this package is tested and

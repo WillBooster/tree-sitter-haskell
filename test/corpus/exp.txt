@@ -32,8 +32,7 @@ a = a A.a a a
             (apply
               (variable)
               (qualified
-                (module
-                  (module_id))
+                (module)
                 (variable)))
             (variable))
           (variable))))))
@@ -159,8 +158,7 @@ a = (+ a A.+ a)
       (match
         (right_section
           (qualified
-            (module
-              (module_id))
+            (module)
             (constructor_operator))
           (variable))))
     (bind
@@ -176,8 +174,7 @@ a = (+ a A.+ a)
         (right_section
           (infix_id
             (qualified
-              (module
-                (module_id))
+              (module)
               (variable)))
           (variable))))
     (bind
@@ -205,14 +202,12 @@ a = (+ a A.+ a)
       (match
         (right_section
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (operator_chain
             (variable)
             (qualified
-              (module
-                (module_id))
+              (module)
               (operator))
             (variable)))))
     (bind
@@ -220,8 +215,7 @@ a = (+ a A.+ a)
       (match
         (right_section
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (operator_chain
             (variable)
@@ -235,8 +229,7 @@ a = (+ a A.+ a)
           (operator_chain
             (variable)
             (qualified
-              (module
-                (module_id))
+              (module)
               (operator))
             (variable)))))))
 
@@ -280,8 +273,7 @@ a = (a A.A.+ a A.A.+)
         (left_section
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (constructor_operator)))))
     (bind
       (variable)
@@ -305,8 +297,7 @@ a = (a A.A.+ a A.A.+)
             (variable)
             (variable))
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator)))))
     (bind
       (variable)
@@ -322,8 +313,7 @@ a = (a A.A.+ a A.A.+)
           (variable)
           (infix_id
             (qualified
-              (module
-                (module_id))
+              (module)
               (variable))))))
     (bind
       (variable)
@@ -354,8 +344,7 @@ a = (a A.A.+ a A.A.+)
           (operator_chain
             (variable)
             (qualified
-              (module
-                (module_id))
+              (module)
               (operator))
             (variable))
           (operator))))
@@ -368,8 +357,7 @@ a = (a A.A.+ a A.A.+)
             (operator)
             (variable))
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator)))))
     (bind
       (variable)
@@ -378,15 +366,11 @@ a = (a A.A.+ a A.A.+)
           (operator_chain
             (variable)
             (qualified
-              (module
-                (module_id)
-                (module_id))
+              (module)
               (operator))
             (variable))
           (qualified
-            (module
-              (module_id)
-              (module_id))
+            (module)
             (operator)))))))
 
 ================================================================================
@@ -432,8 +416,7 @@ a = (a `
           (variable)
           (infix_id
             (qualified
-              (module
-                (module_id))
+              (module)
               (constructor))))))
     (bind
       (variable)
@@ -449,10 +432,7 @@ a = (a `
           (variable)
           (infix_id
             (qualified
-              (module
-                (module_id)
-                (module_id)
-                (module_id))
+              (module)
               (variable))))))))
 
 ================================================================================
@@ -490,9 +470,7 @@ a = (a
         (left_section
           (variable)
           (qualified
-            (module
-              (module_id)
-              (module_id))
+            (module)
             (operator)))))))
 
 ================================================================================
@@ -605,8 +583,7 @@ a = a `A` a
           (variable)
           (infix_id
             (qualified
-              (module
-                (module_id))
+              (module)
               (variable)))
           (variable))))
     (bind
@@ -766,8 +743,7 @@ a = a a A.+++ a
             (variable)
             (variable))
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))))
 
@@ -1096,9 +1072,7 @@ a = A.A.mdo
       (match
         (do
           (do_module
-            (module
-              (module_id)
-              (module_id)))
+            (module))
           (exp
             (variable)))))
     (bind
@@ -1106,9 +1080,7 @@ a = A.A.mdo
       (match
         (do
           (do_module
-            (module
-              (module_id)
-              (module_id)))
+            (module))
           (exp
             (variable)))))))
 
@@ -1256,8 +1228,7 @@ a = A { A.a }
           (constructor)
           (field_update
             (qualified
-              (module
-                (module_id))
+              (module)
               (field_name
                 (variable)))))))))
 
@@ -1432,8 +1403,7 @@ a = a @A.A a
             (variable)
             (type_application
               (qualified
-                (module
-                  (module_id))
+                (module)
                 (name))))
           (variable))))))
 
@@ -1888,8 +1858,7 @@ a = a A.!? a a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))
     (bind
@@ -1897,8 +1866,7 @@ a = a A.!? a a
       (match
         (prefix_id
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator)))))
     (bind
       (variable)
@@ -1906,8 +1874,7 @@ a = a A.!? a a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))
     (bind
@@ -1920,8 +1887,7 @@ a = a A.!? a a
               (variable))
             (variable))
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))
     (bind
@@ -1930,8 +1896,7 @@ a = a A.!? a a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (apply
             (variable)
@@ -1953,8 +1918,7 @@ a = '(A..&)
         (th_quoted_name
           (prefix_id
             (qualified
-              (module
-                (module_id))
+              (module)
               (operator))))))))
 
 ================================================================================
@@ -2034,13 +1998,13 @@ a = (# a, a #)
         (name)))
     (signature
       (variable)
-      (unboxed_tuple
+      (tuple
         (name)
         (name)))
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (variable)
           (variable))))))
 
@@ -2057,7 +2021,7 @@ a = (# #)
     (bind
       (variable)
       (match
-        (unboxed_unit)))))
+        (unit)))))
 
 ================================================================================
 exp: unboxed solo
@@ -2072,7 +2036,7 @@ a = (# A a + a #)
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (parens
           (operator_chain
             (apply
               (constructor)
@@ -2094,63 +2058,13 @@ a = (# a,, #)
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (variable))))
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (variable))))))
-
-================================================================================
-exp: unboxed sum
-================================================================================
-
-a :: (# A | (# A, A #) | A #)
-a = (# a | | #)
-a = (#| a #)
-
---------------------------------------------------------------------------------
-
-(haskell
-  (declarations
-    (signature
-      (variable)
-      (unboxed_sum
-        (name)
-        (unboxed_tuple
-          (name)
-          (name))
-        (name)))
-    (bind
-      (variable)
-      (match
-        (unboxed_sum
-          (variable))))
-    (bind
-      (variable)
-      (match
-        (unboxed_sum
-          (variable))))))
-
-================================================================================
-exp: error: unboxed sum with missing space between bar and closing bracket
-================================================================================
-
-a = (# a |#)
-
---------------------------------------------------------------------------------
-
-(haskell
- (declarations
-   (bind
-     (variable)
-     (match
-       (right_section
-         (operator)
-         (variable)
-         (ERROR
-           (operator)))))))
 
 ================================================================================
 exp: label
@@ -2176,7 +2090,7 @@ a = #øøø
       (variable)
       (match
         (apply
-          (parenthesized_name
+          (parens
             (variable))
           (label))))
     (bind
@@ -2563,7 +2477,6 @@ exp: annotation on tuple element
 
 a = (a :: A, a :: A)
 a = (# a :: A, a :: A #)
-a = (# | | a :: A | #)
 
 --------------------------------------------------------------------------------
 
@@ -2582,17 +2495,10 @@ a = (# | | a :: A | #)
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (signature
             (variable)
             (name))
-          (signature
-            (variable)
-            (name)))))
-    (bind
-      (variable)
-      (match
-        (unboxed_sum
           (signature
             (variable)
             (name)))))))
@@ -2813,8 +2719,7 @@ a = if do a then# then a else a
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (bind
       (variable)
@@ -2910,8 +2815,7 @@ a = a A.A
         (apply
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (constructor)))))))
 
 ================================================================================
@@ -3070,8 +2974,7 @@ longer = a ->.. b
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))
     (bind

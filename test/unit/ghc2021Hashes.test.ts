@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { Language, Parser } from '@willbooster/web-tree-sitter';
+import { Language, type Node, Parser } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
 import { currentWasmPath } from '../helpers/generationInputs.js';
@@ -53,7 +53,7 @@ test.each(['(#1)', '(1#)', '(#Int8)', '(#)'])('GHC2021 retains the parenthesized
     expect(tree.rootNode.hasError).toBe(false);
     expect(tree.rootNode.descendantsOfType('operator').map((node) => node.text)).toEqual(['#']);
     expect(tree.rootNode.descendantsOfType('label')).toHaveLength(0);
-    expect(tree.rootNode.descendantsOfType('unboxed_tuple')).toHaveLength(0);
+    expect(unboxedTuples(tree.rootNode)).toHaveLength(0);
   } finally {
     tree.delete();
     parser.delete();
@@ -92,3 +92,10 @@ test.each(['haskell', 'hsc'] as const)('%s retains extension literal suffixes', 
     parser.delete();
   }
 });
+
+/** Unboxed tuples share the boxed node types and differ only in their delimiter tokens. */
+function unboxedTuples(root: Node): Node[] {
+  return root
+    .descendantsOfType(['tuple', 'parens', 'unit', 'prefix_tuple'])
+    .filter((node): node is Node => node?.child(1)?.type.startsWith('#') === true);
+}

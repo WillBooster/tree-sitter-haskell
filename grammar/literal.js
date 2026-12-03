@@ -1,7 +1,7 @@
 const {
   parens,
   brackets,
-  unboxed,
+  tuple_parens,
   quoted_string,
   string_gap,
 } = require('./util.js')
@@ -78,28 +78,18 @@ module.exports = (hashSuffix = /##?/) => {
 
   _plist: $ => brackets($),
 
-  unit: $ => parens($),
-  unboxed_unit: $ => unboxed($),
+  unit: $ => tuple_parens($, hashSuffix),
 
-  prefix_tuple: $ => parens($, repeat1(',')),
-  prefix_unboxed_tuple: $ => unboxed($, repeat1(',')),
-  prefix_unboxed_sum: $ => unboxed($, repeat1($._unboxed_bar)),
+  prefix_tuple: $ => tuple_parens($, hashSuffix, repeat1(',')),
 
   literal: $ => choice(
     $._stringly,
     $._number,
   ),
 
-  _unit_cons: $ => choice(
-    $.unit,
-    $.unboxed_unit,
-  ),
+  _unit_cons: $ => $.unit,
 
-  _tuple_cons: $ => choice(
-    $.prefix_tuple,
-    $.prefix_unboxed_tuple,
-    $.prefix_unboxed_sum,
-  ),
+  _tuple_cons: $ => $.prefix_tuple,
 
 }
 }

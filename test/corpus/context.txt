@@ -36,13 +36,13 @@ a ::
               (variable))
             (context
               (parens
-                (implicit_parameter
-                  (implicit_variable)
+                (function
+                  (implicit_parameter
+                    (implicit_variable)
+                    (variable))
                   (function
                     (variable)
-                    (function
-                      (variable)
-                      (variable)))))
+                    (variable))))
               (context
                 (parens
                   (forall
@@ -668,8 +668,7 @@ a :: a a '++ a => a
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (signature
       (variable)
@@ -801,8 +800,7 @@ a :: A -- a
       (variable)
       (context
         (name)
-        (comment
-          (content))
+        (comment)
         (name)))))
 
 ================================================================================
@@ -884,8 +882,7 @@ instance (A' (A)) => A
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (instance
       (context
@@ -907,8 +904,7 @@ a :: (a' 'a')'a' => A
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (signature
       (variable)
@@ -936,8 +932,7 @@ class A where
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (class
       (name)
@@ -962,8 +957,7 @@ data A = A {a :: a
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (data_type
       (name)
@@ -1130,8 +1124,6 @@ context: first unboxed elements retain following bindings
 
 tupleValue :: (# A a => a, a #)
 tupleValue = undefined
-sumValue :: (# A a => a | a #)
-sumValue = undefined
 asciiStar :: * ~ k => Proxy k
 asciiStar = undefined
 unicodeStar :: ★ ~ k => Proxy k
@@ -1144,20 +1136,7 @@ following = 1
   (declarations
     (signature
       (variable)
-      (unboxed_tuple
-        (context
-          (apply
-            (name)
-            (variable))
-          (variable))
-        (variable)))
-    (bind
-      (variable)
-      (match
-        (variable)))
-    (signature
-      (variable)
-      (unboxed_sum
+      (tuple
         (context
           (apply
             (name)

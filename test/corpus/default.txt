@@ -29,15 +29,13 @@ default A ()
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (default_export
         (name))
       (default_export
         (qualified
-          (module
-            (module_id))
+          (module)
           (name)))
       (export
         (name))))
@@ -48,8 +46,7 @@ default A ()
         (name)))
     (default_types
       (qualified
-        (module
-          (module_id))
+        (module)
         (name))
       (name)
       (name))

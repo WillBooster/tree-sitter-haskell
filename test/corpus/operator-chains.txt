@@ -41,12 +41,10 @@ following = 1
 (haskell
   (pragma)
   (header
-    (module
-      (module_id)))
+    (module))
   (imports
     (import
-      (module
-        (module_id))))
+      (module)))
   (declarations
     (fixity
       (integer)
@@ -196,14 +194,12 @@ following = 1
           (literal
             (integer))
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (literal
             (integer))
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (literal
             (integer)))))
@@ -326,8 +322,7 @@ following = 1
 (haskell
   (pragma)
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (bind
       (variable)
@@ -461,8 +456,7 @@ following = 1
 (haskell
   (pragma)
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (fixity
       (integer)

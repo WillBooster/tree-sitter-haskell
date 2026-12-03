@@ -1,125 +1,5 @@
 [
   {
-    "type": "binding_field_pattern",
-    "named": true,
-    "subtypes": [
-      {
-        "type": "field_pattern",
-        "named": true
-      }
-    ]
-  },
-  {
-    "type": "binding_pattern_operand",
-    "named": true,
-    "subtypes": [
-      {
-        "type": "apply",
-        "named": true
-      },
-      {
-        "type": "as",
-        "named": true
-      },
-      {
-        "type": "constructor",
-        "named": true
-      },
-      {
-        "type": "hsc",
-        "named": true
-      },
-      {
-        "type": "irrefutable",
-        "named": true
-      },
-      {
-        "type": "list",
-        "named": true
-      },
-      {
-        "type": "literal",
-        "named": true
-      },
-      {
-        "type": "negation",
-        "named": true
-      },
-      {
-        "type": "or_pattern",
-        "named": true
-      },
-      {
-        "type": "parens",
-        "named": true
-      },
-      {
-        "type": "prefix_id",
-        "named": true
-      },
-      {
-        "type": "prefix_tuple",
-        "named": true
-      },
-      {
-        "type": "prefix_unboxed_sum",
-        "named": true
-      },
-      {
-        "type": "prefix_unboxed_tuple",
-        "named": true
-      },
-      {
-        "type": "qualified",
-        "named": true
-      },
-      {
-        "type": "quasiquote",
-        "named": true
-      },
-      {
-        "type": "record",
-        "named": true
-      },
-      {
-        "type": "splice",
-        "named": true
-      },
-      {
-        "type": "strict",
-        "named": true
-      },
-      {
-        "type": "tuple",
-        "named": true
-      },
-      {
-        "type": "unboxed_sum",
-        "named": true
-      },
-      {
-        "type": "unboxed_tuple",
-        "named": true
-      },
-      {
-        "type": "unboxed_unit",
-        "named": true
-      },
-      {
-        "type": "unit",
-        "named": true
-      },
-      {
-        "type": "variable",
-        "named": true
-      },
-      {
-        "type": "wildcard",
-        "named": true
-      }
-    ]
-  },
-  {
     "type": "class_decl",
     "named": true,
     "subtypes": [
@@ -150,114 +30,6 @@
     ]
   },
   {
-    "type": "constraint_operand",
-    "named": true,
-    "subtypes": [
-      {
-        "type": "apply",
-        "named": true
-      },
-      {
-        "type": "hsc",
-        "named": true
-      },
-      {
-        "type": "literal",
-        "named": true
-      },
-      {
-        "type": "name",
-        "named": true
-      },
-      {
-        "type": "parens",
-        "named": true
-      },
-      {
-        "type": "prefix_id",
-        "named": true
-      },
-      {
-        "type": "prefix_tuple",
-        "named": true
-      },
-      {
-        "type": "prefix_unboxed_sum",
-        "named": true
-      },
-      {
-        "type": "prefix_unboxed_tuple",
-        "named": true
-      },
-      {
-        "type": "promoted",
-        "named": true
-      },
-      {
-        "type": "qualified",
-        "named": true
-      },
-      {
-        "type": "quasiquote",
-        "named": true
-      },
-      {
-        "type": "splice",
-        "named": true
-      },
-      {
-        "type": "tuple",
-        "named": true
-      },
-      {
-        "type": "unboxed_unit",
-        "named": true
-      },
-      {
-        "type": "unit",
-        "named": true
-      },
-      {
-        "type": "variable",
-        "named": true
-      },
-      {
-        "type": "wildcard",
-        "named": true
-      }
-    ]
-  },
-  {
-    "type": "constraints",
-    "named": true,
-    "subtypes": [
-      {
-        "type": "constraint_operand",
-        "named": true
-      },
-      {
-        "type": "context",
-        "named": true
-      },
-      {
-        "type": "forall",
-        "named": true
-      },
-      {
-        "type": "implicit_parameter",
-        "named": true
-      },
-      {
-        "type": "infix_chain",
-        "named": true
-      },
-      {
-        "type": "signature",
-        "named": true
-      }
-    ]
-  },
-  {
     "type": "decl",
     "named": true,
     "subtypes": [
@@ -280,10 +52,6 @@
     "named": true,
     "subtypes": [
       {
-        "type": "bind",
-        "named": true
-      },
-      {
         "type": "class",
         "named": true
       },
@@ -297,6 +65,10 @@
       },
       {
         "type": "data_type",
+        "named": true
+      },
+      {
+        "type": "decl",
         "named": true
       },
       {
@@ -320,10 +92,6 @@
         "named": true
       },
       {
-        "type": "function",
-        "named": true
-      },
-      {
         "type": "instance",
         "named": true
       },
@@ -341,10 +109,6 @@
       },
       {
         "type": "role_annotation",
-        "named": true
-      },
-      {
-        "type": "signature",
         "named": true
       },
       {
@@ -446,23 +210,11 @@
         "named": true
       },
       {
-        "type": "parenthesized_name",
-        "named": true
-      },
-      {
         "type": "prefix_id",
         "named": true
       },
       {
         "type": "prefix_tuple",
-        "named": true
-      },
-      {
-        "type": "prefix_unboxed_sum",
-        "named": true
-      },
-      {
-        "type": "prefix_unboxed_tuple",
         "named": true
       },
       {
@@ -511,18 +263,6 @@
       },
       {
         "type": "typed_quote",
-        "named": true
-      },
-      {
-        "type": "unboxed_sum",
-        "named": true
-      },
-      {
-        "type": "unboxed_tuple",
-        "named": true
-      },
-      {
-        "type": "unboxed_unit",
         "named": true
       },
       {
@@ -624,14 +364,6 @@
         "named": true
       },
       {
-        "type": "prefix_unboxed_sum",
-        "named": true
-      },
-      {
-        "type": "prefix_unboxed_tuple",
-        "named": true
-      },
-      {
         "type": "qualified",
         "named": true
       },
@@ -653,18 +385,6 @@
       },
       {
         "type": "tuple",
-        "named": true
-      },
-      {
-        "type": "unboxed_sum",
-        "named": true
-      },
-      {
-        "type": "unboxed_tuple",
-        "named": true
-      },
-      {
-        "type": "unboxed_unit",
         "named": true
       },
       {
@@ -720,10 +440,6 @@
         "named": true
       },
       {
-        "type": "forall_required",
-        "named": true
-      },
-      {
         "type": "function",
         "named": true
       },
@@ -733,10 +449,6 @@
       },
       {
         "type": "infix_chain",
-        "named": true
-      },
-      {
-        "type": "linear_function",
         "named": true
       },
       {
@@ -808,14 +520,6 @@
         "named": true
       },
       {
-        "type": "prefix_unboxed_sum",
-        "named": true
-      },
-      {
-        "type": "prefix_unboxed_tuple",
-        "named": true
-      },
-      {
         "type": "promoted",
         "named": true
       },
@@ -837,18 +541,6 @@
       },
       {
         "type": "tuple",
-        "named": true
-      },
-      {
-        "type": "unboxed_sum",
-        "named": true
-      },
-      {
-        "type": "unboxed_tuple",
-        "named": true
-      },
-      {
-        "type": "unboxed_unit",
         "named": true
       },
       {
@@ -886,11 +578,6 @@
         "named": true
       }
     ]
-  },
-  {
-    "type": "(#",
-    "named": false,
-    "fields": {}
   },
   {
     "type": "abstract_family",
@@ -1020,10 +707,6 @@
         "required": true,
         "types": [
           {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
-          {
             "type": "explicit_type",
             "named": true
           },
@@ -1058,10 +741,6 @@
         "required": false,
         "types": [
           {
-            "type": "constraint_operand",
-            "named": true
-          },
-          {
             "type": "type_operand",
             "named": true
           }
@@ -1072,15 +751,7 @@
         "required": false,
         "types": [
           {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
-          {
             "type": "expression_operand",
-            "named": true
-          },
-          {
-            "type": "pattern_operand",
             "named": true
           }
         ]
@@ -1165,10 +836,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
           {
             "type": "pattern_operand",
             "named": true
@@ -1262,10 +929,6 @@
             "named": true
           },
           {
-            "type": "parenthesized_name",
-            "named": true
-          },
-          {
             "type": "prefix_id",
             "named": true
           },
@@ -1280,10 +943,6 @@
         "required": false,
         "types": [
           {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
-          {
             "type": "infix_chain",
             "named": true
           },
@@ -1293,6 +952,16 @@
           },
           {
             "type": "signature",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "quantified_type",
             "named": true
           }
         ]
@@ -1523,22 +1192,6 @@
     }
   },
   {
-    "type": "comment",
-    "named": true,
-    "extra": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "content",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "conditional",
     "named": true,
     "fields": {
@@ -1646,10 +1299,6 @@
             "named": true
           },
           {
-            "type": "parenthesized_name",
-            "named": true
-          },
-          {
             "type": "prefix_id",
             "named": true
           },
@@ -1670,9 +1319,15 @@
           {
             "type": "pattern_operand",
             "named": true
-          },
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
           {
-            "type": "signature",
+            "type": "quantified_type",
             "named": true
           }
         ]
@@ -1712,26 +1367,20 @@
           }
         ]
       },
-      "constraint": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "constraints",
-            "named": true
-          }
-        ]
-      },
       "context": {
         "multiple": false,
         "required": true,
         "types": [
           {
-            "type": "constraint_operand",
+            "type": "implicit_parameter",
             "named": true
           },
           {
             "type": "infix_chain",
+            "named": true
+          },
+          {
+            "type": "type_operand",
             "named": true
           }
         ]
@@ -1790,10 +1439,6 @@
         "types": [
           {
             "type": "forall",
-            "named": true
-          },
-          {
-            "type": "forall_required",
             "named": true
           }
         ]
@@ -1942,10 +1587,6 @@
           {
             "type": "forall",
             "named": true
-          },
-          {
-            "type": "forall_required",
-            "named": true
           }
         ]
       },
@@ -1960,11 +1601,15 @@
           {
             "type": "infix_chain",
             "named": true
+          },
+          {
+            "type": "type_operand",
+            "named": true
           }
         ]
       },
       "kind": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
@@ -1994,10 +1639,6 @@
             "named": true
           },
           {
-            "type": "qualified",
-            "named": true
-          },
-          {
             "type": "unit",
             "named": true
           }
@@ -2009,10 +1650,6 @@
         "types": [
           {
             "type": "type_params",
-            "named": true
-          },
-          {
-            "type": "type_patterns",
             "named": true
           }
         ]
@@ -2117,11 +1754,11 @@
         "required": true,
         "types": [
           {
-            "type": "constraint_operand",
+            "type": "infix_chain",
             "named": true
           },
           {
-            "type": "infix_chain",
+            "type": "type_operand",
             "named": true
           }
         ]
@@ -2169,61 +1806,19 @@
           {
             "type": "forall",
             "named": true
-          },
-          {
-            "type": "forall_required",
-            "named": true
           }
         ]
       },
       "head": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "infix_chain",
             "named": true
-          }
-        ]
-      },
-      "kind": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "quantified_type",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "hsc",
-            "named": true
           },
           {
-            "type": "name",
-            "named": true
-          },
-          {
-            "type": "prefix_id",
-            "named": true
-          },
-          {
-            "type": "qualified",
-            "named": true
-          }
-        ]
-      },
-      "patterns": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "type_patterns",
+            "type": "type_operand",
             "named": true
           }
         ]
@@ -2356,10 +1951,6 @@
           {
             "type": "forall",
             "named": true
-          },
-          {
-            "type": "forall_required",
-            "named": true
           }
         ]
       },
@@ -2370,37 +1961,9 @@
           {
             "type": "infix_chain",
             "named": true
-          }
-        ]
-      },
-      "kind": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "quantified_type",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "hsc",
-            "named": true
           },
           {
-            "type": "name",
-            "named": true
-          },
-          {
-            "type": "prefix_id",
-            "named": true
-          },
-          {
-            "type": "qualified",
+            "type": "type_operand",
             "named": true
           }
         ]
@@ -2419,16 +1982,6 @@
           },
           {
             "type": "signature",
-            "named": true
-          }
-        ]
-      },
-      "patterns": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "type_patterns",
             "named": true
           }
         ]
@@ -2752,10 +2305,6 @@
         "required": false,
         "types": [
           {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
-          {
             "type": "infix_chain",
             "named": true
           },
@@ -2923,56 +2472,6 @@
     "type": "forall",
     "named": true,
     "fields": {
-      "constraint": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "constraints",
-            "named": true
-          }
-        ]
-      },
-      "quantifier": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "forall",
-            "named": false
-          },
-          {
-            "type": "∀",
-            "named": false
-          }
-        ]
-      },
-      "type": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "quantified_type",
-            "named": true
-          }
-        ]
-      },
-      "variables": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "quantified_variables",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "forall_required",
-    "named": true,
-    "fields": {
       "quantifier": {
         "multiple": false,
         "required": true,
@@ -3116,7 +2615,15 @@
             "named": false
           },
           {
+            "type": "->.",
+            "named": false
+          },
+          {
             "type": "→",
+            "named": false
+          },
+          {
+            "type": "⊸",
             "named": false
           }
         ]
@@ -3147,6 +2654,16 @@
         "types": [
           {
             "type": "match",
+            "named": true
+          }
+        ]
+      },
+      "multiplicity": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "modifier",
             "named": true
           }
         ]
@@ -3271,10 +2788,6 @@
         "types": [
           {
             "type": "forall",
-            "named": true
-          },
-          {
-            "type": "forall_required",
             "named": true
           }
         ]
@@ -3451,22 +2964,6 @@
           }
         ]
       }
-    }
-  },
-  {
-    "type": "haddock",
-    "named": true,
-    "extra": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "content",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -3910,10 +3407,6 @@
         "required": true,
         "types": [
           {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
-          {
             "type": "pattern_operand",
             "named": true
           },
@@ -4009,61 +3502,19 @@
           {
             "type": "forall",
             "named": true
-          },
-          {
-            "type": "forall_required",
-            "named": true
           }
         ]
       },
       "head": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "infix_chain",
             "named": true
-          }
-        ]
-      },
-      "kind": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "quantified_type",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "hsc",
-            "named": true
           },
           {
-            "type": "name",
-            "named": true
-          },
-          {
-            "type": "prefix_id",
-            "named": true
-          },
-          {
-            "type": "qualified",
-            "named": true
-          }
-        ]
-      },
-      "patterns": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "type_patterns",
+            "type": "type_operand",
             "named": true
           }
         ]
@@ -4115,10 +3566,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
           {
             "type": "pattern_operand",
             "named": true
@@ -4384,72 +3831,6 @@
     }
   },
   {
-    "type": "linear_function",
-    "named": true,
-    "fields": {
-      "arrow": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "->",
-            "named": false
-          },
-          {
-            "type": "->.",
-            "named": false
-          },
-          {
-            "type": "→",
-            "named": false
-          },
-          {
-            "type": "⊸",
-            "named": false
-          }
-        ]
-      },
-      "multiplicity": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "modifier",
-            "named": true
-          }
-        ]
-      },
-      "parameter": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "lazy_field",
-            "named": true
-          },
-          {
-            "type": "quantified_type",
-            "named": true
-          },
-          {
-            "type": "strict_field",
-            "named": true
-          }
-        ]
-      },
-      "result": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "quantified_type",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "list",
     "named": true,
     "fields": {
@@ -4457,10 +3838,6 @@
         "multiple": true,
         "required": false,
         "types": [
-          {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
           {
             "type": "expression_operand",
             "named": true
@@ -4526,31 +3903,10 @@
   {
     "type": "literal",
     "named": true,
-    "fields": {
-      "body": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "hsc_args",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "hsc_directive_name",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "char",
@@ -4639,21 +3995,6 @@
         },
         {
           "type": "type_operand",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "module",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "module_id",
           "named": true
         }
       ]
@@ -4835,10 +4176,6 @@
           {
             "type": "forall",
             "named": true
-          },
-          {
-            "type": "forall_required",
-            "named": true
           }
         ]
       },
@@ -4853,11 +4190,15 @@
           {
             "type": "infix_chain",
             "named": true
+          },
+          {
+            "type": "type_operand",
+            "named": true
           }
         ]
       },
       "kind": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
           {
@@ -4887,10 +4228,6 @@
             "named": true
           },
           {
-            "type": "qualified",
-            "named": true
-          },
-          {
             "type": "unit",
             "named": true
           }
@@ -4902,10 +4239,6 @@
         "types": [
           {
             "type": "type_params",
-            "named": true
-          },
-          {
-            "type": "type_patterns",
             "named": true
           }
         ]
@@ -5012,10 +4345,6 @@
         "required": true,
         "types": [
           {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
-          {
             "type": "infix_chain",
             "named": true
           },
@@ -5072,10 +4401,6 @@
         "required": false,
         "types": [
           {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
-          {
             "type": "infix_chain",
             "named": true
           },
@@ -5117,10 +4442,6 @@
           "named": true
         },
         {
-          "type": "constraints",
-          "named": true
-        },
-        {
           "type": "invisible",
           "named": true
         },
@@ -5129,34 +4450,15 @@
           "named": true
         },
         {
+          "type": "quantified_type",
+          "named": true
+        },
+        {
+          "type": "signature",
+          "named": true
+        },
+        {
           "type": "wildcard",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "parenthesized_name",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "hsc",
-          "named": true
-        },
-        {
-          "type": "prefix_id",
-          "named": true
-        },
-        {
-          "type": "qualified",
-          "named": true
-        },
-        {
-          "type": "variable",
           "named": true
         }
       ]
@@ -5351,16 +4653,6 @@
   },
   {
     "type": "prefix_tuple",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "prefix_unboxed_sum",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "prefix_unboxed_tuple",
     "named": true,
     "fields": {}
   },
@@ -5646,79 +4938,7 @@
         "required": false,
         "types": [
           {
-            "type": "class",
-            "named": true
-          },
-          {
-            "type": "data_family",
-            "named": true
-          },
-          {
-            "type": "data_instance",
-            "named": true
-          },
-          {
-            "type": "data_type",
-            "named": true
-          },
-          {
-            "type": "decl",
-            "named": true
-          },
-          {
-            "type": "default_types",
-            "named": true
-          },
-          {
-            "type": "deriving_instance",
-            "named": true
-          },
-          {
-            "type": "fixity",
-            "named": true
-          },
-          {
-            "type": "foreign_export",
-            "named": true
-          },
-          {
-            "type": "foreign_import",
-            "named": true
-          },
-          {
-            "type": "instance",
-            "named": true
-          },
-          {
-            "type": "kind_signature",
-            "named": true
-          },
-          {
-            "type": "newtype",
-            "named": true
-          },
-          {
-            "type": "pattern_synonym",
-            "named": true
-          },
-          {
-            "type": "role_annotation",
-            "named": true
-          },
-          {
-            "type": "top_splice",
-            "named": true
-          },
-          {
-            "type": "type_family",
-            "named": true
-          },
-          {
-            "type": "type_instance",
-            "named": true
-          },
-          {
-            "type": "type_synonym",
+            "type": "declaration",
             "named": true
           }
         ]
@@ -5848,10 +5068,6 @@
         "required": false,
         "types": [
           {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
-          {
             "type": "pattern_operand",
             "named": true
           }
@@ -5872,11 +5088,11 @@
         "required": false,
         "types": [
           {
-            "type": "binding_field_pattern",
+            "type": "field",
             "named": true
           },
           {
-            "type": "field",
+            "type": "field_pattern",
             "named": true
           },
           {
@@ -6005,16 +5221,6 @@
     "type": "signature",
     "named": true,
     "fields": {
-      "constraint": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "constraints",
-            "named": true
-          }
-        ]
-      },
       "expression": {
         "multiple": false,
         "required": false,
@@ -6072,10 +5278,6 @@
         "required": false,
         "types": [
           {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
-          {
             "type": "infix_chain",
             "named": true
           },
@@ -6105,7 +5307,7 @@
       },
       "type": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "quantified_type",
@@ -6118,9 +5320,20 @@
   {
     "type": "special",
     "named": true,
-    "fields": {},
+    "fields": {
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "parens",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
@@ -6128,19 +5341,11 @@
           "named": true
         },
         {
+          "type": "parens",
+          "named": true
+        },
+        {
           "type": "tuple",
-          "named": true
-        },
-        {
-          "type": "unboxed_sum",
-          "named": true
-        },
-        {
-          "type": "unboxed_tuple",
-          "named": true
-        },
-        {
-          "type": "unboxed_unit",
           "named": true
         },
         {
@@ -6211,10 +5416,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
           {
             "type": "pattern_operand",
             "named": true
@@ -6356,12 +5557,8 @@
     "fields": {
       "element": {
         "multiple": true,
-        "required": false,
+        "required": true,
         "types": [
-          {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
           {
             "type": "expression_operand",
             "named": true
@@ -6388,16 +5585,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "constraints",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -6575,61 +5762,19 @@
           {
             "type": "forall",
             "named": true
-          },
-          {
-            "type": "forall_required",
-            "named": true
           }
         ]
       },
       "head": {
         "multiple": false,
-        "required": false,
+        "required": true,
         "types": [
           {
             "type": "infix_chain",
             "named": true
-          }
-        ]
-      },
-      "kind": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "quantified_type",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "hsc",
-            "named": true
           },
           {
-            "type": "name",
-            "named": true
-          },
-          {
-            "type": "prefix_id",
-            "named": true
-          },
-          {
-            "type": "qualified",
-            "named": true
-          }
-        ]
-      },
-      "patterns": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "type_patterns",
+            "type": "type_operand",
             "named": true
           }
         ]
@@ -6675,25 +5820,6 @@
         },
         {
           "type": "wildcard",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "type_patterns",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "kind_application",
-          "named": true
-        },
-        {
-          "type": "type_operand",
           "named": true
         }
       ]
@@ -6786,91 +5912,6 @@
     }
   },
   {
-    "type": "unboxed_sum",
-    "named": true,
-    "fields": {
-      "element": {
-        "multiple": true,
-        "required": true,
-        "types": [
-          {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
-          {
-            "type": "expression_operand",
-            "named": true
-          },
-          {
-            "type": "operator_chain",
-            "named": true
-          },
-          {
-            "type": "pattern_operand",
-            "named": true
-          },
-          {
-            "type": "quantified_type",
-            "named": true
-          },
-          {
-            "type": "signature",
-            "named": true
-          },
-          {
-            "type": "view_pattern",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "unboxed_tuple",
-    "named": true,
-    "fields": {
-      "element": {
-        "multiple": true,
-        "required": true,
-        "types": [
-          {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
-          {
-            "type": "expression_operand",
-            "named": true
-          },
-          {
-            "type": "operator_chain",
-            "named": true
-          },
-          {
-            "type": "pattern_operand",
-            "named": true
-          },
-          {
-            "type": "quantified_type",
-            "named": true
-          },
-          {
-            "type": "signature",
-            "named": true
-          },
-          {
-            "type": "view_pattern",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
-    "type": "unboxed_unit",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "unit",
     "named": true,
     "fields": {}
@@ -6917,10 +5958,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "binding_pattern_operand",
-            "named": true
-          },
           {
             "type": "infix_chain",
             "named": true
@@ -7019,19 +6056,11 @@
     "named": false
   },
   {
-    "type": "--",
-    "named": false
-  },
-  {
     "type": "->",
     "named": false
   },
   {
     "type": "->.",
-    "named": false
-  },
-  {
-    "type": "-}",
     "named": false
   },
   {
@@ -7127,11 +6156,12 @@
     "named": false
   },
   {
-    "type": "constructor",
-    "named": true
+    "type": "comment",
+    "named": true,
+    "extra": true
   },
   {
-    "type": "content",
+    "type": "constructor",
     "named": true
   },
   {
@@ -7192,8 +6222,9 @@
     "named": false
   },
   {
-    "type": "haddock_marker",
-    "named": false
+    "type": "haddock",
+    "named": true,
+    "extra": true
   },
   {
     "type": "hiding",
@@ -7260,7 +6291,7 @@
     "named": false
   },
   {
-    "type": "module_id",
+    "type": "module",
     "named": true
   },
   {
@@ -7374,10 +6405,6 @@
   },
   {
     "type": "{",
-    "named": false
-  },
-  {
-    "type": "{-",
     "named": false
   },
   {

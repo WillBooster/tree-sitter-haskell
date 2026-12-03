@@ -37,11 +37,9 @@ module.exports = (extensions = true) => ({
 
   _modid: $ => alias($.name, $.module_id),
 
-  _modid_prefix: $ => prec('qualifying-module', seq($._modid, $._any_tight_dot)),
+  _qualifying_module: _ => token(/(?:[\p{Lu}\p{Lt}][\pL\p{Mn}\pN_']*\.)+/),
 
-  _qualifying_module: $ => repeat1($._modid_prefix),
-
-  module: $ => seq(repeat($._modid_prefix), $._modid),
+  module: _ => token(prec(-1, /[\p{Lu}\p{Lt}][\pL\p{Mn}\pN_']*(?:\.[\p{Lu}\p{Lt}][\pL\p{Mn}\pN_']*)*/)),
 
   // ------------------------------------------------------------------------
   // import/export
@@ -142,28 +140,13 @@ module.exports = (extensions = true) => ({
 
   imports: $ => seq(semis($, field('import', $.import)), semi($)),
 
-  _non_import_declaration: $ => seq($._cond_non_import_declaration, $.declaration),
-
-  _cpp_declaration: $ => seq($._cond_cpp_declaration, choice($.import, $.declaration)),
-
-  _cpp_initial_declarations: $ => seq($.declaration,
-    repeat(seq(semi($), choice($._non_import_declaration, $._cpp_declaration))), semi_opt($)),
-
-  _cpp_initial_body: $ => seq($._cond_cpp_initial,
-    field('imports', optional($.imports)),
-    field('declarations', optional(alias($._cpp_initial_declarations, $.declarations))),
-  ),
-
-  declarations: $ => seq($._non_import_declaration,
-    repeat(seq(semi($), choice($._non_import_declaration, $._cpp_declaration))), semi_opt($)),
+  declarations: $ => seq($.declaration, repeat(seq(semi($), choice($.declaration, $.import))), semi_opt($)),
 
   _body: $ => seq(
     choice($._cmd_layout_start, alias($._cmd_layout_start_explicit, '{')),
     semi_opt($),
-    choice($._cpp_initial_body, seq(
-      field('imports', optional($.imports)),
-      field('declarations', optional($.declarations)),
-    )),
+    field('imports', optional($.imports)),
+    field('declarations', optional($.declarations)),
     $._layout_end,
   ),
 
@@ -172,8 +155,7 @@ module.exports = (extensions = true) => ({
     alias($._cond_layout_end_explicit, '}'),
   ),
 
-  declaration: $ => declaration($, $._module_decl, extensions),
+  declaration: $ => declaration($, $.decl, extensions),
 
-  _quoted_declaration: $ => declaration($, $.decl, extensions),
 
 })

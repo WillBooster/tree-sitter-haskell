@@ -20,7 +20,7 @@ foreign export javascript "fun" a :: A
         (string))
       (signature
         (variable)
-        (unboxed_tuple
+        (tuple
           (name)
           (name))))
     (foreign_import
@@ -85,74 +85,130 @@ following = 1
     (foreign_import
       (calling_convention)
       (safety)
-      (entity (string))
+      (entity
+        (string))
       (signature
         (variable)
-        (function (name) (apply (name) (name)))))
+        (function
+          (name)
+          (apply
+            (name)
+            (name)))))
     (foreign_import
       (calling_convention)
       (safety)
-      (entity (string))
+      (entity
+        (string))
       (signature
         (variable)
-        (function (name) (apply (name) (name)))))
+        (function
+          (name)
+          (apply
+            (name)
+            (name)))))
     (foreign_import
       (calling_convention)
       (safety)
       (signature
         (variable)
-        (function (name) (apply (name) (name)))))
+        (function
+          (name)
+          (apply
+            (name)
+            (name)))))
     (foreign_import
       (calling_convention)
-      (entity (string))
+      (entity
+        (string))
       (signature
         (variable)
-        (function (name) (apply (name) (name)))))
-    (foreign_import
-      (calling_convention)
-      (safety)
-      (entity (string))
-      (signature
-        (variable)
-        (function (name) (apply (name) (name)))))
-    (foreign_import
-      (calling_convention)
-      (signature
-        (variable)
-        (function (name) (apply (name) (name)))))
+        (function
+          (name)
+          (apply
+            (name)
+            (name)))))
     (foreign_import
       (calling_convention)
       (safety)
-      (entity (string))
+      (entity
+        (string))
       (signature
         (variable)
-        (function (name) (apply (name) (name)))))
+        (function
+          (name)
+          (apply
+            (name)
+            (name)))))
     (foreign_import
       (calling_convention)
       (signature
         (variable)
-        (function (name) (apply (name) (name)))))
+        (function
+          (name)
+          (apply
+            (name)
+            (name)))))
+    (foreign_import
+      (calling_convention)
+      (safety)
+      (entity
+        (string))
+      (signature
+        (variable)
+        (function
+          (name)
+          (apply
+            (name)
+            (name)))))
+    (foreign_import
+      (calling_convention)
+      (signature
+        (variable)
+        (function
+          (name)
+          (apply
+            (name)
+            (name)))))
     (foreign_export
       (calling_convention)
-      (entity (string))
+      (entity
+        (string))
       (signature
         (variable)
-        (function (name) (apply (name) (name)))))
+        (function
+          (name)
+          (apply
+            (name)
+            (name)))))
     (foreign_import
       (calling_convention)
       (safety)
-      (entity (string))
+      (entity
+        (string))
       (signature
         (variable)
-        (function (name) (apply (name) (name)))))
+        (function
+          (name)
+          (apply
+            (name)
+            (name)))))
     (foreign_import
       (calling_convention)
       (safety)
-      (entity (string))
+      (entity
+        (string))
       (signature
         (variable)
-        (function (name) (apply (name) (name)))))
-    (bind (variable) (match (literal (integer))))))
+        (function
+          (name)
+          (apply
+            (name)
+            (name)))))
+    (bind
+      (variable)
+      (match
+        (literal
+          (integer))))))
 
 ================================================================================
 foreign: error recovery retains following ordinary declarations
@@ -171,11 +227,42 @@ k = 4
 
 (haskell
   (declarations
-    (bind (variable) (match (ERROR) (variable)))
-    (bind (variable) (match (literal (integer))))
-    (bind (variable) (match (ERROR) (constructor)))
-    (bind (variable) (match (literal (integer))))
-    (signature (variable) (ERROR) (name))
-    (bind (variable) (match (literal (integer))))
-    (bind (variable) (match (ERROR) (typed_hole)))
-    (bind (variable) (match (literal (integer))))))
+    (bind
+      (variable)
+      (match
+        (ERROR)
+        (variable)))
+    (bind
+      (variable)
+      (match
+        (literal
+          (integer))))
+    (bind
+      (variable)
+      (match
+        (ERROR)
+        (constructor)))
+    (bind
+      (variable)
+      (match
+        (literal
+          (integer))))
+    (signature
+      (variable)
+      (ERROR)
+      (name))
+    (bind
+      (variable)
+      (match
+        (literal
+          (integer))))
+    (bind
+      (variable)
+      (match
+        (ERROR)
+        (typed_hole)))
+    (bind
+      (variable)
+      (match
+        (literal
+          (integer))))))

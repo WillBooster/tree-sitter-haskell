@@ -1,27 +1,11 @@
-const {
-  parens,
-  sep2,
-} = require('./util.js')
-
 module.exports = {
 
   // ------------------------------------------------------------------------
   // context
   // ------------------------------------------------------------------------
 
-  _class_apply: $ => prec.left('apply', seq(
-    field('constructor', $.constraint_operand),
-    field('argument', $._type_apply_arg),
-  )),
-
-  _class_infix_chain: $ => seq($._cond_infix, $._type_infix_chain),
-
-  _ctr_parens: $ => parens($, $.constraints),
-
-  _ctr_tuple: $ => parens($, sep2(',', $.constraints)),
-
   /**
-   * Implicit parameters have an annotation with `::` but bind tighter than `_type_signature`, with the same precedence
+   * Implicit parameters have an annotation with \`::\` but bind tighter than \`_type_signature\`, with the same precedence
    * as foralls, contexts and arrows.
    *
    * > A => ?a :: A   | associates as |   A => (?a :: A)
@@ -29,40 +13,18 @@ module.exports = {
    */
   implicit_parameter: $ => prec.left(seq(field('name', $.implicit_variable), $._type_annotation)),
 
-  constraint_operand: $ => choice(
-    $._type_name,
-    alias($._class_apply, $.apply),
-    alias($._ctr_parens, $.parens),
-    alias($._ctr_tuple, $.tuple),
-    alias($._type_wildcard, $.wildcard),
-    $._universal,
-  ),
+  /**
+   * Constraints are parsed as types.
+   */
+  _context_constraint: $ => prec(1, field('context', choice($.type, $.implicit_parameter))),
 
-  constraint: $ => choice(
-    alias($._class_infix_chain, $.infix_chain),
-    $.constraint_operand,
-  ),
-
-  _ctr_forall: $ => prec('fun', seq($._forall_body, '.', field('constraint', $.constraints))),
-
-  _ctr_context: $ => prec('fun', seq($._context_inline, field('constraint', $.constraints))),
-
-  _ctr_signature: $ => prec('annotated', seq(field('constraint', $.constraints), $._kind_annotation)),
-
-  constraints: $ => choice(
-    $.constraint,
-    alias($._ctr_context, $.context),
-    alias($._ctr_forall, $.forall),
-    $.implicit_parameter,
-    alias($._ctr_signature, $.signature),
-  ),
-
-  _context_inline: $ => seq(
+  /**
+   * In declarations, the scanner decides whether a context precedes the head, which starts with the same tokens.
+   */
+  context: $ => prec('qtype-single', seq(
     $._cond_context,
-    field('context', $.constraint),
+    $._context_constraint,
     field('arrow', $._carrow),
-  ),
-
-  context: $ => prec('qtype-single', $._context_inline),
+  )),
 
 }

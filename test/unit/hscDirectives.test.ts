@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { Language, Parser, type Tree } from '@willbooster/web-tree-sitter';
+import { Language, type Node, Parser, type Tree } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
 import { currentWasmPath } from '../helpers/generationInputs.js';
@@ -58,7 +58,7 @@ test('retains directive names, C body ranges, doubled hashes and following Haske
       '##define',
       '##let',
     ]);
-    expect(tree.rootNode.descendantsOfType('unboxed_tuple')).toHaveLength(1);
+    expect(unboxedTuples(tree.rootNode)).toHaveLength(1);
     expect(tree.rootNode.descendantsOfType('bind').at(-1)?.childForFieldName('name')?.text).toBe('following');
   } finally {
     tree.delete();
@@ -185,4 +185,11 @@ function parseWithoutError(parser: Parser, source: string): Tree {
   const tree = parser.parse(source)!;
   expect(tree.rootNode.hasError, source).toBe(false);
   return tree;
+}
+
+/** Unboxed tuples share the boxed node types and differ only in their delimiter tokens. */
+function unboxedTuples(root: Node): Node[] {
+  return root
+    .descendantsOfType(['tuple', 'parens', 'unit', 'prefix_tuple'])
+    .filter((node): node is Node => node?.child(1)?.type.startsWith('#') === true);
 }

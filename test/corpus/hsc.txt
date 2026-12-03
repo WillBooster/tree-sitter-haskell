@@ -108,7 +108,7 @@ poke2 foo bar = do
           (exp
             (apply
               (apply
-                (parenthesized_name
+                (parens
                   (hsc
                     (hsc_directive_name)
                     (hsc_args)))
@@ -315,7 +315,7 @@ foo x = x + #{size foo_t} + (#size struct bar_t) + #{size SDL_Color}
             (hsc_directive_name)
             (hsc_args))
           (operator)
-          (parenthesized_name
+          (parens
             (hsc
               (hsc_directive_name)
               (hsc_args)))
@@ -341,7 +341,7 @@ foo x =
       (patterns
         (variable))
       (match
-        (parenthesized_name
+        (parens
           (hsc
             (hsc_directive_name)
             (hsc_args)))))))
@@ -384,7 +384,7 @@ foo x =
       (patterns
         (variable))
       (match
-        (parenthesized_name
+        (parens
           (hsc
             (hsc_directive_name)
             (hsc_args)))))))
@@ -406,7 +406,7 @@ foo x =
       (patterns
         (variable))
       (match
-        (parenthesized_name
+        (parens
           (hsc
             (hsc_directive_name)
             (hsc_args)))))))
@@ -428,7 +428,7 @@ foo x =
       (patterns
         (variable))
       (match
-        (parenthesized_name
+        (parens
           (hsc
             (hsc_directive_name)
             (hsc_args)))))))
@@ -513,12 +513,10 @@ pattern AcceptConn = SockOpt (-1) (-1)
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (cpp)
   (cpp)
-  (haddock
-    (content))
+  (haddock)
   (declarations
     (pattern_synonym
       (signature
@@ -564,55 +562,23 @@ a = (####)
         (name)))
     (signature
       (variable)
-      (unboxed_tuple
+      (tuple
         (name)
         (name)))
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (variable)
           (variable))))
     (bind
       (variable)
       (match
-        (unboxed_unit)))
+        (unit)))
     (bind
       (variable)
       (match
-        (unboxed_unit)))))
-
-================================================================================
-hsc: exp: unboxed sum
-:language(hsc)
-================================================================================
-
-a :: (## A | (## A, A ##) | A ##)
-a = (## a | | ##)
-a = (##| a ##)
-
---------------------------------------------------------------------------------
-
-(haskell
-  (declarations
-    (signature
-      (variable)
-      (unboxed_sum
-        (name)
-        (unboxed_tuple
-          (name)
-          (name))
-        (name)))
-    (bind
-      (variable)
-      (match
-        (unboxed_sum
-          (variable))))
-    (bind
-      (variable)
-      (match
-        (unboxed_sum
-          (variable))))))
+        (unit)))))
 
 ================================================================================
 hsc: regular #enum
@@ -728,7 +694,7 @@ g #{const A}#### = A
     (function
       (variable)
       (patterns
-        (literal
+        (hsc
           (hsc_directive_name)
           (hsc_args)))
       (match
@@ -736,7 +702,7 @@ g #{const A}#### = A
     (function
       (variable)
       (patterns
-        (literal
+        (hsc
           (hsc_directive_name)
           (hsc_args)))
       (match
@@ -804,8 +770,7 @@ a = a A.## a
         (operator_chain
           (variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (operator))
           (variable))))))
 
@@ -966,8 +931,7 @@ import Foreign (Storable, #{type unsigned long}, Int32)
 (haskell
   (imports
     (import
-      (module
-        (module_id))
+      (module)
       (import_list
         (import_name
           (name))
@@ -1297,43 +1261,31 @@ following = 1
 (haskell
   (pragma)
   (header
-    (module
-      (module_id)))
+    (module))
   (imports
     (import
-      (module
-        (module_id)
-        (module_id))
+      (module)
       (import_list
         (import_name
           (name)
           (children
             (all_names)))))
     (import
-      (module
-        (module_id)
-        (module_id)))
+      (module))
     (import
-      (module
-        (module_id)
-        (module_id)
-        (module_id))
+      (module)
       (import_list
         (import_name
           (name)
           (children
             (all_names)))))
     (import
-      (module
-        (module_id)
-        (module_id))
+      (module)
       (import_list
         (import_name
           (name))))
     (import
-      (module
-        (module_id)
-        (module_id))
+      (module)
       (import_list
         (import_name
           (name)
@@ -1377,7 +1329,7 @@ following = 1
     (bind
       (variable)
       (match
-        (parenthesized_name
+        (parens
           (hsc
             (hsc_directive_name)
             (hsc_args)))))
@@ -1438,7 +1390,7 @@ following = 1
     (bind
       (variable)
       (match
-        (parenthesized_name
+        (parens
           (cpp)
           (hsc
             (hsc_directive_name)
@@ -1490,15 +1442,16 @@ following = 1
       (patterns
         (unit))
       (match
-        (unboxed_tuple
+        (tuple
           (literal
             (integer))
           (literal
             (integer)))))
     (instance
-      (name)
-      (type_patterns
-        (variable)
+      (apply
+        (apply
+          (name)
+          (variable))
         (parens
           (apply
             (name)
@@ -1580,8 +1533,7 @@ following = 1
 (haskell
   (pragma)
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (signature
       (prefix_id
@@ -1703,8 +1655,7 @@ following = 9
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (bind
       (variable)
@@ -1761,8 +1712,7 @@ following = 1
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (bind
       (variable)
@@ -1834,8 +1784,7 @@ following = 3
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (bind
       (variable)
@@ -1881,8 +1830,7 @@ following = 5
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (bind
       (variable)
@@ -1944,8 +1892,7 @@ following = 7
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (bind
       (variable)

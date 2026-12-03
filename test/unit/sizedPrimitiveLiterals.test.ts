@@ -81,7 +81,7 @@ test('retains numeric constraint heads before the context arrow', () => {
   try {
     expect(tree.rootNode.hasError).toBe(false);
     expect(tree.rootNode.descendantsOfType('context')).toHaveLength(1);
-    expect(tree.rootNode.descendantsOfType('context')[0]?.childForFieldName('context')?.text).toBe(' 1 ~ n');
+    expect(tree.rootNode.descendantsOfType('context')[0]?.childForFieldName('context')?.text).toBe('1 ~ n');
     expect(tree.rootNode.descendantsOfType('bind').at(-1)?.childForFieldName('name')?.text).toBe('following');
   } finally {
     tree.delete();

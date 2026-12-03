@@ -7,7 +7,6 @@ import { currentWasmPath } from '../helpers/generationInputs.js';
 
 const root = path.join(import.meta.dirname, '../..');
 await Parser.init();
-const unboxedNodes = ['unboxed_unit', 'prefix_unboxed_tuple', 'prefix_unboxed_sum', 'unboxed_tuple', 'unboxed_sum'];
 
 describe('GHC2021 boxed syntax', () => {
   let language: Language;
@@ -28,7 +27,6 @@ following=1
     const tree = parser.parse(source)!;
     try {
       expect(tree.rootNode.hasError, source).toBe(false);
-      expect(tree.rootNode.descendantsOfType(unboxedNodes), source).toHaveLength(0);
       const declarations = tree.rootNode.childForFieldName('declarations')!;
       expect(declarations.firstNamedChild?.type).toBe('function');
       expect(declarations.firstNamedChild?.childForFieldName('name')?.type).toBe('prefix_id');
@@ -75,18 +73,14 @@ describe.each(['haskell', 'hsc'] as const)('%s unboxed extensions', (name) => {
   });
 
   test.each([
-    ['value=(##)', 'unboxed_unit'],
-    ['value=(#,#)', 'prefix_unboxed_tuple'],
-    ['value=(# | #)', 'prefix_unboxed_sum'],
-    ['value=(# 1,2 #)', 'unboxed_tuple'],
-    ['value=(# | 1 #)', 'unboxed_sum'],
-    ['f (# a,b #)=a', 'unboxed_tuple'],
-    ['value=let (# a,b #)=undefined in a', 'unboxed_tuple'],
-    ['type T=(# Int,Bool #)', 'unboxed_tuple'],
-    ['type T=(# Int | Bool #)', 'unboxed_sum'],
-    ['data T=(##)', 'unboxed_unit'],
-    ['data T=(# Int,Bool #)', 'unboxed_tuple'],
-    ['data T=(# Int | #)', 'unboxed_sum'],
+    ['value=(##)', 'unit'],
+    ['value=(#,#)', 'prefix_tuple'],
+    ['value=(# 1,2 #)', 'tuple'],
+    ['f (# a,b #)=a', 'tuple'],
+    ['value=let (# a,b #)=undefined in a', 'tuple'],
+    ['type T=(# Int,Bool #)', 'tuple'],
+    ['data T=(##)', 'unit'],
+    ['data T=(# Int,Bool #)', 'tuple'],
   ])('retains full parsing of %s', (source, nodeType) => {
     const parser = new Parser().setLanguage(language);
     const input = name === 'hsc' ? source.replaceAll('#', '##') : source;

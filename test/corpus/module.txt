@@ -8,8 +8,7 @@ module A () where
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports)))
 
 ================================================================================
@@ -28,8 +27,7 @@ module A (
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (export
         (variable))
@@ -61,8 +59,7 @@ module A (
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (export
         (prefix_id
@@ -89,8 +86,7 @@ module A (
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (export
         (namespace)
@@ -118,8 +114,7 @@ module A (
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (export
         (namespace)
@@ -149,19 +144,14 @@ module A (
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (export
         (variable))
       (module_export
-        (module
-          (module_id)))
+        (module))
       (module_export
-        (module
-          (module_id)
-          (module_id)
-          (module_id))))))
+        (module)))))
 
 ================================================================================
 module: exports qualified
@@ -181,42 +171,31 @@ module A (
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (export
         (qualified
-          (module
-            (module_id)
-            (module_id))
+          (module)
           (variable)))
       (export
         (namespace)
         (prefix_id
           (qualified
-            (module
-              (module_id)
-              (module_id))
+            (module)
             (operator))))
       (export
         (namespace)
         (prefix_id
           (qualified
-            (module
-              (module_id)
-              (module_id))
+            (module)
             (constructor_operator))))
       (export
         (qualified
-          (module
-            (module_id)
-            (module_id))
+          (module)
           (name)))
       (export
         (qualified
-          (module
-            (module_id)
-            (module_id))
+          (module)
           (name))
         (children
           (prefix_id
@@ -228,8 +207,7 @@ module A (
       (export
         (namespace)
         (qualified
-          (module
-            (module_id))
+          (module)
           (name))
         (children
           (prefix_id
@@ -238,8 +216,7 @@ module A (
       (export
         (namespace)
         (qualified
-          (module
-            (module_id))
+          (module)
           (name))
         (children
           (prefix_id
@@ -259,8 +236,7 @@ A
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (export
         (name))
@@ -279,10 +255,7 @@ module A.A'.A where
 
 (haskell
   (header
-    (module
-      (module_id)
-      (module_id)
-      (module_id))))
+    (module)))
 
 ================================================================================
 module: export minus
@@ -294,8 +267,7 @@ module A (type (-), (-)) where
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (export
         (namespace)
@@ -315,8 +287,7 @@ module A (type (.), (.)) where
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (export
         (namespace)
@@ -339,8 +310,7 @@ module A (
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (export
         (name))
@@ -362,8 +332,7 @@ module A (
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (export
         (name)

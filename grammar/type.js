@@ -5,8 +5,7 @@ const {
   prefix_at,
   sep1,
   sep2,
-  unboxed_tuple_full,
-  unboxed_sum_full,
+  tuple_parens,
   forall,
   layout,
   layout_single,
@@ -49,7 +48,7 @@ module.exports = (unboxed = true) => ({
   // tuples and parens
   // ------------------------------------------------------------------------
 
-  _type_parens: $ => parens($, field('type', $._ktype)),
+  _type_parens: $ => tuple_parens($, unboxed, field('type', $._ktype)),
 
   _type_tuple_elems: $ => sep2(',', field('element', $._ktype)),
 
@@ -57,11 +56,7 @@ module.exports = (unboxed = true) => ({
    * Tuple types must either be saturated or empty, sections aren't legal.
    * We could be lenient here, but it seems useful to have a different node name for the prefix variant.
    */
-  _type_tuple: $ => parens($, $._type_tuple_elems),
-
-  _type_unboxed_tuple: $ => unboxed_tuple_full($, $._ktype),
-
-  _type_unboxed_sum: $ => unboxed_sum_full($, $._ktype),
+  _type_tuple: $ => tuple_parens($, unboxed, $._type_tuple_elems),
 
   _type_list: $ => brackets($, sep1(',', field('element', $._ktype))),
 
@@ -83,7 +78,7 @@ module.exports = (unboxed = true) => ({
   _type_name: $ => choice(
     $.variable,
     $._promoted_tycons,
-    prec('type-name', $._tycons),
+    $._tycons,
   ),
 
   _type_star: _ => choice('*', '★'),
@@ -124,7 +119,6 @@ module.exports = (unboxed = true) => ({
     alias($._type_promoted, $.promoted),
     alias($._type_list, $.list),
     alias($._plist, $.prefix_list),
-    ...(unboxed ? [alias($._type_unboxed_tuple, $.unboxed_tuple), alias($._type_unboxed_sum, $.unboxed_sum)] : []),
     alias($._type_tuple, $.tuple),
     alias($._type_apply, $.apply),
     $._universal,
@@ -146,30 +140,19 @@ module.exports = (unboxed = true) => ({
     optional(field('variables', $.quantified_variables)),
   ),
 
+  /**
+   * A required (visible) quantification ends with an arrow instead of a dot.
+   */
+  _forall_end: $ => choice('.', $._arrow),
+
   forall: $ => prec('qtype-single', seq(
     $._forall_body,
-    '.',
+    $._forall_end,
   )),
-
-  forall_required: $ => prec('qtype-single', seq(
-    $._forall_body,
-    $._arrow,
-  )),
-
-  _forall: $ => choice(
-    $.forall,
-    $.forall_required,
-  ),
 
   _qtype_forall: $ => prec.right('qtype-curried', seq(
     $._forall_body,
-    '.',
-    field('type', $.quantified_type),
-  )),
-
-  _qtype_forall_required: $ => prec.right('qtype-curried', seq(
-    $._forall_body,
-    $._arrow,
+    $._forall_end,
     field('type', $.quantified_type),
   )),
 
@@ -210,22 +193,18 @@ module.exports = (unboxed = true) => ({
    */
   _qtype_function: $ => prec.right(seq(
     $._parameter_type,
-    $._fun_arrow,
+    choice($._fun_arrow, $._linear_fun_arrow),
     field('result', $.quantified_type),
   )),
 
-  _qtype_linear_function: $ => prec.right(seq(
-    $._parameter_type,
-    $._linear_fun_arrow,
-    field('result', $.quantified_type),
-  )),
 
   // ------------------------------------------------------------------------
   // context
   // ------------------------------------------------------------------------
 
   _qtype_context: $ => prec.right('qtype-curried', seq(
-    $._context_inline,
+    $._context_constraint,
+    field('arrow', $._carrow),
     field('type', $.quantified_type),
   )),
 
@@ -235,9 +214,7 @@ module.exports = (unboxed = true) => ({
 
   quantified_type: $ => choice(
     alias($._qtype_function, $.function),
-    alias($._qtype_linear_function, $.linear_function),
     alias($._qtype_forall, $.forall),
-    alias($._qtype_forall_required, $.forall_required),
     alias($._qtype_context, $.context),
     $.implicit_parameter,
     prec.right($.type),
@@ -302,26 +279,10 @@ module.exports = (unboxed = true) => ({
   // type instance head
   // ------------------------------------------------------------------------
 
-  _type_instance_head_parens: $ => parens(
-    $,
-    choice(
-      $._type_instance_head,
-      $._type_instance_head_params,
-    ),
-    optional($._kind_annotation),
-  ),
-
-  _type_instance_head_params: $ => choice(
-    field('name', $._tycons),
-    $._type_instance_head_parens,
-  ),
-
-  type_patterns: $ => repeat1(prec('patterns', $._type_apply_arg)),
-
-  _type_instance_head: $ => choice(
-    seq($._type_instance_head_params, optional(field('patterns', $.type_patterns))),
-    seq($._cond_infix, field('head', alias($._type_infix_chain, $.infix_chain))),
-  ),
+  /**
+   * Instance heads are parsed as types; the infix form needs no lookahead since it is a type operator chain.
+   */
+  _type_instance_head: $ => field('head', $.type),
 
   // ------------------------------------------------------------------------
   // type decl

@@ -996,8 +996,7 @@ a = b where -1 = a
       (match
         (variable))
       (where_clause
-        (comment
-          (content))
+        (comment)
         (local_binds
           (bind
             (variable)
@@ -1008,8 +1007,7 @@ a = b where -1 = a
       (match
         (variable))
       (where_clause
-        (comment
-          (content))
+        (comment)
         (local_binds
           (bind
             (variable)
@@ -1020,8 +1018,7 @@ a = b where -1 = a
       (match
         (variable))
       (where_clause
-        (comment
-          (content))
+        (comment)
         (local_binds
           (bind
             (variable)
@@ -1032,8 +1029,7 @@ a = b where -1 = a
       (match
         (variable))
       (where_clause
-        (comment
-          (content))
+        (comment)
         (local_binds
           (bind
             (variable)
@@ -1075,22 +1071,19 @@ c = d
       (match
         (variable))
       (where_clause))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
         (variable))
       (where_clause))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
         (variable))
       (where_clause))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -1107,8 +1100,7 @@ a = a
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (bind
       (variable)
@@ -1127,8 +1119,7 @@ a = a
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (bind
       (variable)
@@ -1146,8 +1137,7 @@ layout: indented module keyword, binds further left
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (bind
       (variable)
@@ -1167,8 +1157,7 @@ a = a
 
 (haskell
   (header
-    (module
-      (module_id))
+    (module)
     (exports))
   (declarations
     (bind
@@ -1185,8 +1174,7 @@ layout: comment in column 0 before first decl in column 2
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (bind
       (variable)
@@ -1225,10 +1213,8 @@ instance A
 
 (haskell
   (header
-    (module
-      (module_id)))
-  (comment
-    (content))
+    (module))
+  (comment)
   (cpp)
   (declarations
     (data_type
@@ -1248,16 +1234,14 @@ instance A
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (cpp)
   (declarations
     (data_type
       (name))
     (instance
       (name))
-    (comment
-      (content))))
+    (comment)))
 
 ================================================================================
 layout: end two layouts at the same position
@@ -1671,8 +1655,7 @@ a = do
           (do
             (exp
               (variable))
-            (comment
-              (content)))
+            (comment))
           (operator)
           (variable))))
     (bind
@@ -1689,8 +1672,7 @@ a = do
                     (variable))))))
           (operator)
           (variable))))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -2073,7 +2055,7 @@ a = (# a, case a of
     (bind
       (variable)
       (match
-        (unboxed_tuple
+        (tuple
           (variable)
           (case
             (variable)
@@ -2119,8 +2101,7 @@ a =
                       (variable)))
                   (variable)))))
           (variable))))
-    (comment
-      (content))))
+    (comment)))
 
 ================================================================================
 layout: closing brace before cpp else
@@ -2254,7 +2235,7 @@ a :: a
   (declarations
     (signature
       (variable)
-      (linear_function
+      (function
         (variable)
         (modifier
           (literal
@@ -2306,11 +2287,9 @@ a = a
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (bind
       (variable)
@@ -2329,12 +2308,10 @@ import A
 (haskell
   (pragma)
   (header
-    (module
-      (module_id)))
+    (module))
   (imports
     (import
-      (module
-        (module_id)))))
+      (module))))
 
 ================================================================================
 layout: newline, pragma, module, import
@@ -2349,12 +2326,10 @@ import A
 (haskell
   (pragma)
   (header
-    (module
-      (module_id)))
+    (module))
   (imports
     (import
-      (module
-        (module_id)))))
+      (module))))
 
 ================================================================================
 layout: function starting with special token
@@ -2369,8 +2344,7 @@ elsex = a
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (bind
       (variable)
@@ -2514,11 +2488,9 @@ a = a
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (header
-    (module
-      (module_id)))
+    (module))
   (declarations
     (bind
       (variable)
@@ -2755,7 +2727,7 @@ a = (let (a -> a) = a in a)
             (local_binds
               (signature
                 (variable)
-                (forall_required
+                (forall
                   (quantified_variables
                     (variable))
                   (function
@@ -2998,8 +2970,7 @@ module A (A (..)) where
   (pragma)
   (cpp)
   (header
-    (module
-      (module_id))
+    (module)
     (exports
       (export
         (name)
@@ -3033,12 +3004,10 @@ import A
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (imports
     (import
-      (module
-        (module_id)))))
+      (module))))
 
 ================================================================================
 layout: brace layout after comment
@@ -3057,8 +3026,7 @@ a = do
       (variable)
       (match
         (do
-          (comment
-            (content))
+          (comment)
           (bind
             (variable)
             (variable)))))))
@@ -3117,8 +3085,7 @@ a = case a of
       (match
         (case
           (variable)
-          (comment
-            (content))
+          (comment)
           (alternatives))))))
 
 ================================================================================
@@ -3135,15 +3102,13 @@ a = if
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (bind
       (variable)
       (match
         (multi_way_if
-          (comment
-            (content))
+          (comment)
           (match
             (guards
               (boolean
@@ -3163,8 +3128,7 @@ a -}
       (variable)
       (match
         (variable))))
-  (comment
-    (content)))
+  (comment))
 
 ================================================================================
 layout: unicode whitespace
@@ -3194,8 +3158,7 @@ a = case a of
               (variable)
               (match
                 (variable)))
-            (comment
-              (content))
+            (comment)
             (alternative
               (variable)
               (match
@@ -3268,13 +3231,11 @@ a = a
     (signature
       (variable)
       (variable))
-    (comment
-      (content))
+    (comment)
     (signature
       (variable)
       (variable))
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -3317,15 +3278,13 @@ x = let
               (match
                 (literal
                   (integer))))
-            (comment
-              (content))
+            (comment)
             (bind
               (variable)
               (match
                 (literal
                   (integer))))
-            (comment
-              (content))
+            (comment)
             (bind
               (variable)
               (match
@@ -3415,7 +3374,21 @@ a = a
 
 --------------------------------------------------------------------------------
 
-(haskell (declarations (bind (variable) (match (variable)) (where_clause (local_binds (bind (variable) (match (variable))) (comment (content)) (ERROR (variable)))))))
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (variable))
+      (where_clause
+        (local_binds
+          (bind
+            (variable)
+            (match
+              (variable)))
+          (comment)
+          (ERROR
+            (variable)))))))
 
 ================================================================================
 layout: typed hole in do before function signature
@@ -3584,8 +3557,7 @@ following = 1
         (do
           (exp
             (conditional
-              (comment
-                (content))
+              (comment)
               (variable)
               (variable)
               (variable)))

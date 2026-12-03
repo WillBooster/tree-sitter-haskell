@@ -58,8 +58,7 @@ module A where
   (pragma)
   (pragma)
   (header
-    (module
-      (module_id))))
+    (module)))
 
 ================================================================================
 pragma: after module
@@ -73,8 +72,7 @@ a = a
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (pragma)
   (declarations
     (bind
@@ -98,17 +96,14 @@ a = a
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (pragma)
   (imports
     (import
-      (module
-        (module_id)))
+      (module))
     (pragma)
     (import
-      (module
-        (module_id)))
+      (module))
     (pragma))
   (declarations
     (bind
@@ -130,19 +125,15 @@ import A
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (imports
     (import
-      (module
-        (module_id)))
+      (module))
     (pragma)
     (import
-      (module
-        (module_id)))
+      (module))
     (import
-      (module
-        (module_id)))))
+      (module))))
 
 ================================================================================
 pragma: instance overlap
@@ -173,8 +164,7 @@ a = a
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (pragma)
   (declarations
     (bind
@@ -208,8 +198,7 @@ data A = A {- a -}~A
         (data_constructor
           (prefix
             (constructor)
-            (comment
-              (content))
+            (comment)
             (lazy_field
               (name))))))))
 
@@ -319,16 +308,14 @@ a = a
 
 (haskell
   (header
-    (module
-      (module_id)))
+    (module))
   (pragma)
   (declarations
     (bind
       (variable)
       (match
         (variable)))
-    (comment
-      (content))))
+    (comment)))
 
 ================================================================================
 pragma: between decls
@@ -368,8 +355,7 @@ a = a
       (match
         (variable)))
     (pragma)
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -392,8 +378,7 @@ a = a
       (match
         (variable)))
     (pragma)
-    (comment
-      (content))
+    (comment)
     (bind
       (variable)
       (match
@@ -418,8 +403,7 @@ a = a
         (do
           (exp
             (variable)))))
-    (comment
-      (content))
+    (comment)
     (pragma)
     (bind
       (variable)

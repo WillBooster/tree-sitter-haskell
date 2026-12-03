@@ -85,8 +85,7 @@ type A = (?a :: A.A, A)
         (implicit_parameter
           (implicit_variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (name)))
         (name)))))
 
@@ -106,8 +105,7 @@ type A = (?a :: A.A, A)
         (implicit_parameter
           (implicit_variable)
           (qualified
-            (module
-              (module_id))
+            (module)
             (name)))
         (name)))))
 
@@ -167,13 +165,13 @@ a :: (?aaa :: a -> a -> a) => a -> a
       (variable)
       (context
         (parens
-          (implicit_parameter
-            (implicit_variable)
+          (function
+            (implicit_parameter
+              (implicit_variable)
+              (variable))
             (function
               (variable)
-              (function
-                (variable)
-                (variable)))))
+              (variable))))
         (function
           (variable)
           (variable))))))

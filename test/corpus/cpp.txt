@@ -209,8 +209,7 @@ a = a
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (bind
       (variable)
@@ -271,8 +270,7 @@ allThePrimOps =
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (declarations
     (signature
       (variable)
@@ -356,11 +354,9 @@ cpp: precedence over comments
 --------------------------------------------------------------------------------
 
 (haskell
-  (comment
-    (content))
+  (comment)
   (cpp)
-  (comment
-    (content)))
+  (comment))
 
 ================================================================================
 cpp: label after newline
@@ -518,8 +514,7 @@ a = a
 (haskell
   (cpp)
   (header
-    (module
-      (module_id)))
+    (module))
   (cpp)
   (cpp)
   (declarations
@@ -561,8 +556,7 @@ a = a
       (match
         (apply
           (variable)
-          (comment
-            (content))
+          (comment)
           (label))))))
 
 ================================================================================
@@ -635,7 +629,6 @@ cpp: newline continuation
 (haskell
   (cpp)
   (cpp)
-  (comment
-    (content))
+  (comment)
   (cpp)
   (cpp))

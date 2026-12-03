@@ -98,11 +98,8 @@ module.exports = {
     // Detect and emit text nodes for comments and CPP.
     // In particular, #else branches of CPP conditionals a fully contained in the resulting node, since their nonlinear
     // nature means they cannot be parsed.
-    $._cond_comment_block,
-    $._cond_haddock_block,
-    $._cond_comment_line,
-    $._cond_haddock_line,
-    $.content,
+    $.comment,
+    $.haddock,
     $.cpp,
     $.pragma,
 
@@ -151,7 +148,6 @@ module.exports = {
      * See the documentation under 'Constraints' in `src/scanner.c` for more.
      */
     $._cond_context,
-    $._cond_infix,
     $._cond_data_infix,
     $._cond_assoc_tyinst,
 
@@ -165,11 +161,9 @@ module.exports = {
     $._varsym,
     $._consym,
 
-    $._unboxed_label_start,
+    $._cmd_unboxed_start,
+    $._cmd_unboxed_end,
     $._sized_integer,
-    $._cond_non_import_declaration,
-    $._cond_cpp_declaration,
-    $._cond_cpp_initial,
 
     // The newline is used as a dummy symbol that is emitted whenever the scanner has to update its state even though
     // the current position must be parsed by the grammar.

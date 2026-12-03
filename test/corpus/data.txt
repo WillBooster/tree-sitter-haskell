@@ -619,7 +619,7 @@ data (a %% b) => A
     (data_type
       context: (context
         context: (parens
-          (infix_chain
+          type: (infix_chain
             operand: (variable)
             operator: (operator)
             operand: (variable))))
@@ -905,7 +905,6 @@ data A = (a, a)
 data A# = (# #)
 data A# = (# a #)
 data A# = (# a, a #)
-data A = (# a | #) | (# | a #)
 data List a = [] | a : List a
 
 --------------------------------------------------------------------------------
@@ -931,32 +930,23 @@ data List a = [] | a : List a
       (data_constructors
         (data_constructor
           (special
-            (unboxed_unit)))))
+            (unit)))))
     (data_type
       (name)
       (data_constructors
         (data_constructor
           (special
-            (unboxed_tuple
-              (variable))))))
+            (parens)
+            (parens
+              (variable))
+            (parens)))))
     (data_type
       (name)
       (data_constructors
         (data_constructor
           (special
-            (unboxed_tuple
+            (tuple
               (variable)
-              (variable))))))
-    (data_type
-      (name)
-      (data_constructors
-        (data_constructor
-          (special
-            (unboxed_sum
-              (variable))))
-        (data_constructor
-          (special
-            (unboxed_sum
               (variable))))))
     (data_type
       (name)
@@ -1082,8 +1072,7 @@ data A = a `A.A` a => A
               (variable)
               (infix_id
                 (qualified
-                  (module
-                    (module_id))
+                  (module)
                   (name)))
               (variable)))
           (prefix
@@ -1197,7 +1186,7 @@ data A = (a %% b) => A
         constructor: (data_constructor
           context: (context
             context: (parens
-              (infix_chain
+              type: (infix_chain
                 operand: (variable)
                 operator: (operator)
                 operand: (variable))))

@@ -45,7 +45,7 @@ module.exports = {
   _con: $ => choice($._constructor, $._pconsym),
   _decl_con: $ => $._con,
   _qcon: $ => choice($._qconid, $._pqconsym),
-  _cons: $ => choice(prec('con', $._con), $._qcon),
+  _cons: $ => choice($._con, $._qcon),
 
   _constructor_ticked: $ => ticked($._constructor),
   _conop: $ => choice($._constructor_operator_alias, alias($._constructor_ticked, $.infix_id)),

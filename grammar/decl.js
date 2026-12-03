@@ -11,7 +11,8 @@ const binding = ($, pattern) => prec('bind', seq(
   choice(
     field('pattern', pattern),
     field('name', $._var),
-    field('name', alias($._binding_name_parens, $.parenthesized_name)),
+    // Annotated left sides are limited to forms that cannot begin a signature, which would need a runtime conflict.
+    seq(choice(field('name', $._var), field('pattern', alias($._pat_tuple, $.tuple))), $._type_annotation),
     field('implicit', $.implicit_variable),
   ),
   $._bind_matches,
@@ -69,13 +70,7 @@ module.exports = {
 
   _function_name: $ => field('name', $._var),
 
-  _function_head_parens: $ => parens(
-    $,
-    choice(
-      $._function_head,
-      $._function_head_patterns,
-    ),
-  ),
+  _function_head_parens: $ => parens($, $._function_head),
 
   _function_head_patterns: $ => choice(
     $._function_name,
@@ -99,24 +94,14 @@ module.exports = {
     $._bind_matches,
   ),
 
-  _binding_name_parens: $ => parens($, choice($._var, $._binding_name_parens)),
+  bind: $ => binding($, $.pattern),
 
-  bind: $ => binding($, $._pat),
-
-  _multiplicity_bind: $ => seq(field('multiplicity', $.modifier), binding($, $._pat)),
+  _multiplicity_bind: $ => seq(field('multiplicity', $.modifier), binding($, $.pattern)),
 
   _local_binding: $ => choice(
     $.fixity,
     $.decl,
     alias($._multiplicity_bind, $.bind),
-  ),
-
-  _module_bind: $ => binding($, $._binding_pat),
-
-  _module_decl: $ => choice(
-    $.signature,
-    $.function,
-    alias($._module_bind, $.bind),
   ),
 
   decl: $ => choice(

@@ -592,7 +592,7 @@ a (# a, a, a #) = a
     (function
       (variable)
       (patterns
-        (unboxed_tuple
+        (tuple
           (variable)
           (variable)
           (variable)))
@@ -612,7 +612,7 @@ a (# #) = a
     (function
       (variable)
       (patterns
-        (unboxed_unit))
+        (unit))
       (match
         (variable)))))
 
@@ -629,28 +629,10 @@ a (# A a #) = a
     (function
       (variable)
       (patterns
-        (unboxed_tuple
+        (parens
           (apply
             (constructor)
             (variable))))
-      (match
-        (variable)))))
-
-================================================================================
-pat: unboxed sum, nullary tuple
-================================================================================
-
-a (# (# #) | | #) = a
-
---------------------------------------------------------------------------------
-
-(haskell
-  (declarations
-    (function
-      (variable)
-      (patterns
-        (unboxed_sum
-          (unboxed_unit)))
       (match
         (variable)))))
 
@@ -722,9 +704,8 @@ a :: A = a
 (haskell
   (declarations
     (bind
-      (signature
-        (variable)
-        (name))
+      (variable)
+      (name)
       (match
         (variable)))))
 
@@ -1042,8 +1023,7 @@ a (A a `A` A a) = a
             (variable)
             (infix_id
               (qualified
-                (module
-                  (module_id))
+                (module)
                 (constructor)))
             (variable))))
       (match
@@ -1127,8 +1107,7 @@ a (A a A.:++ A a) = a
           (infix_chain
             (variable)
             (qualified
-              (module
-                (module_id))
+              (module)
               (constructor_operator))
             (variable))))
       (match
@@ -1140,15 +1119,11 @@ a (A a A.:++ A a) = a
           (infix_chain
             (variable)
             (qualified
-              (module
-                (module_id)
-                (module_id))
+              (module)
               (constructor_operator))
             (variable)
             (qualified
-              (module
-                (module_id)
-                (module_id))
+              (module)
               (constructor_operator))
             (variable))))
       (match
@@ -1162,8 +1137,7 @@ a (A a A.:++ A a) = a
               (constructor)
               (variable))
             (qualified
-              (module
-                (module_id))
+              (module)
               (constructor_operator))
             (apply
               (constructor)
