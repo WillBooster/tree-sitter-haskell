@@ -133,6 +133,7 @@ typedef enum {
   LINEAR_ARROW,
   BAR,
   DERIVING,
+  EQUALS,
   COMMENT,
   HADDOCK,
   CPP,
@@ -198,6 +199,7 @@ static const char *sym_names[] = {
   "linear_arrow",
   "bar",
   "deriving",
+  "equals",
   "comment",
   "haddock",
   "cpp",
@@ -1823,8 +1825,8 @@ static bool parenthesized_label(Env *env);
 
 /**
  * Decide whether the hash right after an opening parenthesis opens an unboxed tuple, consuming it if so.
- * Like GHC with `UnboxedTuples`, this treats `(#` as an unboxed tuple unless a symbolic operator like in `(#)` or `(#.)`,
- * or a label like in `(#Name)` follows.
+ * The grammar does not know which extensions are enabled, so `(#` opens an unboxed tuple unless a symbolic operator like
+ * in `(#)` or `(#.)`, or a label like in `(#Name)` follows, which lets operator sections and labels parse as well.
  */
 static bool unboxed_start(Env *env) {
   for (uint32_t i = 0; i < HASH_WIDTH; i++) if (!char_at(env, i, '#')) return false;
@@ -2838,6 +2840,8 @@ static Symbol process_token_safe(Env *env, Lexed next, bool allow_pragma) {
       if (!valid(env, ARROW)) return token_end_layout_texp(env);
       break;
     case LTexpCloser:
+      // An `=` that continues an annotated binding, as in `let x :: Int = 1`, does not end the binding's layout.
+      if (char0(env, '=') && valid(env, EQUALS)) return FAIL;
       return token_end_layout_texp(env);
     case LQuoteClose:
       return end_layout_quote(env);

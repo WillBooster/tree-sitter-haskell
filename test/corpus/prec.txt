@@ -315,6 +315,11 @@ a = [a,a.. a]
 a = [1,2 .. 3]
 a = [a,a .. a]
 
+-- This should be an error, since a conid followed by two dots parses as the
+-- qualified composition operator, but we allow it since there's no way to use
+-- an operator here, like it would be in a section.
+a = [A..a]
+
 --------------------------------------------------------------------------------
 
 (haskell
@@ -492,6 +497,13 @@ a = [a,a .. a]
         (arithmetic_sequence
           (variable)
           (variable)
+          (variable))))
+    (comment)
+    (bind
+      (variable)
+      (match
+        (arithmetic_sequence
+          (constructor)
           (variable))))))
 
 ================================================================================

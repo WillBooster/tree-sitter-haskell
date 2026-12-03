@@ -12,7 +12,11 @@ const binding = ($, pattern) => prec('bind', seq(
     field('pattern', pattern),
     field('name', $._var),
     // Annotated left sides are limited to forms that cannot begin a signature, which would need a runtime conflict.
-    seq(choice(field('name', $._var), field('pattern', alias($._pat_tuple, $.tuple))), $._type_annotation),
+    seq(choice(
+      field('name', $._var),
+      field('pattern', alias($._pat_tuple, $.tuple)),
+      field('pattern', alias($._pat_record, $.record)),
+    ), $._type_annotation, optional($._phantom_equals)),
     field('implicit', $.implicit_variable),
   ),
   $._bind_matches,

@@ -9169,12 +9169,37 @@
                           "named": true,
                           "value": "tuple"
                         }
+                      },
+                      {
+                        "type": "FIELD",
+                        "name": "pattern",
+                        "content": {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_pat_record"
+                          },
+                          "named": true,
+                          "value": "record"
+                        }
                       }
                     ]
                   },
                   {
                     "type": "SYMBOL",
                     "name": "_type_annotation"
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_phantom_equals"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
                   }
                 ]
               },
@@ -9257,12 +9282,37 @@
                               "named": true,
                               "value": "tuple"
                             }
+                          },
+                          {
+                            "type": "FIELD",
+                            "name": "pattern",
+                            "content": {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_pat_record"
+                              },
+                              "named": true,
+                              "value": "record"
+                            }
                           }
                         ]
                       },
                       {
                         "type": "SYMBOL",
                         "name": "_type_annotation"
+                      },
+                      {
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "_phantom_equals"
+                          },
+                          {
+                            "type": "BLANK"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -13121,6 +13171,10 @@
     {
       "type": "SYMBOL",
       "name": "_phantom_deriving"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_phantom_equals"
     },
     {
       "type": "SYMBOL",

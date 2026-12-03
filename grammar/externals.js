@@ -94,6 +94,7 @@ module.exports = {
     $._phantom_linear_arrow,
     $._phantom_bar,
     $._phantom_deriving,
+    $._phantom_equals,
 
     // Detect and emit text nodes for comments and CPP.
     // In particular, #else branches of CPP conditionals a fully contained in the resulting node, since their nonlinear
