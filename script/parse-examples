@@ -14,16 +14,28 @@ fi
 # Moving a pin requires running this script without --check to update the list. The checkouts under
 # examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
 # The hosts occasionally answer with a server error, so each fetch is retried in place.
+# Optional paths limit blob downloads and the checkout to the selected sources.
 clone() {
-  local dir=examples/$1
-  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$3" ]]; then
+  local dir=examples/$1 url=$2 commit=$3
+  shift 3
+  if [[ $(git -C "$dir" rev-parse HEAD 2> /dev/null) != "$commit" ||
+    $(git -C "$dir" sparse-checkout list 2> /dev/null) != "$(printf '%s\n' "$@")" ]]; then
     if [[ ! -d $dir/.git ]]; then
       rm -rf "$dir"
       git init -q "$dir"
     fi
+    if [[ $# -gt 0 ]]; then
+      git -C "$dir" config remote.origin.url "$url"
+    fi
     local attempt
     for attempt in 1 2 3 4; do
-      if git -C "$dir" fetch -q --depth=1 "$2" "$3"; then
+      if [[ $# -eq 0 ]]; then
+        git -C "$dir" sparse-checkout disable &&
+          git -C "$dir" fetch -q --depth=1 "$url" "$commit" &&
+          git -C "$dir" checkout -q -f --detach "$commit" && break
+      elif git -C "$dir" sparse-checkout set --no-cone -- "$@" &&
+        git -C "$dir" fetch -q --depth=1 --filter=blob:none origin "$commit" &&
+        git -C "$dir" checkout -q -f --detach "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
@@ -31,7 +43,6 @@ clone() {
       fi
       sleep $((attempt * 15))
     done
-    git -C "$dir" checkout -q -f --detach "$3"
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
@@ -48,6 +59,10 @@ clone shellcheck https://github.com/koalaman/shellcheck 37dfb67768db726092fde482
 clone containers https://github.com/haskell/containers 4fda06c43ea14f808748aa8988158946c3ce0caf
 clone cabal https://github.com/haskell/cabal 260ecdc3d848782d4df49e629cb0a5dc9e96ca9e
 clone hlint https://github.com/ndmitchell/hlint 14162e89c2fbf5c42a451e4e2368a8b11625f5cb
+clone aeson https://github.com/haskell/aeson aafea1f4c2d4dfb5a0f068fab50bf8254256f25f \
+  /src/ # BSD-3-Clause
+clone lens https://github.com/ekmett/lens 01b5b684533874b0c0ef3e914dd360f2ffe3277e \
+  /src/ # BSD-2-Clause
 
 files=$(mktemp)
 output=$(mktemp)
