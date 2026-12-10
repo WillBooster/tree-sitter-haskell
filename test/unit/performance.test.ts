@@ -82,8 +82,10 @@ test.each([
   'v = (let { x = (let { y = ((let { z = 1 in z)) in y) in x);\n',
   'v = [let { x = [let { y = [[let { z = 1 in z]] in y] in x];\n',
 ])('parses malformed explicit lets in linear time: %j', { timeout: 60_000 }, (line) => {
-  const small = line.repeat(2000);
-  const large = line.repeat(20_000);
+  // Nested recovery is costly per line: keep the tenfold comparison within slow runners' timeout while measuring
+  // enough lines for the smaller parse to span several thread CPU timer ticks.
+  const small = line.repeat(500);
+  const large = line.repeat(5000);
   parseCpuTime(large);
   let smallFastest = Infinity;
   let largeFastest = Infinity;
