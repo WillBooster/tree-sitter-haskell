@@ -64024,7 +64024,7 @@ static const uint32_t ts_parse_actions[] = {
   [7325] = REDUCE_RECORD(sym__body, 5, 0, 182),
 };
 
-#define LANGUAGE_VERSION 0x5742000e
+#define LANGUAGE_VERSION 0x57420015
 enum ts_external_scanner_symbol_identifiers {
   ts_external_token_error_sentinel = 0,
   ts_external_token__cond_layout_semicolon = 1,
