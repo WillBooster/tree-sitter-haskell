@@ -13,7 +13,7 @@ Haskell grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), f
 to its authors and contributors. This is not an official release of that project.
 
 This fork is based on upstream's version 0.23.1 grammar and generates the parser with the
-[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420015`, which upstream Tree-sitter runtimes and WillBooster runtimes prior to 33.4.0 reject. This package targets and requires the fork's runtime (`@willbooster/web-tree-sitter` / `willbooster-tree-sitter` version 33.4.0 through 33.x, 34.x, or 36.0.3 through 36.x).
+[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420015`, which upstream Tree-sitter runtimes and WillBooster runtimes prior to 33.4.0 reject. This package targets and requires the fork's runtime (`@willbooster/web-tree-sitter` / `willbooster-tree-sitter` version 33.4.0 through 33.x, 34.x, 36.0.3 through 36.x, or 38.x).
 [Upstream's README at that version](https://github.com/tree-sitter/tree-sitter-haskell/blob/v0.23.1/README.md) lists
 the supported language extensions. The fork's node contracts are described below.
 
@@ -54,7 +54,7 @@ recovery produces may change; such changes are released as new major versions.
 ## Usage
 
 The npm package ships `tree-sitter-haskell.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 33.4.0 through 33.x, 34.x, or 36.0.3 through 36.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 33.4.0 through 33.x, 34.x, 36.0.3 through 36.x, or 38.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -122,7 +122,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@36.0.3 --rename tree-sitter
+cargo add willbooster-tree-sitter@38.0.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-haskell --rename tree-sitter-haskell
 ```
 
