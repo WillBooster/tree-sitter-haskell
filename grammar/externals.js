@@ -166,8 +166,7 @@ module.exports = {
     $._cmd_unboxed_end,
     $._sized_integer,
 
-    // Arrow notation: the scanner lexes `proc` as a keyword only when a single pattern and `->` follow it on its line,
-    // so `proc` stays an ordinary variable elsewhere.
+    // The `proc` keyword of arrow notation, which the scanner recognizes from what follows it (see `proc_keyword`).
     $._proc_keyword,
 
     // The newline is used as a dummy symbol that is emitted whenever the scanner has to update its state even though
