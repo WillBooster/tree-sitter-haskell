@@ -125,8 +125,7 @@ module.exports = (extensions = true) => ({
   ),
 
   _exp_proc: $ => seq(
-    $._cond_proc,
-    'proc',
+    alias($._proc_keyword, 'proc'),
     field('pattern', $.pattern_operand),
     $._arrow,
     field('command', $._exp),

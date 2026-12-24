@@ -2715,11 +2715,12 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_cond_proc"
-        },
-        {
-          "type": "STRING",
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_proc_keyword"
+          },
+          "named": false,
           "value": "proc"
         },
         {
@@ -13583,7 +13584,7 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_cond_proc"
+      "name": "_proc_keyword"
     },
     {
       "type": "SYMBOL",

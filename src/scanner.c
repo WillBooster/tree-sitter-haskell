@@ -322,7 +322,6 @@ typedef enum {
   LOf,
   LDeriving,
   LModule,
-  LProc,
   LUpper,
   LTick,
   LSymop,
@@ -371,7 +370,6 @@ static const char *token_names[] = {
   "of",
   "deriving",
   "module",
-  "proc",
   "upper",
   "tick",
   "symop",
@@ -2421,17 +2419,19 @@ static Lexed try_end_token(Env *env, const char * restrict target, Lexed match) 
 static uint32_t proc_pattern_end(Env *env, uint32_t i);
 
 /**
- * Arrow notation's `proc` is no reserved word, so it starts a `proc` expression only when a single pattern and `->`
- * follow it on its line, as in `proc (a, b) -> f -< a`; elsewhere, as in `proc <- spawn`, it is a variable.
+ * Arrow notation's `proc` is no reserved word, so the scanner lexes it as the keyword only when a single pattern and
+ * `->` follow it on its line, as in `proc (a, b) -> f -< a`; elsewhere, as in `proc <- spawn`, it is a variable.
+ * The end is marked after the keyword before the lookahead, so the token spans only the keyword.
  */
-static bool proc_start(Env *env) {
-  if (!token(env, "proc")) return false;
+static Symbol proc_keyword(Env *env) {
+  MARK("proc");
   uint32_t start = advance_while(env, 4, is_space_or_tab);
-  if (start == 4) return false;
+  if (start == 4) return FAIL;
   uint32_t end = proc_pattern_end(env, start);
-  if (end == start) return false;
+  if (end == start) return FAIL;
   uint32_t arrow = advance_while(env, end, is_space_or_tab);
-  return char_at(env, arrow, '-') && char_at(env, arrow + 1, '>') && !symop_char(peek(env, arrow + 2));
+  bool arrow_follows = char_at(env, arrow, '-') && char_at(env, arrow + 1, '>') && !symop_char(peek(env, arrow + 2));
+  return arrow_follows ? PROC : FAIL;
 }
 
 /**
@@ -2527,9 +2527,6 @@ static Lexed lex(Env *env, bool bol) {
       return try_end_token(env, "deriving", LDeriving);
     case 'm':
       if ((uninitialized(env) || in_module_header(env)) && token(env, "module")) return LModule;
-      break;
-    case 'p':
-      if (valid(env, PROC) && proc_start(env)) return LProc;
       break;
     case '{':
       return LBraceOpen;
@@ -3009,8 +3006,6 @@ static Symbol process_token_interior(Env *env, Lexed next) {
       return explicit_semicolon(env);
     case LBracketOpen:
       return finish(QQ_START, "qq_start");
-    case LProc:
-      return finish(PROC, "proc");
     default:
       break;
   }
@@ -3500,6 +3495,8 @@ static Symbol process_token_constraint(Env *env, Lexed next) {
 static Symbol sized_integer(Env *env);
 
 static Symbol interior(Env *env, bool whitespace) {
+  // No other symbol of this run starts at a `proc` that begins an expression, so a failed probe ends the run.
+  if (valid(env, PROC) && token(env, "proc")) return proc_keyword(env);
   Lexed next = lex(env, false);
   dbg("interior, column %d, ws %d, token %s\n", column(env), whitespace, token_names[next]);
   SEQ(resolve_semicolon(env, next));
