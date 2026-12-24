@@ -2462,16 +2462,19 @@ static uint32_t proc_space_end(Env *env, uint32_t i) {
  * ends before the end of the expression.
  */
 static uint32_t proc_pattern_end(Env *env, uint32_t i) {
-  uint32_t j = i;
-  while (j != 0) {
-    int32_t c = peek(env, j);
-    if (c == '(' || c == '[' || c == '{') j = proc_group_end(env, j);
-    else if (is_id_char(c) || c == '.' || c == '@' || c == '~' || c == '!') j++;
-    else break;
+  for (uint32_t j = i;;) {
+    uint32_t start = j;
+    while (j != 0) {
+      int32_t c = peek(env, j);
+      if (c == '(' || c == '[' || c == '{') j = proc_group_end(env, j);
+      else if (is_id_char(c) || c == '.' || c == '@' || c == '~' || c == '!') j++;
+      else break;
+    }
+    if (j <= start) return 0;
+    uint32_t next = proc_space_end(env, j);
+    if (next <= j || !char_at(env, next, '{')) return j;
+    j = next;
   }
-  if (j <= i) return 0;
-  uint32_t next = proc_space_end(env, j);
-  return next > j && char_at(env, next, '{') ? proc_pattern_end(env, next) : j;
 }
 
 /**
