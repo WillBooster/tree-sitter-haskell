@@ -63,6 +63,12 @@ clone aeson https://github.com/haskell/aeson aafea1f4c2d4dfb5a0f068fab50bf825425
   /src/ # BSD-3-Clause
 clone lens https://github.com/ekmett/lens 01b5b684533874b0c0ef3e914dd360f2ffe3277e \
   /src/ # BSD-2-Clause
+clone rhine https://github.com/turion/rhine 615f4f4ac9c58007bc4f75f46cad8a5a140a065f \
+  /rhine-examples/src/EventClock.hs /rhine-bayes/app/Main.hs # BSD-3-Clause
+clone haste-app https://github.com/valderman/haste-app dee4f90451929ae8a83464d019fa5a42dcb3b64d \
+  /examples/database.hs # MIT
+clone graphql-engine https://github.com/hasura/graphql-engine 15af404206c3243d4cd88feec1783775ed8425e5 \
+  /server/src-lib/Hasura/RQL/DDL/Schema/Cache.hs # Apache-2.0
 
 files=$(mktemp)
 output=$(mktemp)
