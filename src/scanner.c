@@ -1363,6 +1363,10 @@ static bool is_space_or_tab(int32_t c) {
   return c == ' ' || c == '\t';
 }
 
+static bool is_whitespace_char(int32_t c) {
+  return is_space_char_or_tab(c) || is_newline(c);
+}
+
 #ifndef HSC_EXT
 /**
  * Advance until the next newline or EOF, used to consume the body of a cpp directive.
@@ -2862,6 +2866,30 @@ static Symbol process_token_safe(Env *env, Lexed next, bool allow_pragma) {
 }
 
 /**
+ * After the zero-width qualifying dot of `(.`, the dot is the operator of a right section like `(.f x)` unless the
+ * dotted field names that follow close the parentheses, as in the projection selector `(.a.b)`.
+ * Failing leaves the dot to the grammar's selector literal; the end is marked first so a section's operator spans only
+ * the dot despite the lookahead.
+ */
+static Symbol section_dot(Env *env) {
+  if (!valid(env, VARSYM)) return FAIL;
+  uint32_t i = symop_lookahead(env);
+  MARK("section_dot");
+  i = advance_while(env, i, is_id_char);
+  while (char_at(env, i, '.') && varid_start_char(peek(env, i + 1))) i = advance_while(env, i + 1, is_id_char);
+  i = advance_while(env, i, is_whitespace_char);
+  return char_at(env, i, ')') ? FAIL : VARSYM;
+}
+
+static Symbol dot_id(Env *env, bool whitespace) {
+  // A projection names a field, which is a varid, so a dot before a conid only qualifies or composes.
+  if (!varid_start_char(peek1(env))) return tight_or_varsym(env, whitespace, QUAL_DOT);
+  SEQ(finish_if_valid(env, whitespace ? PREFIX_DOT : TIGHT_DOT, "symop"));
+  SEQ(tight_op(env, whitespace, QUAL_DOT));
+  return whitespace ? FAIL : section_dot(env);
+}
+
+/**
  * Process a `Lexed` token if it results in a symbolic operator.
  */
 // code-gauge-allow functionNcss -- The dispatch keeps operator classification and lexical dialect alternatives together.
@@ -2875,8 +2903,7 @@ static Symbol process_token_symop(Env *env, bool whitespace, Lexed next) {
       SEQ(finish_if_valid(env, DOTDOT, "symop"));
       return tight_op(env, whitespace, QUAL_DOT);
     case LDotId:
-      SEQ(finish_if_valid(env, whitespace ? PREFIX_DOT : TIGHT_DOT, "symop"));
-      return tight_op(env, whitespace, QUAL_DOT);
+      return dot_id(env, whitespace);
     case LDotSymop:
       return tight_or_varsym(env, whitespace, QUAL_DOT);
     case LDotOpen:

@@ -2416,6 +2416,65 @@ a = (
           (variable))))))
 
 ================================================================================
+exp: dot before a constructor
+================================================================================
+
+a = (b,).C
+a = (b).C
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (tuple
+            (variable))
+          (operator)
+          (constructor))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (parens
+            (variable))
+          (operator)
+          (constructor))))))
+
+================================================================================
+exp: right section of a dot before a variable
+================================================================================
+
+a = (.b c)
+a = b.(.c d)
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (right_section
+          (operator)
+          (apply
+            (variable)
+            (variable)))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (right_section
+            (operator)
+            (apply
+              (variable)
+              (variable))))))))
+
+================================================================================
 exp: OverloadedRecordUpdate
 ================================================================================
 
