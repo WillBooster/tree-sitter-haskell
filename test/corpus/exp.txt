@@ -2449,6 +2449,7 @@ exp: right section of a dot before a variable
 
 a = (.b c)
 a = b.(.c d)
+a = (.b.c)
 
 --------------------------------------------------------------------------------
 
@@ -2472,7 +2473,13 @@ a = b.(.c d)
             (operator)
             (apply
               (variable)
-              (variable))))))))
+              (variable))))))
+    (bind
+      (variable)
+      (match
+        (projection_selector
+          (variable)
+          (variable))))))
 
 ================================================================================
 exp: OverloadedRecordUpdate
