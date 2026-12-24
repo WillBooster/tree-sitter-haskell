@@ -969,6 +969,37 @@ a =
           (variable))))))
 
 ================================================================================
+layout: of ends do layout in case scrutinee
+================================================================================
+
+a = case b $ do
+      c
+      d of
+  e -> f
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (case
+          (operator_chain
+            (variable)
+            (operator)
+            (do
+              (exp
+                (variable))
+              (exp
+                (variable))))
+          (alternatives
+            (alternative
+              (variable)
+              (match
+                (variable)))))))))
+
+================================================================================
 layout: comment between where and decl
 ================================================================================
 

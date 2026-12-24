@@ -26,6 +26,7 @@ The fork's main differences from upstream 0.23.1 are:
 - **Import modifiers**: imports accept the `ExplicitLevelImports` levels `splice` and `quote`, before or after the module name, as an `import_level` node in a `level` field, and the Safe Haskell `safe` keyword, such as `import splice safe qualified M as N`.
 - **LinearTypes**: local `let` and `where` bindings accept a multiplicity annotation, such as `let %1 x = u`, as a `modifier` node in the binding's `multiplicity` field; such bindings are not part of the `decl` supertype.
 - **NamedDefaults**: `default` declarations accept a class name before the type list, such as `default Monoid ([Int])`, in a `class` field, and export lists accept `default` items such as `default Monoid` as `default_export` nodes.
+- **Layout**: the `of` of a `case` closes an implicit layout opened in its scrutinee, as in `case f $ do { a; b } of`, written with layout.
 - **OrPatterns**: parenthesized alternatives separated by semicolons, such as `(A; B)`, parse as an `or_pattern` node with an `alternative` field for each pattern.
 - **MultilineStrings**: triple-quoted literals retain their complete source as a single `string` node, including embedded quotes, escapes, and string gaps.
 - **Comment scanning**: each comment or Haddock block is a single `comment` or `haddock` node including its delimiters.
