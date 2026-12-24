@@ -2435,8 +2435,11 @@ static Symbol proc_keyword(Env *env) {
   uint32_t end = proc_pattern_end(env, start);
   if (end == 0) return FAIL;
   uint32_t arrow = proc_space_end(env, end);
-  bool arrow_follows = char_at(env, arrow, '-') && char_at(env, arrow + 1, '>') && !symop_char(peek(env, arrow + 2));
-  return arrow != 0 && arrow_follows ? PROC : FAIL;
+  if (arrow == 0) return FAIL;
+  uint32_t after = arrow;
+  if (char_at(env, arrow, 0x2192)) after = arrow + 1;
+  else if (char_at(env, arrow, '-') && char_at(env, arrow + 1, '>')) after = arrow + 2;
+  return after > arrow && !symop_char(peek(env, after)) ? PROC : FAIL;
 }
 
 /**
