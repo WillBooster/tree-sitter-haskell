@@ -87,3 +87,73 @@ d proc = proc
         (variable))
       (match
         (variable)))))
+
+================================================================================
+arrows: proc with record pattern and pattern on its own line
+================================================================================
+
+a = proc B {..} -> c -< d
+e = f $
+  proc
+    (g, h)
+  -> i -< g
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (proc
+          (record
+            (constructor)
+            (field_pattern
+              (wildcard)))
+          (operator_chain
+            (variable)
+            (operator)
+            (variable)))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (proc
+            (tuple
+              (variable)
+              (variable))
+            (operator_chain
+              (variable)
+              (operator)
+              (variable))))))))
+
+================================================================================
+arrows: proc variable ending a case alternative
+================================================================================
+
+a = case b of
+  c -> d proc
+  e -> f
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (case
+          (variable)
+          (alternatives
+            (alternative
+              (variable)
+              (match
+                (apply
+                  (variable)
+                  (variable))))
+            (alternative
+              (variable)
+              (match
+                (variable)))))))))
