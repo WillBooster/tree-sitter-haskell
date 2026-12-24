@@ -157,3 +157,23 @@ a = case b of
               (variable)
               (match
                 (variable)))))))))
+
+================================================================================
+arrows: proc followed by a bracket without space
+================================================================================
+
+a = proc() -> b -< ()
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (proc
+          (unit)
+          (operator_chain
+            (variable)
+            (operator)
+            (unit)))))))

@@ -2430,7 +2430,8 @@ static uint32_t proc_group_end(Env *env, uint32_t j);
 static Symbol proc_keyword(Env *env) {
   MARK("proc");
   uint32_t start = proc_space_end(env, 4);
-  if (start <= 4) return FAIL;
+  // Only a bracket may follow without whitespace, as in `proc() -> f -< ()`; `proc.f` and `proc!i` are variables.
+  if (start == 0 || (start == 4 && !char_at(env, 4, '(') && !char_at(env, 4, '['))) return FAIL;
   uint32_t end = proc_pattern_end(env, start);
   if (end == 0) return FAIL;
   uint32_t arrow = proc_space_end(env, end);
