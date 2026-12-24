@@ -164,6 +164,7 @@ typedef enum {
   UNBOXED_START,
   UNBOXED_END,
   SIZED_INTEGER,
+  PROC,
 #ifdef HSC_EXT
   HSC_START_BRACE,
   HSC_HASH,
@@ -230,6 +231,7 @@ static const char *sym_names[] = {
   "unboxed_start",
   "unboxed_end",
   "sized_integer",
+  "proc",
 #ifdef HSC_EXT
   "hsc_start_brace",
   "hsc_hash",
@@ -320,6 +322,7 @@ typedef enum {
   LOf,
   LDeriving,
   LModule,
+  LProc,
   LUpper,
   LTick,
   LSymop,
@@ -368,6 +371,7 @@ static const char *token_names[] = {
   "of",
   "deriving",
   "module",
+  "proc",
   "upper",
   "tick",
   "symop",
@@ -2414,6 +2418,39 @@ static Lexed try_end_token(Env *env, const char * restrict target, Lexed match) 
   else return LNothing;
 }
 
+static uint32_t proc_pattern_end(Env *env, uint32_t i);
+
+/**
+ * Arrow notation's `proc` is no reserved word, so it starts a `proc` expression only when a single pattern and `->`
+ * follow it on its line, as in `proc (a, b) -> f -< a`; elsewhere, as in `proc <- spawn`, it is a variable.
+ */
+static bool proc_start(Env *env) {
+  if (!token(env, "proc")) return false;
+  uint32_t start = advance_while(env, 4, is_space_or_tab);
+  if (start == 4) return false;
+  uint32_t end = proc_pattern_end(env, start);
+  if (end == start) return false;
+  uint32_t arrow = advance_while(env, end, is_space_or_tab);
+  return char_at(env, arrow, '-') && char_at(env, arrow + 1, '>') && !symop_char(peek(env, arrow + 2));
+}
+
+/**
+ * The end of the single pattern atom at `i`, including bracketed groups, or `i` if none ends on this line.
+ */
+static uint32_t proc_pattern_end(Env *env, uint32_t i) {
+  uint32_t depth = 0;
+  for (uint32_t j = i;; j++) {
+    int32_t c = peek(env, j);
+    if (c == 0 || is_newline(c)) return i;
+    if (c == '(' || c == '[') depth++;
+    else if (c == ')' || c == ']') {
+      if (depth == 0) return i;
+      depth--;
+    }
+    else if (depth == 0 && !is_id_char(c) && c != '.' && c != '@' && c != '~' && c != '!') return j;
+  }
+}
+
 /**
  * Check that a symop consists only of minuses after the second character.
  */
@@ -2490,6 +2527,9 @@ static Lexed lex(Env *env, bool bol) {
       return try_end_token(env, "deriving", LDeriving);
     case 'm':
       if ((uninitialized(env) || in_module_header(env)) && token(env, "module")) return LModule;
+      break;
+    case 'p':
+      if (valid(env, PROC) && proc_start(env)) return LProc;
       break;
     case '{':
       return LBraceOpen;
@@ -2969,6 +3009,8 @@ static Symbol process_token_interior(Env *env, Lexed next) {
       return explicit_semicolon(env);
     case LBracketOpen:
       return finish(QQ_START, "qq_start");
+    case LProc:
+      return finish(PROC, "proc");
     default:
       break;
   }

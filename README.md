@@ -22,6 +22,7 @@ the supported language extensions. The fork's node contracts are described below
 The fork's main differences from upstream 0.23.1 are:
 
 - **Whitespace**: horizontal tabs separate tokens, are accepted before Haddock markers, and advance layout to the next eight-column tab stop.
+- **Arrows**: `proc` followed by a single pattern and `->` on the same line starts a `proc` node with `pattern` and `command` fields, such as `proc x -> f -< x`; elsewhere `proc` is a variable. Commands parse as expressions, with `-<` and `-<<` as operators; banana brackets `(| ... |)` are not supported.
 - **ExplicitNamespaces**: import and export items, including subordinate items, accept the `data` namespace, and fixity declarations accept `type` and `data`. A namespaced subordinate item such as `type (#)` or `data P` is a `namespaced_child` node with a `namespace` child; a `data` item puts a constructor name in a `constructor` field and a variable or operator in the `variable` or `operator` field.
 - **Import modifiers**: imports accept the `ExplicitLevelImports` levels `splice` and `quote`, before or after the module name, as an `import_level` node in a `level` field, and the Safe Haskell `safe` keyword, such as `import splice safe qualified M as N`.
 - **LinearTypes**: local `let` and `where` bindings accept a multiplicity annotation, such as `let %1 x = u`, as a `modifier` node in the binding's `multiplicity` field; such bindings are not part of the `decl` supertype.

@@ -2603,6 +2603,39 @@
         }
       ]
     },
+    "_exp_proc": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_proc"
+        },
+        {
+          "type": "STRING",
+          "value": "proc"
+        },
+        {
+          "type": "FIELD",
+          "name": "pattern",
+          "content": {
+            "type": "SYMBOL",
+            "name": "pattern_operand"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_arrow"
+        },
+        {
+          "type": "FIELD",
+          "name": "command",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_exp"
+          }
+        }
+      ]
+    },
     "_exp_let_in": {
       "type": "SEQ",
       "members": [
@@ -12865,6 +12898,10 @@
     {
       "type": "SYMBOL",
       "name": "_sized_integer"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_cond_proc"
     },
     {
       "type": "PATTERN",

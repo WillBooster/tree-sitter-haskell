@@ -2711,6 +2711,39 @@
         }
       ]
     },
+    "_exp_proc": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_proc"
+        },
+        {
+          "type": "STRING",
+          "value": "proc"
+        },
+        {
+          "type": "FIELD",
+          "name": "pattern",
+          "content": {
+            "type": "SYMBOL",
+            "name": "pattern_operand"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_arrow"
+        },
+        {
+          "type": "FIELD",
+          "name": "command",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_exp"
+          }
+        }
+      ]
+    },
     "_exp_let_in": {
       "type": "SEQ",
       "members": [
@@ -2810,6 +2843,15 @@
           },
           "named": true,
           "value": "lambda"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_exp_proc"
+          },
+          "named": true,
+          "value": "proc"
         },
         {
           "type": "ALIAS",
@@ -13538,6 +13580,10 @@
     {
       "type": "SYMBOL",
       "name": "_sized_integer"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_cond_proc"
     },
     {
       "type": "SYMBOL",

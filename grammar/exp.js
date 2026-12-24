@@ -124,6 +124,14 @@ module.exports = (extensions = true) => ({
     field('expression', $._exp),
   ),
 
+  _exp_proc: $ => seq(
+    $._cond_proc,
+    'proc',
+    field('pattern', $.pattern_operand),
+    $._arrow,
+    field('command', $._exp),
+  ),
+
   _exp_let_in: $ => seq($._let, optional($._phantom_in), 'in', field('expression', $._exp)),
 
   _exp_conditional: $ => seq(
@@ -144,6 +152,7 @@ module.exports = (extensions = true) => ({
    */
   _exp_greedy: $ => choice(
     alias($._exp_lambda, $.lambda),
+    ...(extensions ? [alias($._exp_proc, $.proc)] : []),
     alias($._exp_let_in, $.let_in),
     alias($._exp_conditional, $.conditional),
   ),

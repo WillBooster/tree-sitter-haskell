@@ -1,0 +1,89 @@
+================================================================================
+arrows: proc with do command
+================================================================================
+
+a = proc b -> do
+  c <- d -< b
+  e -<< c
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (proc
+          (variable)
+          (do
+            (bind
+              (variable)
+              (operator_chain
+                (variable)
+                (operator)
+                (variable)))
+            (exp
+              (operator_chain
+                (variable)
+                (operator)
+                (variable)))))))))
+
+================================================================================
+arrows: proc with tuple pattern and case command
+================================================================================
+
+a = proc (b, c) -> case b of
+  _ -> d -< c
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (proc
+          (tuple
+            (variable)
+            (variable))
+          (case
+            (variable)
+            (alternatives
+              (alternative
+                (wildcard)
+                (match
+                  (operator_chain
+                    (variable)
+                    (operator)
+                    (variable)))))))))))
+
+================================================================================
+arrows: proc as a variable
+================================================================================
+
+a = do
+  proc <- b
+  proc c
+d proc = proc
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (do
+          (bind
+            (variable)
+            (variable))
+          (exp
+            (apply
+              (variable)
+              (variable))))))
+    (function
+      (variable)
+      (patterns
+        (variable))
+      (match
+        (variable)))))
