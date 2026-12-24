@@ -317,6 +317,7 @@ typedef enum {
   LIn,
   LThen,
   LElse,
+  LOf,
   LDeriving,
   LModule,
   LUpper,
@@ -364,6 +365,7 @@ static const char *token_names[] = {
   "in",
   "then",
   "else",
+  "of",
   "deriving",
   "module",
   "upper",
@@ -2478,6 +2480,8 @@ static Lexed lex(Env *env, bool bol) {
       return try_end_token(env, "then", LThen);
     case 'e':
       return try_end_token(env, "else", LElse);
+    case 'o':
+      return try_end_token(env, "of", LOf);
     case 'd':
       return try_end_token(env, "deriving", LDeriving);
     case 'm':
@@ -2813,7 +2817,8 @@ static Symbol process_token_safe(Env *env, Lexed next, bool allow_pragma) {
       return end_layout_in(env);
     case LThen:
     case LElse:
-      return end_layout(env, "then/else");
+    case LOf:
+      return end_layout(env, "then/else/of");
     case LDeriving:
       return end_layout_deriving(env);
     case LBar:

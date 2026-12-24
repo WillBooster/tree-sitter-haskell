@@ -1,4 +1,3 @@
-examples/cabal/cabal-install/tests/UnitTests/Distribution/Client/Init/FileCreators.hs
 examples/cabal/templates/Paths_pkg.template.hs
 examples/cabal/templates/SPDX.LicenseExceptionId.template.hs
 examples/cabal/templates/SPDX.LicenseId.template.hs
