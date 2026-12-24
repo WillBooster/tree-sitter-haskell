@@ -166,6 +166,9 @@ module.exports = {
     $._cmd_unboxed_end,
     $._sized_integer,
 
+    // The `proc` keyword of arrow notation, which the scanner recognizes from what follows it (see `proc_keyword`).
+    $._proc_keyword,
+
     // The newline is used as a dummy symbol that is emitted whenever the scanner has to update its state even though
     // the current position must be parsed by the grammar.
     /\n/,

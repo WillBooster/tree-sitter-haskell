@@ -214,6 +214,10 @@
         "named": true
       },
       {
+        "type": "proc",
+        "named": true
+      },
+      {
         "type": "projection",
         "named": true
       },
@@ -4534,6 +4538,40 @@
     "fields": {}
   },
   {
+    "type": "proc",
+    "named": true,
+    "fields": {
+      "command": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression_operand",
+            "named": true
+          },
+          {
+            "type": "operator_chain",
+            "named": true
+          },
+          {
+            "type": "signature",
+            "named": true
+          }
+        ]
+      },
+      "pattern": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "pattern_operand",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "projection",
     "named": true,
     "fields": {
@@ -6152,6 +6190,10 @@
     "type": "pragma",
     "named": true,
     "extra": true
+  },
+  {
+    "type": "proc",
+    "named": false
   },
   {
     "type": "qualified",

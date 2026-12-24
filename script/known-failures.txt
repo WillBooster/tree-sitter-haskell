@@ -1,5 +1,4 @@
 examples/cabal/templates/Paths_pkg.template.hs
 examples/cabal/templates/SPDX.LicenseExceptionId.template.hs
 examples/cabal/templates/SPDX.LicenseId.template.hs
-examples/pandoc/src/Text/Pandoc/Readers/ODT/ContentReader.hs
-examples/pandoc/src/Text/Pandoc/Readers/ODT/StyleReader.hs
+examples/graphql-engine/server/src-lib/Hasura/RQL/DDL/Schema/Cache.hs

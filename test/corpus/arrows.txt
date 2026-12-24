@@ -1,0 +1,179 @@
+================================================================================
+arrows: proc with do command
+================================================================================
+
+a = proc b -> do
+  c <- d -< b
+  e -<< c
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (proc
+          (variable)
+          (do
+            (bind
+              (variable)
+              (operator_chain
+                (variable)
+                (operator)
+                (variable)))
+            (exp
+              (operator_chain
+                (variable)
+                (operator)
+                (variable)))))))))
+
+================================================================================
+arrows: proc with tuple pattern and case command
+================================================================================
+
+a = proc (b, c) -> case b of
+  _ -> d -< c
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (proc
+          (tuple
+            (variable)
+            (variable))
+          (case
+            (variable)
+            (alternatives
+              (alternative
+                (wildcard)
+                (match
+                  (operator_chain
+                    (variable)
+                    (operator)
+                    (variable)))))))))))
+
+================================================================================
+arrows: proc as a variable
+================================================================================
+
+a = do
+  proc <- b
+  proc c
+d proc = proc
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (do
+          (bind
+            (variable)
+            (variable))
+          (exp
+            (apply
+              (variable)
+              (variable))))))
+    (function
+      (variable)
+      (patterns
+        (variable))
+      (match
+        (variable)))))
+
+================================================================================
+arrows: proc with record pattern and pattern on its own line
+================================================================================
+
+a = proc B {..} -> c -< d
+e = f $
+  proc
+    (g, h)
+  -> i -< g
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (proc
+          (record
+            (constructor)
+            (field_pattern
+              (wildcard)))
+          (operator_chain
+            (variable)
+            (operator)
+            (variable)))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (proc
+            (tuple
+              (variable)
+              (variable))
+            (operator_chain
+              (variable)
+              (operator)
+              (variable))))))))
+
+================================================================================
+arrows: proc variable ending a case alternative
+================================================================================
+
+a = case b of
+  c -> d proc
+  e -> f
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (case
+          (variable)
+          (alternatives
+            (alternative
+              (variable)
+              (match
+                (apply
+                  (variable)
+                  (variable))))
+            (alternative
+              (variable)
+              (match
+                (variable)))))))))
+
+================================================================================
+arrows: proc followed by a bracket without space
+================================================================================
+
+a = proc() -> b -< ()
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (proc
+          (unit)
+          (operator_chain
+            (variable)
+            (operator)
+            (unit)))))))

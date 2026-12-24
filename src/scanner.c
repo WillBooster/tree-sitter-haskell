@@ -164,6 +164,7 @@ typedef enum {
   UNBOXED_START,
   UNBOXED_END,
   SIZED_INTEGER,
+  PROC,
 #ifdef HSC_EXT
   HSC_START_BRACE,
   HSC_HASH,
@@ -230,6 +231,7 @@ static const char *sym_names[] = {
   "unboxed_start",
   "unboxed_end",
   "sized_integer",
+  "proc",
 #ifdef HSC_EXT
   "hsc_start_brace",
   "hsc_hash",
@@ -2414,6 +2416,92 @@ static Lexed try_end_token(Env *env, const char * restrict target, Lexed match) 
   else return LNothing;
 }
 
+static uint32_t proc_space_end(Env *env, uint32_t i);
+static uint32_t proc_pattern_end(Env *env, uint32_t i);
+static uint32_t proc_group_end(Env *env, uint32_t j);
+
+/**
+ * GHC reserves `proc` only with Arrows, while this grammar parses modules with and without that extension, such as
+ * pandoc's arrow readers beside its calls of `System.Process.proc`.
+ * So the scanner lexes `proc` as the keyword only when a single pattern and `->` follow it, as in
+ * `proc (a, b) -> f -< a`; elsewhere, as in `proc <- spawn`, it is a variable.
+ * The end is marked after the keyword before the lookahead, so the token spans only the keyword.
+ */
+static Symbol proc_keyword(Env *env) {
+  MARK("proc");
+  uint32_t start = proc_space_end(env, 4);
+  // Only a bracket may follow without whitespace, as in `proc() -> f -< ()`; `proc.f` and `proc!i` are variables.
+  if (start == 0 || (start == 4 && !char_at(env, 4, '(') && !char_at(env, 4, '['))) return FAIL;
+  uint32_t end = proc_pattern_end(env, start);
+  if (end == 0) return FAIL;
+  uint32_t arrow = proc_space_end(env, end);
+  if (arrow == 0) return FAIL;
+  uint32_t after = arrow;
+  if (char_at(env, arrow, 0x2192)) after = arrow + 1;
+  else if (char_at(env, arrow, '-') && char_at(env, arrow + 1, '>')) after = arrow + 2;
+  return after > arrow && !symop_char(peek(env, after)) ? PROC : FAIL;
+}
+
+/**
+ * Skip whitespace from `i`, returning the index after it, or 0 at a line indented no deeper than the current layout,
+ * where layout ends the expression that `proc` would start.
+ */
+static uint32_t proc_space_end(Env *env, uint32_t i) {
+  bool newline = false;
+  uint32_t indent = 0;
+  for (;; i++) {
+    int32_t c = peek(env, i);
+    if (is_newline(c)) {
+      newline = true;
+      indent = 0;
+    }
+    else if (c == '\t') indent += 8 - indent % 8;
+    else if (is_space_char(c)) indent++;
+    else return newline && indent <= current_indent(env) ? 0 : i;
+  }
+}
+
+/**
+ * The end of the single pattern atom at `i`, including bracketed groups and a record's field braces, or 0 if none
+ * ends before the end of the expression.
+ */
+static uint32_t proc_pattern_end(Env *env, uint32_t i) {
+  for (uint32_t j = i;;) {
+    uint32_t start = j;
+    while (j != 0) {
+      int32_t c = peek(env, j);
+      if (c == '(' || c == '[' || c == '{') j = proc_group_end(env, j);
+      else if (is_id_char(c) || c == '.' || c == '@' || c == '~' || c == '!') j++;
+      else break;
+    }
+    if (j <= start) return 0;
+    uint32_t next = proc_space_end(env, j);
+    if (next <= j || !char_at(env, next, '{')) return j;
+    j = next;
+  }
+}
+
+/**
+ * The index after the bracketed group opening at `j`, or 0 if a line ends the expression first.
+ */
+static uint32_t proc_group_end(Env *env, uint32_t j) {
+  uint32_t depth = 0;
+  do {
+    int32_t c = peek(env, j);
+    if (c == 0) return 0;
+    if (is_newline(c)) {
+      j = proc_space_end(env, j);
+      if (j == 0) return 0;
+      continue;
+    }
+    if (c == '(' || c == '[' || c == '{') depth++;
+    else if (c == ')' || c == ']' || c == '}') depth--;
+    j++;
+  }
+  while (depth > 0);
+  return j;
+}
+
 /**
  * Check that a symop consists only of minuses after the second character.
  */
@@ -3458,6 +3546,8 @@ static Symbol process_token_constraint(Env *env, Lexed next) {
 static Symbol sized_integer(Env *env);
 
 static Symbol interior(Env *env, bool whitespace) {
+  // No other symbol of this run starts at a `proc` that begins an expression, so a failed probe ends the run.
+  if (valid(env, PROC) && token(env, "proc")) return proc_keyword(env);
   Lexed next = lex(env, false);
   dbg("interior, column %d, ws %d, token %s\n", column(env), whitespace, token_names[next]);
   SEQ(resolve_semicolon(env, next));
