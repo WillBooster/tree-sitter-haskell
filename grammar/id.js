@@ -88,6 +88,7 @@ module.exports = {
     choice(
       $._tycon_ticked,
       $._qtycon_ticked,
+      $._variable_ticked,
     ),
     $.infix_id,
   ),
