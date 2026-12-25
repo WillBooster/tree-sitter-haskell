@@ -25,7 +25,7 @@ module.exports = (extensions = true) => ({
   // import/export
   // ------------------------------------------------------------------------
 
-  namespace: _ => extensions ? choice('pattern', 'type') : 'type',
+  namespace: $ => extensions ? choice(alias($._pattern_keyword, 'pattern'), 'type') : 'type',
 
   _ie_value: $ => choice(
     field('variable', $._varids),

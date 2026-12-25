@@ -32,7 +32,7 @@ module.exports = {
   ),
 
   pattern_synonym: $ => seq(
-    'pattern',
+    alias($._pattern_keyword, 'pattern'),
     choice(
       alias($._patsyn_signature, $.signature),
       alias($._patsyn_equation, $.equation),

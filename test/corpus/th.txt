@@ -920,3 +920,40 @@ b = f [T.text|$x to $y|]
                   (module_id))
                 (variable)))
             (quasiquote_body)))))))
+
+================================================================================
+th: quoted names of built-in constructors
+================================================================================
+
+a = ['(), '[], '(:), '(,), '(,,)]
+b = f '[] '()
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (list
+          (th_quoted_name
+            (unit))
+          (th_quoted_name
+            (list))
+          (th_quoted_name
+            (prefix_id
+              (constructor_operator)))
+          (th_quoted_name
+            (prefix_tuple))
+          (th_quoted_name
+            (prefix_tuple)))))
+    (bind
+      (variable)
+      (match
+        (apply
+          (apply
+            (variable)
+            (th_quoted_name
+              (list)))
+          (th_quoted_name
+            (unit)))))))

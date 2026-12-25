@@ -165,6 +165,8 @@ typedef enum {
   UNBOXED_END,
   SIZED_INTEGER,
   PROC,
+  REC,
+  PATTERN,
 #ifdef HSC_EXT
   HSC_START_BRACE,
   HSC_HASH,
@@ -232,6 +234,8 @@ static const char *sym_names[] = {
   "unboxed_end",
   "sized_integer",
   "proc",
+  "rec",
+  "pattern",
 #ifdef HSC_EXT
   "hsc_start_brace",
   "hsc_hash",
@@ -2408,9 +2412,13 @@ static Lexed try_end_token(Env *env, const char * restrict target, Lexed match) 
   else return LNothing;
 }
 
-static uint32_t proc_space_end(Env *env, uint32_t i);
+#ifndef GHC2021_LEXICAL
+
+static uint32_t indented_space_end(Env *env, uint32_t i);
 static uint32_t proc_pattern_end(Env *env, uint32_t i);
 static uint32_t proc_group_end(Env *env, uint32_t j);
+static bool rec_block_binds(Env *env, uint32_t start);
+static bool only_field_names(Env *env, uint32_t i);
 
 /**
  * GHC reserves `proc` only with Arrows, while this grammar parses modules with and without that extension, such as
@@ -2421,12 +2429,12 @@ static uint32_t proc_group_end(Env *env, uint32_t j);
  */
 static Symbol proc_keyword(Env *env) {
   MARK("proc");
-  uint32_t start = proc_space_end(env, 4);
+  uint32_t start = indented_space_end(env, 4);
   // Only a bracket may follow without whitespace, as in `proc() -> f -< ()`; `proc.f` and `proc!i` are variables.
   if (start == 0 || (start == 4 && !char_at(env, 4, '(') && !char_at(env, 4, '['))) return FAIL;
   uint32_t end = proc_pattern_end(env, start);
   if (end == 0) return FAIL;
-  uint32_t arrow = proc_space_end(env, end);
+  uint32_t arrow = indented_space_end(env, end);
   if (arrow == 0) return FAIL;
   uint32_t after = arrow;
   if (char_at(env, arrow, 0x2192)) after = arrow + 1;
@@ -2436,9 +2444,9 @@ static Symbol proc_keyword(Env *env) {
 
 /**
  * Skip whitespace from `i`, returning the index after it, or 0 at a line indented no deeper than the current layout,
- * where layout ends the expression that `proc` would start.
+ * where layout ends the construct that the keyword would start.
  */
-static uint32_t proc_space_end(Env *env, uint32_t i) {
+static uint32_t indented_space_end(Env *env, uint32_t i) {
   bool newline = false;
   uint32_t indent = 0;
   for (;; i++) {
@@ -2467,7 +2475,7 @@ static uint32_t proc_pattern_end(Env *env, uint32_t i) {
       else break;
     }
     if (j <= start) return 0;
-    uint32_t next = proc_space_end(env, j);
+    uint32_t next = indented_space_end(env, j);
     if (next <= j || !char_at(env, next, '{')) return j;
     j = next;
   }
@@ -2482,7 +2490,7 @@ static uint32_t proc_group_end(Env *env, uint32_t j) {
     int32_t c = peek(env, j);
     if (c == 0) return 0;
     if (is_newline(c)) {
-      j = proc_space_end(env, j);
+      j = indented_space_end(env, j);
       if (j == 0) return 0;
       continue;
     }
@@ -2493,6 +2501,131 @@ static uint32_t proc_group_end(Env *env, uint32_t j) {
   while (depth > 0);
   return j;
 }
+
+/**
+ * `rec` is the keyword only before a statement block. On the line of its `rec`, a block looks like the arguments of a
+ * function with that name, as in `rec 0 args`, so there it must bind something.
+ */
+static Symbol rec_keyword(Env *env) {
+  MARK("rec");
+  uint32_t line = advance_while(env, 3, is_space_char_or_tab);
+  uint32_t next = indented_space_end(env, line);
+  int32_t c = peek(env, next);
+  if (next == 0 || (next == 3 && c != '{')) return FAIL;
+  switch (c) {
+    case 0:
+    case ')':
+    case ']':
+    case '}':
+    case ',':
+    case ';':
+    case '`':
+      return FAIL;
+    case '{':
+      return REC;
+    case '!':
+    case '~':
+      if (!opening_token(env, next + 1)) return FAIL;
+      break;
+    case '-':
+      return char_at(env, next + 1, '-') ? REC : FAIL;
+    default:
+      if (symop_char(c)) return FAIL;
+  }
+  return next > line || rec_block_binds(env, next) ? REC : FAIL;
+}
+
+/**
+ * Whether a statement of the block that would start at `start`, on the line of its `rec`, is a binding. A `<-` in
+ * brackets or after a `do` belongs to another construct. The limit keeps the time linear for nested calls on one line.
+ */
+static bool rec_block_binds(Env *env, uint32_t start) {
+  const uint32_t limit = start + 1024;
+  const uint32_t advanced = env->state->lookahead.size - env->state->lookahead.offset - start;
+  const uint32_t column = env->lexer->get_display_column(env->lexer, 8) - advanced;
+  uint32_t depth = 0;
+  bool first = true;
+  bool nested = false;
+  for (uint32_t i = start; i < limit;) {
+    int32_t c = peek(env, i);
+    if (c == 0) return false;
+    if (is_newline(c)) {
+      uint32_t indent = 0;
+      for (i++; is_space_char_or_tab(peek(env, i)); i++) indent += peek(env, i) == '\t' ? 8 - indent % 8 : 1;
+      if (is_newline(peek(env, i))) continue;
+      if (indent < column) return false;
+      if (indent == column && depth == 0) {
+        first = true;
+        nested = false;
+      }
+      continue;
+    }
+    if (first && token_from(env, "let", i)) return true;
+    first = false;
+    if (is_id_char(c)) {
+      if (depth == 0 && (token_from(env, "do", i) || token_from(env, "mdo", i))) nested = true;
+      i = advance_while(env, i, is_id_char);
+    }
+    else if (symop_char(c)) {
+      uint32_t end = advance_while(env, i, symop_char);
+      bool arrow = c == 0x2190 ? end == i + 1 : c == '<' && end == i + 2 && char_at(env, i + 1, '-');
+      if (arrow && depth == 0 && !nested) return true;
+      i = end;
+    }
+    else {
+      if (c == '(' || c == '[' || c == '{') depth++;
+      else if (c == ')' || c == ']' || c == '}') {
+        if (depth == 0) return false;
+        depth--;
+      }
+      else if (c == ';' && depth == 0) return false;
+      else if (c == '"') {
+        for (i++; !char_at(env, i, '"'); i++) {
+          if (char_at(env, i, '\\')) i++;
+          if (peek(env, i) == 0 || is_newline(peek(env, i))) return false;
+        }
+      }
+      i++;
+    }
+  }
+  return false;
+}
+
+/**
+ * `pattern` is the keyword only before the head of a pattern synonym: a constructor with variables or field names, or
+ * an infix constructor like `x :> y`. Elsewhere, as in `pattern :: Text` or `pattern (a, b) = a`, it is a variable.
+ */
+static Symbol pattern_keyword(Env *env) {
+  MARK("pattern");
+  uint32_t next = indented_space_end(env, 7);
+  if (next == 0) return FAIL;
+  int32_t c = peek(env, next);
+  if (c == '(') return char_at(env, advance_while(env, next + 1, is_space_char_or_tab), ':') ? PATTERN : FAIL;
+  if (next == 7) return FAIL;
+  bool constructor = is_conid_start_char(c);
+  if (!constructor && !varid_start_char(c)) return FAIL;
+  uint32_t after = indented_space_end(env, advance_while(env, next, is_id_char));
+  if (constructor) return after != 0 && char_at(env, after, '{') && !only_field_names(env, after + 1) ? FAIL : PATTERN;
+  if (after == 0) return FAIL;
+  int32_t operand = peek(env, after + 1);
+  if (char_at(env, after, ':')) return operand != ':' || symop_char(peek(env, after + 2)) ? PATTERN : FAIL;
+  return char_at(env, after, '`') && is_conid_start_char(operand) ? PATTERN : FAIL;
+}
+
+/**
+ * Whether the braces before `i` can belong to a record pattern synonym, whose head has names only. A record pattern,
+ * as in `pattern Regex{..} = reRe` or `pattern Regex{reRe = x} = x`, is the argument of a function.
+ */
+static bool only_field_names(Env *env, uint32_t i) {
+  const uint32_t start = i;
+  for (;; i++) {
+    int32_t c = peek(env, i);
+    if (is_id_char(c) || is_space_char_or_tab(c) || is_newline(c) || c == ',') continue;
+    return c != '=' && c != '.' && (c != '}' || i > start);
+  }
+}
+
+#endif
 
 /**
  * Check that a symop consists only of minuses after the second character.
@@ -3544,8 +3677,12 @@ static Symbol process_token_constraint(Env *env, Lexed next) {
 static Symbol sized_integer(Env *env);
 
 static Symbol interior(Env *env, bool whitespace) {
-  // No other symbol of this run starts at a `proc` that begins an expression, so a failed probe ends the run.
+#ifndef GHC2021_LEXICAL
+  // No other symbol of this run starts at one of these names where its keyword is valid, so a failed probe ends the run.
   if (valid(env, PROC) && token(env, "proc")) return proc_keyword(env);
+  if (valid(env, REC) && token(env, "rec")) return rec_keyword(env);
+  if (valid(env, PATTERN) && token(env, "pattern")) return pattern_keyword(env);
+#endif
   Lexed next = lex(env, false);
   dbg("interior, column %d, ws %d, token %s\n", column(env), whitespace, token_names[next]);
   SEQ(resolve_semicolon(env, next));

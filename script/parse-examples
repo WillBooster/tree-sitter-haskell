@@ -81,6 +81,18 @@ clone wire-server https://github.com/wireapp/wire-server 6987cfb817ab400d8a0465e
   /libs/wire-subsystems/test/unit/Wire/UserSubsystem/InterpreterSpec.hs # AGPL-3.0
 clone agda https://github.com/agda/agda 153f16c7496d2ea88f27288d1cb63a9c88b31ac3 \
   /src/full/Agda/TypeChecking/Free.hs # MIT
+clone singletons https://github.com/goldfirere/singletons 66e04b19e14dc173b1017ca5930f49d2e1f06a5f \
+  /singletons-th/src/Data/Singletons/TH/Names.hs # BSD-3-Clause
+clone idris https://github.com/idris-lang/Idris-dev fc50b6fd9f67a0f499d08b5b81fff139a080cb2d \
+  /src/Idris/Parser/Expr.hs # BSD-3-Clause
+clone text-icu https://github.com/haskell/text-icu 01b1a44a5cf686dd7706debc4cab248e8d2b6aba \
+  /Data/Text/ICU.hs /Data/Text/ICU/Regex.hs # BSD-3-Clause
+clone unirewrite https://github.com/sdiehl/unirewrite bb1b100920e3c6fd53da798a328e8f18e82a16c4 \
+  /src/Pattern.hs # MIT
+clone dex-lang https://github.com/google-research/dex-lang 25e2e389b90403ae2f8d67fb6d52f47d23c439ee \
+  /src/lib/Imp.hs # BSD-3-Clause
+clone tidal https://github.com/tidalcycles/Tidal fefb1c364af42be265e9f02477d6d2d8fb2ec2b9 \
+  /tidal-core/src/Sound/Tidal/Pattern.hs # GPL-3.0
 
 files=$(mktemp)
 output=$(mktemp)
