@@ -2306,6 +2306,35 @@
         }
       ]
     },
+    "_exp_arrow_form": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_paren_open"
+        },
+        {
+          "type": "STRING",
+          "value": "|"
+        },
+        {
+          "type": "FIELD",
+          "name": "expression",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_exp"
+          }
+        },
+        {
+          "type": "STRING",
+          "value": "|)"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cmd_texp_end"
+        }
+      ]
+    },
     "_exp_tuple_elems": {
       "type": "SEQ",
       "members": [
@@ -4512,6 +4541,15 @@
           },
           "named": true,
           "value": "parens"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_exp_arrow_form"
+          },
+          "named": true,
+          "value": "arrow_form"
         },
         {
           "type": "ALIAS",

@@ -142,6 +142,10 @@
         "named": true
       },
       {
+        "type": "arrow_form",
+        "named": true
+      },
+      {
         "type": "case",
         "named": true
       },
@@ -817,6 +821,30 @@
       "to": {
         "multiple": false,
         "required": false,
+        "types": [
+          {
+            "type": "expression_operand",
+            "named": true
+          },
+          {
+            "type": "operator_chain",
+            "named": true
+          },
+          {
+            "type": "signature",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "arrow_form",
+    "named": true,
+    "fields": {
+      "expression": {
+        "multiple": false,
+        "required": true,
         "types": [
           {
             "type": "expression_operand",
@@ -6545,6 +6573,10 @@
   },
   {
     "type": "|",
+    "named": false
+  },
+  {
+    "type": "|)",
     "named": false
   },
   {

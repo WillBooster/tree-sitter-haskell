@@ -177,3 +177,94 @@ a = proc() -> b -< ()
             (variable)
             (operator)
             (unit)))))))
+
+================================================================================
+arrows: control operator brackets
+================================================================================
+
+a = proc b -> do
+  c <- (| d (e -< b) |) f
+  (|
+    g
+      ( \h -> do
+          e -< h
+      )
+    |)
+    c
+
+a = proc b -> (| c case d of E | f -> g -< b |)
+
+a = (|| b) (|> c) (||)
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (proc
+          (variable)
+          (do
+            (bind
+              (variable)
+              (apply
+                (arrow_form
+                  (apply
+                    (variable)
+                    (parens
+                      (operator_chain
+                        (variable)
+                        (operator)
+                        (variable)))))
+                (variable)))
+            (exp
+              (apply
+                (arrow_form
+                  (apply
+                    (variable)
+                    (parens
+                      (lambda
+                        (patterns
+                          (variable))
+                        (do
+                          (exp
+                            (operator_chain
+                              (variable)
+                              (operator)
+                              (variable))))))))
+                (variable)))))))
+    (bind
+      (variable)
+      (match
+        (proc
+          (variable)
+          (arrow_form
+            (apply
+              (variable)
+              (case
+                (variable)
+                (alternatives
+                  (alternative
+                    (constructor)
+                    (match
+                      (guards
+                        (boolean
+                          (variable)))
+                      (operator_chain
+                        (variable)
+                        (operator)
+                        (variable)))))))))))
+    (bind
+      (variable)
+      (match
+        (apply
+          (apply
+            (right_section
+              (operator)
+              (variable))
+            (right_section
+              (operator)
+              (variable)))
+          (prefix_id
+            (operator)))))))

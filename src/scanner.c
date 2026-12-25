@@ -2209,6 +2209,7 @@ static Lexed lex_single_symop(Env *env, int32_t c1) {
       if (char1(env, ')')) return LUnboxedClose;
       return label_start(env) ? LLabel : LHash;
     case '|':
+      if (char1(env, ')')) return LTexpCloser;
       return char1(env, ']') ? LQuoteClose : LBar;
     case '!':
       return lex_prefix(env, LBang);
