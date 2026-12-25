@@ -116,7 +116,7 @@ To keep the parser small and fast, some syntax trees are flatter than the source
 
 - Contexts (`Show a => ...`) and the heads of instances, family instances and family equations are parsed as types, so classes appear as `name` and `apply` nodes.
 - Unboxed tuples share the `tuple`, `parens`, `unit` and `prefix_tuple` nodes of boxed tuples and differ in their `#` and `#)` delimiter tokens. As with GHC's `UnboxedTuples`, `(#` followed by whitespace opens an unboxed tuple, so a right section of the `#` operator needs a space, as in `( # x)`.
-- A pattern application requires a constructor at its head, and a binding's left side accepts a type annotation only on a variable, a tuple or a record pattern, as in `x :: Int = 1`.
+- A pattern application requires a constructor at its head, and a binding's left side accepts a type annotation only on a variable, a parenthesized, a tuple or a record pattern, as in `x :: Int = 1`.
 
 The grammar does not parse unboxed sums or parenthesized function names such as `(f) x = x`.
 

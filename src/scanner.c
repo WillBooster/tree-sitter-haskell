@@ -3638,7 +3638,8 @@ static Symbol constraint_lookahead(Env *env) {
         if (char0(env, ':') || char0(env, '`')) state.data_infix = true;
         // Context has precedence, e.g. `instance a + a => A` finds `+` first and would treat that as the class name of
         // the head, then failing on the right operand.
-        done = !valid(env, CONTEXT);
+        // An associated type instance with an infix head like `type a + b = c` is recognized only by the `=`.
+        done = !valid(env, CONTEXT) && !valid(env, TYPE_INSTANCE);
         break;
       case CtrEqualsFound:
         done = !valid(env, TYPE_INSTANCE);

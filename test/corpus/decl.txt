@@ -856,3 +856,44 @@ a = a where{%1 a = a}
             (variable)
             (match
               (variable))))))))
+
+================================================================================
+decl: annotated parenthesized pattern
+================================================================================
+
+a = do
+  let (Just b) :: Maybe C = d
+  e
+
+(A f) :: B = g
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (do
+          (let
+            (local_binds
+              (bind
+                (parens
+                  (apply
+                    (constructor)
+                    (variable)))
+                (apply
+                  (name)
+                  (name))
+                (match
+                  (variable)))))
+          (exp
+            (variable)))))
+    (bind
+      (parens
+        (apply
+          (constructor)
+          (variable)))
+      (name)
+      (match
+        (variable)))))

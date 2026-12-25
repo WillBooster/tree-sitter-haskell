@@ -838,3 +838,61 @@ type family A a | a -> a where
             (name)
             (variable))
           (variable))))))
+
+================================================================================
+family: associated type instance with an infix head
+================================================================================
+
+instance A B where
+  type a + b = c
+  type A :- a = b
+  type a `F` b = c
+
+class C a where
+  type a + b
+  type a + b = c
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (instance
+      (apply
+        (name)
+        (name))
+      (instance_declarations
+        (type_instance
+          (infix_chain
+            (variable)
+            (operator)
+            (variable))
+          (variable))
+        (type_instance
+          (infix_chain
+            (name)
+            (constructor_operator)
+            (variable))
+          (variable))
+        (type_instance
+          (infix_chain
+            (variable)
+            (infix_id
+              (name))
+            (variable))
+          (variable))))
+    (class
+      (name)
+      (type_params
+        (variable))
+      (class_declarations
+        (type_family
+          (infix
+            (variable)
+            (operator)
+            (variable)))
+        (type_instance
+          (infix_chain
+            (variable)
+            (operator)
+            (variable))
+          (variable))))))
