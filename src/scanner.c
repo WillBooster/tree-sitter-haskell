@@ -2412,6 +2412,8 @@ static Lexed try_end_token(Env *env, const char * restrict target, Lexed match) 
   else return LNothing;
 }
 
+#ifndef GHC2021_LEXICAL
+
 static uint32_t indented_space_end(Env *env, uint32_t i);
 static uint32_t proc_pattern_end(Env *env, uint32_t i);
 static uint32_t proc_group_end(Env *env, uint32_t j);
@@ -2545,6 +2547,8 @@ static Symbol pattern_keyword(Env *env) {
   if (char_at(env, operator, ':')) return after != ':' || symop_char(peek(env, operator + 2)) ? PATTERN : FAIL;
   return char_at(env, operator, '`') && is_conid_start_char(after) ? PATTERN : FAIL;
 }
+
+#endif
 
 /**
  * Check that a symop consists only of minuses after the second character.
@@ -3596,10 +3600,12 @@ static Symbol process_token_constraint(Env *env, Lexed next) {
 static Symbol sized_integer(Env *env);
 
 static Symbol interior(Env *env, bool whitespace) {
+#ifndef GHC2021_LEXICAL
   // No other symbol of this run starts at one of these names where its keyword is valid, so a failed probe ends the run.
   if (valid(env, PROC) && token(env, "proc")) return proc_keyword(env);
   if (valid(env, REC) && token(env, "rec")) return rec_keyword(env);
   if (valid(env, PATTERN) && token(env, "pattern")) return pattern_keyword(env);
+#endif
   Lexed next = lex(env, false);
   dbg("interior, column %d, ws %d, token %s\n", column(env), whitespace, token_names[next]);
   SEQ(resolve_semicolon(env, next));
