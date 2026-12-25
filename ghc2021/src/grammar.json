@@ -8958,22 +8958,8 @@
               "type": "FIELD",
               "name": "name",
               "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_var"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_hash_varsym"
-                    },
-                    "named": true,
-                    "value": "prefix_id"
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_var"
               }
             },
             {
@@ -9098,22 +9084,8 @@
       "type": "FIELD",
       "name": "name",
       "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "_var"
-          },
-          {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_hash_varsym"
-            },
-            "named": true,
-            "value": "prefix_id"
-          }
-        ]
+        "type": "SYMBOL",
+        "name": "_var"
       }
     },
     "_function_head_parens": {

@@ -9569,8 +9569,22 @@
                 "type": "FIELD",
                 "name": "name",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "_var"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_var"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_hash_varsym"
+                      },
+                      "named": true,
+                      "value": "prefix_id"
+                    }
+                  ]
                 }
               },
               {
@@ -9583,8 +9597,22 @@
                         "type": "FIELD",
                         "name": "name",
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "_var"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_var"
+                            },
+                            {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_hash_varsym"
+                              },
+                              "named": true,
+                              "value": "prefix_id"
+                            }
+                          ]
                         }
                       },
                       {
@@ -9773,8 +9801,22 @@
                     "type": "FIELD",
                     "name": "name",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "_var"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_var"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_hash_varsym"
+                          },
+                          "named": true,
+                          "value": "prefix_id"
+                        }
+                      ]
                     }
                   },
                   {
@@ -9787,8 +9829,22 @@
                             "type": "FIELD",
                             "name": "name",
                             "content": {
-                              "type": "SYMBOL",
-                              "name": "_var"
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_var"
+                                },
+                                {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "_hash_varsym"
+                                  },
+                                  "named": true,
+                                  "value": "prefix_id"
+                                }
+                              ]
                             }
                           },
                           {
