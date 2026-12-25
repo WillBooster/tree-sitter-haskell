@@ -9234,6 +9234,19 @@
                           "type": "ALIAS",
                           "content": {
                             "type": "SYMBOL",
+                            "name": "_pat_parens"
+                          },
+                          "named": true,
+                          "value": "parens"
+                        }
+                      },
+                      {
+                        "type": "FIELD",
+                        "name": "pattern",
+                        "content": {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
                             "name": "_pat_tuple"
                           },
                           "named": true,
@@ -9338,6 +9351,19 @@
                             "content": {
                               "type": "SYMBOL",
                               "name": "_var"
+                            }
+                          },
+                          {
+                            "type": "FIELD",
+                            "name": "pattern",
+                            "content": {
+                              "type": "ALIAS",
+                              "content": {
+                                "type": "SYMBOL",
+                                "name": "_pat_parens"
+                              },
+                              "named": true,
+                              "value": "parens"
                             }
                           },
                           {
