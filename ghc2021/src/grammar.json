@@ -8996,22 +8996,8 @@
               "type": "FIELD",
               "name": "name",
               "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_var"
-                  },
-                  {
-                    "type": "ALIAS",
-                    "content": {
-                      "type": "SYMBOL",
-                      "name": "_hash_varsym"
-                    },
-                    "named": true,
-                    "value": "prefix_id"
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_var"
               }
             },
             {
@@ -9136,22 +9122,8 @@
       "type": "FIELD",
       "name": "name",
       "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "_var"
-          },
-          {
-            "type": "ALIAS",
-            "content": {
-              "type": "SYMBOL",
-              "name": "_hash_varsym"
-            },
-            "named": true,
-            "value": "prefix_id"
-          }
-        ]
+        "type": "SYMBOL",
+        "name": "_var"
       }
     },
     "_function_head_parens": {
@@ -11262,7 +11234,7 @@
                     },
                     {
                       "type": "PATTERN",
-                      "value": "\\\\(?:(?:\\\\\\n)?\\p{White_Space}+\\\\|\\p{White_Space}+[^\"\\\\\\p{White_Space}])"
+                      "value": "\\\\(?:(?:\\\\\\r?\\n)?\\p{White_Space}+\\\\|\\p{White_Space}+[^\"\\\\\\p{White_Space}])"
                     }
                   ]
                 }
@@ -11310,7 +11282,7 @@
                         },
                         {
                           "type": "PATTERN",
-                          "value": "\\\\(?:(?:\\\\\\n)?\\p{White_Space}+\\\\|\\p{White_Space}+[^\"\\\\\\p{White_Space}])"
+                          "value": "\\\\(?:(?:\\\\\\r?\\n)?\\p{White_Space}+\\\\|\\p{White_Space}+[^\"\\\\\\p{White_Space}])"
                         }
                       ]
                     }
@@ -12626,7 +12598,7 @@
                         },
                         {
                           "type": "PATTERN",
-                          "value": "\\\\(?:(?:\\\\\\n)?\\p{White_Space}+\\\\|\\p{White_Space}+[^\"\\\\\\p{White_Space}])"
+                          "value": "\\\\(?:(?:\\\\\\r?\\n)?\\p{White_Space}+\\\\|\\p{White_Space}+[^\"\\\\\\p{White_Space}])"
                         }
                       ]
                     }

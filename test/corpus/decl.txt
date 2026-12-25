@@ -955,6 +955,9 @@ decl: double hash operator name
 
 (##) :: A -> A
 (##) a b = c
+(##) = d
+  where
+    (##) | e = f
 
 --------------------------------------------------------------------------------
 
@@ -971,4 +974,17 @@ decl: double hash operator name
         (variable)
         (variable))
       (match
-        (variable)))))
+        (variable)))
+    (bind
+      (prefix_id)
+      (match
+        (variable))
+      (where_clause
+        (local_binds
+          (bind
+            (prefix_id)
+            (match
+              (guards
+                (boolean
+                  (variable)))
+              (variable))))))))

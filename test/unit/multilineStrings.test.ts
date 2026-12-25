@@ -42,6 +42,18 @@ test.each(contents)('retains one complete multiline string and following declara
   }
 });
 
+test.each(['\n', '\r\n'])('keeps a string whose gap spans a line that CPP joins with %j', (newline) => {
+  const literal = `"first\\n\\\\${newline}  \\second"`;
+  const tree = parser.parse(`value = ${literal}${newline}after = 1${newline}`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('string').map((node) => node.text)).toEqual([literal]);
+    expect(tree.rootNode.descendantsOfType('bind').at(-1)?.childForFieldName('name')?.text).toBe('after');
+  } finally {
+    tree.delete();
+  }
+});
+
 test('stops each multiline literal at its first unescaped delimiter', () => {
   const tree = parser.parse('value = """first""" <> """second"""\nafter = "ordinary"\n')!;
   try {

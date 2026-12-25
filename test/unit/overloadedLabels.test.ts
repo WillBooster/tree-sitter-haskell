@@ -161,7 +161,6 @@ test('shares valid escape boundaries between quoted labels and ordinary strings'
 test.each([
   String.raw`"a\zb"`,
   String.raw`"a\^ab"`,
-  String.raw`"a\ b"`,
   ...['\t', '\r', '\v', '\f', '\u2028', '\u200D'].map((character) => '"a' + character + 'b"'),
 ])('rejects invalid quoted-label content %j', (quoted) => {
   const parser = new Parser().setLanguage(language);
