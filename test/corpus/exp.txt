@@ -3494,3 +3494,55 @@ e = f (#|a #) (#| x)
           (right_section
             (operator)
             (variable)))))))
+
+================================================================================
+exp: list whose first element is a bar character or a number before a bar
+================================================================================
+
+a = ['|', '/']
+
+a = ['s' | b]
+
+a = ['s'|b]
+
+a = [1|b]
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (list
+          (literal
+            (char))
+          (literal
+            (char)))))
+    (bind
+      (variable)
+      (match
+        (list_comprehension
+          (literal
+            (char))
+          (qualifiers
+            (boolean
+              (variable))))))
+    (bind
+      (variable)
+      (match
+        (list_comprehension
+          (literal
+            (char))
+          (qualifiers
+            (boolean
+              (variable))))))
+    (bind
+      (variable)
+      (match
+        (list_comprehension
+          (literal
+            (integer))
+          (qualifiers
+            (boolean
+              (variable))))))))

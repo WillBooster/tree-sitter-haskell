@@ -103,6 +103,8 @@ clone primitive-unlifted https://github.com/andrewthad/primitive-unlifted 664631
   /src/Data/Primitive/Unlifted/MVar/Primops.hs # BSD-3-Clause
 clone cryptol https://github.com/GaloisInc/cryptol 5ed2036b60516cc83c7dad934ce01deeaba21c49 \
   /src/GHC/Num/Compat.hs /src/Cryptol/PrimeEC.hs # BSD-3-Clause
+clone what4 https://github.com/GaloisInc/what4 33cf96e271097aa6d67e7f2638cf269f6ec0c52f \
+  /what4/src/What4/Protocol/SMTLib2/Parse.hs /what4/src/What4/Serialize/SETokens.hs # BSD-3-Clause
 
 files=$(mktemp)
 output=$(mktemp)

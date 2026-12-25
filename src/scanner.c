@@ -327,6 +327,7 @@ typedef enum {
   LDeriving,
   LModule,
   LUpper,
+  LQualifiedOp,
   LTick,
   LSymop,
   LSymopSpecial,
@@ -376,6 +377,7 @@ static const char *token_names[] = {
   "deriving",
   "module",
   "upper",
+  "qualified-op",
   "tick",
   "symop",
   "symop-special",
@@ -1147,8 +1149,6 @@ static bool is_inner_id_char(const int32_t c) {
   return is_id_char(c) || c == '#';
 #endif
 }
-
-static bool quoter_char(const int32_t c) { return is_id_char(c) || c == '.'; }
 
 static inline bool ascii_symop_char(int32_t c) {
   static const uint64_t bits[2] = {
@@ -2401,12 +2401,19 @@ static Symbol qualified_op(Env *env) {
 // --------------------------------------------------------------------------------------------------------
 
 /**
- * Detect the start of a quasiquote: An opening bracket followed by an optional varid and a vertical bar, all without
- * whitespace in between.
+ * Detect the start of a quasiquote: An opening bracket followed by an optional, possibly qualified varid and a vertical
+ * bar, all without whitespace in between.
+ * A list like `['|', '/']` or `[1|x]` has no such name.
  */
 static bool is_qq_start(Env *env) {
-  uint32_t end = advance_while(env, 1, quoter_char);
-  return char_at(env, end, '|');
+  uint32_t i = 1;
+  if (char_at(env, i, '|')) return true;
+  while (is_conid_start_char(peek(env, i))) {
+    i = advance_while(env, i, is_id_char);
+    if (!char_at(env, i, '.')) return false;
+    i++;
+  }
+  return varid_start_char(peek(env, i)) && char_at(env, advance_while(env, i, is_id_char), '|');
 }
 
 /**
@@ -3061,6 +3068,7 @@ static Symbol process_token_safe(Env *env, Lexed next, bool allow_pragma) {
     case LDotSymop:
     case LTick:
     case LHash:
+    case LQualifiedOp:
       return end_layout_infix(env);
     case LUnboxedClose:
       SEQ(token_end_layout_texp(env));
@@ -3353,6 +3361,10 @@ static Symbol newline_start(Env *env) {
   dbg("newline lookahead\n");
   env->state->newline.state = NInit;
   newline_lookahead(env, &env->state->newline);
+  if (env->state->newline.end == LUpper && is_semicolon_context(env) && indent_lesseq(env, env->state->newline.indent)) {
+    if (qualified_name(env, is_symop) == QualifiedTarget) env->state->newline.end = LQualifiedOp;
+    env->state->newline.unsafe = true;
+  }
   if (env->state->newline.unsafe) return update_state("newline lookahead");
   else return newline_post(env);
 }
