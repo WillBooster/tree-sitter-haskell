@@ -46,7 +46,10 @@ static uint32_t symop_lookahead(Env *env) {
 static Lexed lex_hsc_hash(Env *env) {
   if (!char1(env, '#')) return LHscHash;
   uint32_t len = symop_lookahead(env);
-  if (len == 2) return char2(env, ')') ? LUnboxedClose : LHash;
+  if (len == 2) {
+    if (char2(env, ')')) return LUnboxedClose;
+    return label_start(env) ? LLabel : LHash;
+  }
   return LSymop;
 }
 

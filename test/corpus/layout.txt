@@ -3652,3 +3652,30 @@ following = 1
       (match
         (literal
           (integer))))))
+
+================================================================================
+layout: statements starting with an overloaded label
+================================================================================
+
+a = do
+  #b c
+  d <- #e
+  f
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (do
+          (exp
+            (apply
+              (label)
+              (variable)))
+          (bind
+            (variable)
+            (label))
+          (exp
+            (variable)))))))
