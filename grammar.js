@@ -3,7 +3,7 @@ const
   conflicts = require('./grammar/conflicts.js'),
   context = require('./grammar/context.js'),
   data = require('./grammar/data.js')(),
-  decl = require('./grammar/decl.js'),
+  decl = require('./grammar/decl.js')(),
   exp = require('./grammar/exp.js')(),
   externals = require('./grammar/externals.js'),
   general = require('./grammar/general.js'),

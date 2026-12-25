@@ -4,7 +4,10 @@ const sep2 = (s, rule) => seq(rule, repeat1(seq(s, rule)))
 
 const sep = (s, rule) => optional(sep1(s, rule))
 
-const string_gap = /\\\p{White_Space}+\\/
+/**
+ * CPP removes a backslash before a line break, so a CPP file may leave a gap open or put a break inside its delimiter.
+ */
+const string_gap = /\\(?:(?:\\\r?\n)?\p{White_Space}+\\|\p{White_Space}+[^"\\\p{White_Space}])/
 
 const quoted_string = (character, escape) => seq(
   '"',

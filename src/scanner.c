@@ -328,6 +328,7 @@ typedef enum {
   LModule,
   LUpper,
   LQualifiedOp,
+  LAnnotation,
   LTick,
   LSymop,
   LSymopSpecial,
@@ -378,6 +379,7 @@ static const char *token_names[] = {
   "module",
   "upper",
   "qualified-op",
+  "annotation",
   "tick",
   "symop",
   "symop-special",
@@ -2272,8 +2274,11 @@ static Lexed lex_double_symop(Env *env, int32_t c1) {
 }
 
 
+static bool before_closing_paren(TSLexer *lexer);
+
 /**
- * If the next character after whitespace starting from `start` is a closing parenthesis, finish with `LEFT_SECTION_OP`.
+ * If the next character after whitespace and comments starting from `start` is a closing parenthesis, finish with
+ * `LEFT_SECTION_OP`.
  * This is called after a previous step has already lexed a valid infix operator (symbolic or ticked varid).
  *
  * Left section operators must be detected here to disambiguate from infix expressions:
@@ -2288,7 +2293,7 @@ static Lexed lex_double_symop(Env *env, int32_t c1) {
  * Unfortunately, this doesn't work for minus, due to apparently unsurmountable problems caused by the
  * apply/infix/negation conflict.
  *
- * Note: This will fail if there are extras between the operator and the parenthesis (and the ticks and the varid).
+ * Note: This will fail if there are extras between the ticks and the varid.
  *
  * Note: If the operator isn't followed by a parenthesis, it will be parsed as an infix operator in the next step, since
  * those are always valid when left sections are (except for qualified symops).
@@ -2298,14 +2303,18 @@ static Lexed lex_double_symop(Env *env, int32_t c1) {
  * - Have a zero-width range, if this skips whitespace
  * To mitigate this, we introduce the auxiliary symbol `NO_SECTION_OP`, which is (optionally) valid before infix
  * operators, but not before section operators.
- * When this function finds any whitespace before the parenthesis, it will finish with that symbol, so that
- * `LEFT_SECTION_OP` won't be valid in the next run, but all other infix operators are.
+ * When this function finds whitespace or a comment, but no parenthesis after it, it will finish with that symbol, so
+ * that `LEFT_SECTION_OP` won't be valid in the next run, but all other infix operators are.
  */
 static Symbol left_section_op(Env *env, uint32_t start) {
   if (valid(env, LEFT_SECTION_OP)) {
     advance_before(env, start);
     Space space = skip_whitespace(env);
     if (char_at(env, start, ')')) return finish(LEFT_SECTION_OP, "left section");
+    // The rest of the scan must not follow a skipped comment, so this requires a symbol for either outcome.
+    if (valid(env, NO_SECTION_OP) && (char_at(env, start, '{') || char_at(env, start, '-'))) {
+      return finish(before_closing_paren(env->lexer) ? LEFT_SECTION_OP : NO_SECTION_OP, "left section");
+    }
     if (space != NoSpace) return finish_if_valid(env, NO_SECTION_OP, "left section");
   }
   return FAIL;
@@ -3069,6 +3078,7 @@ static Symbol process_token_safe(Env *env, Lexed next, bool allow_pragma) {
     case LTick:
     case LHash:
     case LQualifiedOp:
+    case LAnnotation:
       return end_layout_infix(env);
     case LUnboxedClose:
       SEQ(token_end_layout_texp(env));
@@ -3171,10 +3181,21 @@ static Symbol process_token_symop(Env *env, bool whitespace, Lexed next) {
   return FAIL;
 }
 
+static bool starts_block_expression(Env *env, uint32_t start) {
+  return token_from(env, "do", start) || token_from(env, "case", start) || token_from(env, "if", start) ||
+         token_from(env, "let", start);
+}
+
 static Symbol process_token_splice(Env *env, Lexed next) {
   switch (next) {
     case LDollar:
-      return finish_if_valid(env, SPLICE, "symop");
+      if (!valid(env, SPLICE)) return finish_symop(env, VARSYM);
+      // `f $do` applies an operator. The lookahead has passed it, so only a zero-width symbol can be emitted here; this
+      // one excludes a splice, which makes the next run lex the operator.
+      if (valid(env, NO_SECTION_OP) && starts_block_expression(env, symop_lookahead(env))) {
+        return finish(NO_SECTION_OP, "tight dollar");
+      }
+      return finish(SPLICE, "symop");
     default:
       break;
   }
@@ -3361,9 +3382,15 @@ static Symbol newline_start(Env *env) {
   dbg("newline lookahead\n");
   env->state->newline.state = NInit;
   newline_lookahead(env, &env->state->newline);
-  if (env->state->newline.end == LUpper && is_semicolon_context(env) && indent_lesseq(env, env->state->newline.indent)) {
-    if (qualified_name(env, is_symop) == QualifiedTarget) env->state->newline.end = LQualifiedOp;
-    env->state->newline.unsafe = true;
+  if (is_semicolon_context(env) && indent_lesseq(env, env->state->newline.indent)) {
+    if (env->state->newline.end == LUpper) {
+      if (qualified_name(env, is_symop) == QualifiedTarget) env->state->newline.end = LQualifiedOp;
+      env->state->newline.unsafe = true;
+    }
+    else if (env->state->newline.end == LNothing && seq(env, "::") && !symop_char(peek2(env))) {
+      env->state->newline.end = LAnnotation;
+      env->state->newline.unsafe = true;
+    }
   }
   if (env->state->newline.unsafe) return update_state("newline lookahead");
   else return newline_post(env);
@@ -3746,7 +3773,6 @@ static Symbol pre_ws_commands(Env *env) {
   return FAIL;
 }
 
-static bool label_before_closing_paren(TSLexer *lexer);
 static bool skip_quoted_label(TSLexer *lexer);
 static bool skip_label_escape(TSLexer *lexer);
 static bool skip_label_block_comment(TSLexer *lexer);
@@ -3760,7 +3786,7 @@ static bool parenthesized_label(Env *env) {
   } else {
     while (is_id_char(lexer->lookahead)) lexer->advance(lexer, false);
   }
-  return label_before_closing_paren(lexer);
+  return before_closing_paren(lexer);
 }
 
 /**
@@ -3795,7 +3821,7 @@ static bool hash_section(TSLexer *lexer) {
   return false;
 }
 
-static bool label_before_closing_paren(TSLexer *lexer) {
+static bool before_closing_paren(TSLexer *lexer) {
   while (!lexer_eof(lexer)) {
     while (is_string_gap_space(lexer->lookahead)) lexer->advance(lexer, false);
     switch (lexer->lookahead) {

@@ -245,3 +245,32 @@ after = """second"""
       (match
         (literal
           (string))))))
+
+================================================================================
+string: gap ended by the preprocessor
+================================================================================
+
+a = "b\n\
+  c"
+
+a = "b\n\\
+  \ c \"d\"\n\\
+  \" <> e
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (literal
+          (string))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (literal
+            (string))
+          (operator)
+          (variable))))))

@@ -2,30 +2,41 @@ const {
   sep1,
   sep2,
   parens,
+  unboxed,
   layout,
 } = require('./util.js')
 
 const foreignMacro = /[A-Z][A-Za-z_0-9]*/
 
+module.exports = (extensions = true) => {
+
+const declaredName = $ => field('name', extensions ? choice($._var, alias($._hash_varsym, $.prefix_id)) : $._var)
+
 const binding = $ => prec('bind', seq(
   choice(
     field('pattern', $.pattern),
-    field('name', $._var),
+    declaredName($),
     // An annotated variable shares its prefix with `signature` in the same items, so the parser decides at the `=` or
-    // guard that starts a binding match. Other annotated left sides are limited to parentheses, tuples and records, which
-    // cannot begin a signature; a general pattern would need a runtime conflict.
+    // guard that starts a binding match. The other annotated left sides cannot begin a signature; a general pattern
+    // would need a runtime conflict.
     seq(choice(
-      field('name', $._var),
+      declaredName($),
       field('pattern', alias($._pat_parens, $.parens)),
       field('pattern', alias($._pat_tuple, $.tuple)),
       field('pattern', alias($._pat_record, $.record)),
+      field('pattern', alias($._pat_list, $.list)),
+      field('pattern', alias($._plist, $.list)),
+      field('pattern', alias($._pat_apply, $.apply)),
+      field('pattern', alias($._pat_strict, $.strict)),
+      field('pattern', alias($._pat_irrefutable, $.irrefutable)),
+      field('pattern', alias($._pat_wildcard, $.wildcard)),
     ), $._type_annotation, optional($._phantom_equals)),
     field('implicit', $.implicit_variable),
   ),
   $._bind_matches,
 ))
 
-module.exports = {
+return {
 
   _fun_arrow_prec: _ => seq('-', '1'),
 
@@ -50,9 +61,13 @@ module.exports = {
 
   _var_binding_list: $ => sep2(',', field('name', $._var)),
 
+  // Without `UnboxedTuples`, `(##)` is an operator name. At the start of a declaration, the unboxed unit
+  // would be a pattern that binds nothing, so the operator is preferred there.
+  ...(extensions ? { _hash_varsym: $ => prec(1, unboxed($)) } : {}),
+
   signature: $ => seq(
     choice(
-      field('name', $._var),
+      declaredName($),
       field('names', alias($._var_binding_list, $.binding_list)),
     ),
     $._type_annotation,
@@ -75,7 +90,7 @@ module.exports = {
     optional(field('binds', $.where_clause)),
   ),
 
-  _function_name: $ => field('name', $._var),
+  _function_name: $ => declaredName($),
 
   _function_head_parens: $ => parens($, $._function_head),
 
@@ -189,4 +204,5 @@ module.exports = {
 
   default_types: $ => seq('default', optional(field('class', $._tyconids)), parens($, optional(sep1(',', field('type', $._ktype))))),
 
+}
 }

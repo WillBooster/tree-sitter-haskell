@@ -16,13 +16,14 @@ module.exports = (unboxed = true) => ({
   // fields
   // ------------------------------------------------------------------------
 
-  field_name: $ => $.variable,
-  _qfield_name: $ => qualified($, $.field_name),
-  _field_names: $ => choice($.field_name, alias($._qfield_name, $.qualified)),
+  field_name: $ => $._var,
+  _varid_field_name: $ => $.variable,
+  _qfield_name: $ => qualified($, alias($._varid_field_name, $.field_name)),
+  _field_names: $ => choice($.field_name, alias($._qfield_name, $.qualified), $._pqvarsym),
 
   field_path: $ => seq(
     field('field', $._field_names),
-    repeat1(seq($._tight_dot, field('subfield', $.field_name))),
+    repeat1(seq($._tight_dot, field('subfield', alias($._varid_field_name, $.field_name)))),
   ),
 
   _field_spec: $ => choice(
@@ -110,7 +111,7 @@ module.exports = (unboxed = true) => ({
   )),
 
   _datacon_record: $ => seq(
-    field('name', $._decl_constructor),
+    field('name', $._decl_con),
     field('fields', alias($._record_fields, $.fields)),
   ),
 

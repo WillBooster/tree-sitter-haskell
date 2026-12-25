@@ -43,7 +43,6 @@ module.exports = grammar(haskell, {
     _var: ($, previous) => choice(previous, $.hsc),
     _tycon: ($, previous) => choice(previous, $.hsc),
     _decl_con: ($, previous) => choice(previous, $.hsc),
-    _decl_constructor: ($, previous) => choice(previous, $.hsc),
 
     hsc: $ => choice(
       // A magic hash suffix after the brace makes the directive an unboxed literal.

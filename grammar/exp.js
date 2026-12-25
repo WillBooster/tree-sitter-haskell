@@ -23,6 +23,7 @@ module.exports = (extensions = true) => ({
     $._cons,
     $._vars,
     $.variable,
+    alias($._tycon_arrow, $.prefix_id),
     $.implicit_variable,
     ...(extensions ? [$.label] : []),
   ),
@@ -281,7 +282,7 @@ module.exports = (extensions = true) => ({
       field('expression', $.expression_operand),
       $._tight_dot,
     )),
-    field('field', $.field_name),
+    field('field', alias($._varid_field_name, $.field_name)),
   ),
 
   // ------------------------------------------------------------------------
