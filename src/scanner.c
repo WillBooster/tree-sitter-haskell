@@ -3612,7 +3612,7 @@ static Lexed dialect_symop(Lexed token, bool qualifying) {
  *
  * Newline lookahead skips over extras.
  *
- * A context arrow is always a termination criterion; an infix operator only if CONTEXT isn't valid.
+ * A context arrow is always a termination criterion.
  */
 // code-gauge-allow functionNcss -- The bounded traversal coordinates its shared context and cursor.
 static Symbol constraint_lookahead(Env *env) {
