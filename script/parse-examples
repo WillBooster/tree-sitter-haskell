@@ -77,6 +77,10 @@ clone process https://github.com/haskell/process c59d47528c39394e84e69e9ddc8f78c
   /System/ # BSD-3-Clause
 clone win32 https://github.com/haskell/win32 84c647a9bd1911d9b6d2749457bcf0f50095ceff \
   /System/ /Graphics/ # BSD-3-Clause
+clone wire-server https://github.com/wireapp/wire-server 6987cfb817ab400d8a0465ea4257e2a92dd9fe39 \
+  /libs/wire-subsystems/test/unit/Wire/UserSubsystem/InterpreterSpec.hs # AGPL-3.0
+clone agda https://github.com/agda/agda 153f16c7496d2ea88f27288d1cb63a9c88b31ac3 \
+  /src/full/Agda/TypeChecking/Free.hs # MIT
 
 files=$(mktemp)
 output=$(mktemp)

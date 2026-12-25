@@ -2920,6 +2920,7 @@ static Symbol process_token_safe(Env *env, Lexed next, bool allow_pragma) {
     case LCpp:
       return cpp_line(env);
     case LSymop:
+    case LDotSymop:
     case LTick:
     case LHash:
       return end_layout_infix(env);
@@ -3223,13 +3224,15 @@ static Symbol newline_start(Env *env) {
  */
 static Symbol newline_resume(Env *env) {
   dbg("newline resume\n");
-  uint32_t indent = env->state->newline.indent;
+  Newline previous = env->state->newline;
   // Skip space between the pragma end and the next token, which might be the first real token (or another pragma or
   // comment, or newline).
   // We don't want to count the space as indent.
   skip_space(env);
   reset_newline(env);
-  env->state->newline.indent = indent;
+  env->state->newline.indent = previous.indent;
+  // A pragma may stand between an explicit semicolon and the next item.
+  env->state->newline.skip_semi = previous.skip_semi;
   return newline_start(env);
 }
 

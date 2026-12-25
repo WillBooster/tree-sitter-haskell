@@ -3679,3 +3679,63 @@ a = do
             (label))
           (exp
             (variable)))))))
+
+================================================================================
+layout: infix operator starting with a dot in statement position ends layout
+================================================================================
+
+a = b do
+    c
+  .&&. d
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (apply
+            (variable)
+            (do
+              (exp
+                (variable))))
+          (operator)
+          (variable))))))
+
+================================================================================
+layout: pragma between an explicit semicolon and the next line
+================================================================================
+
+instance A B where
+  a = b; {-# INLINE a #-}
+  c = d; {-# INLINE c #-}
+
+{-# SPECIALIZE e :: A #-}
+e = f
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (instance
+      (apply
+        (name)
+        (name))
+      (instance_declarations
+        (bind
+          (variable)
+          (match
+            (variable)))
+        (pragma)
+        (bind
+          (variable)
+          (match
+            (variable)))
+        (pragma)))
+    (pragma)
+    (bind
+      (variable)
+      (match
+        (variable)))))
