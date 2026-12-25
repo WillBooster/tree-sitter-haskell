@@ -3738,3 +3738,107 @@ e = f
       (variable)
       (match
         (variable)))))
+
+================================================================================
+layout: qualified infix operator in statement position ends layout
+================================================================================
+
+a = do
+  b
+  A.<|> c
+
+a = case b of
+  C -> d
+  A.B.:| e
+
+a = do
+  A.B c <- d
+  A.e
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (do
+            (exp
+              (variable)))
+          (qualified
+            (module
+              (module_id))
+            (operator))
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (case
+            (variable)
+            (alternatives
+              (alternative
+                (constructor)
+                (match
+                  (variable)))))
+          (qualified
+            (module
+              (module_id)
+              (module_id))
+            (constructor_operator))
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (do
+          (bind
+            (apply
+              (qualified
+                (module
+                  (module_id))
+                (constructor))
+              (variable))
+            (variable))
+          (exp
+            (qualified
+              (module
+                (module_id))
+              (variable))))))))
+
+================================================================================
+layout: annotation at the indent of the statement it continues
+================================================================================
+
+a = do
+  b <- do
+    case c of
+      _ -> d
+    :: IO Int
+  e
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (do
+          (bind
+            (variable)
+            (signature
+              (do
+                (exp
+                  (case
+                    (variable)
+                    (alternatives
+                      (alternative
+                        (wildcard)
+                        (match
+                          (variable)))))))
+              (apply
+                (name)
+                (name))))
+          (exp
+            (variable)))))))

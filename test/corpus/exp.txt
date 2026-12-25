@@ -3494,3 +3494,208 @@ e = f (#|a #) (#| x)
           (right_section
             (operator)
             (variable)))))))
+
+================================================================================
+exp: list whose first element is a bar character or a number before a bar
+================================================================================
+
+a = ['|', '/']
+
+a = ['s' | b]
+
+a = ['s'|b]
+
+a = [1|b]
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (list
+          (literal
+            (char))
+          (literal
+            (char)))))
+    (bind
+      (variable)
+      (match
+        (list_comprehension
+          (literal
+            (char))
+          (qualifiers
+            (boolean
+              (variable))))))
+    (bind
+      (variable)
+      (match
+        (list_comprehension
+          (literal
+            (char))
+          (qualifiers
+            (boolean
+              (variable))))))
+    (bind
+      (variable)
+      (match
+        (list_comprehension
+          (literal
+            (integer))
+          (qualifiers
+            (boolean
+              (variable))))))))
+
+================================================================================
+exp: record with an operator as a field name
+================================================================================
+
+a = A { (<+>) = b, (A.<>) = b, A.c = b }
+
+a = (:+) { b = c }
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (record
+          (constructor)
+          (field_update
+            (field_name
+              (prefix_id
+                (operator)))
+            (variable))
+          (field_update
+            (prefix_id
+              (qualified
+                (module
+                  (module_id))
+                (operator)))
+            (variable))
+          (field_update
+            (qualified
+              (module
+                (module_id))
+              (field_name
+                (variable)))
+            (variable)))))
+    (bind
+      (variable)
+      (match
+        (record
+          (prefix_id
+            (constructor_operator))
+          (field_update
+            (field_name
+              (variable))
+            (variable)))))))
+
+================================================================================
+exp: function arrow as a type argument
+================================================================================
+
+a = f ((->) b)
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (apply
+          (variable)
+          (parens
+            (apply
+              (prefix_id
+                (operator))
+              (variable))))))))
+
+================================================================================
+exp: dollar operator before a block without a space
+================================================================================
+
+a = f $do
+  b <- c
+  d
+e = f $case x of
+  y -> z
+g = f $h
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (do
+            (bind
+              (variable)
+              (variable))
+            (exp
+              (variable))))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (case
+            (variable)
+            (alternatives
+              (alternative
+                (variable)
+                (match
+                  (variable))))))))
+    (bind
+      (variable)
+      (match
+        (apply
+          (variable)
+          (splice
+            (variable)))))))
+
+================================================================================
+exp: left section with a comment before the closing parenthesis
+================================================================================
+
+a = (b : {- c -})
+d = (e + -- f
+  )
+g = (h + {- i -} j)
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (left_section
+          (variable)
+          (constructor_operator)
+          (comment))))
+    (bind
+      (variable)
+      (match
+        (left_section
+          (variable)
+          (operator)
+          (comment))))
+    (bind
+      (variable)
+      (match
+        (parens
+          (operator_chain
+            (variable)
+            (operator)
+            (comment)
+            (variable)))))))

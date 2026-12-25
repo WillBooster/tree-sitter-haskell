@@ -2,6 +2,7 @@ const {
   sep1,
   sep2,
   parens,
+  unboxed,
   layout,
 } = require('./util.js')
 
@@ -12,13 +13,19 @@ const binding = $ => prec('bind', seq(
     field('pattern', $.pattern),
     field('name', $._var),
     // An annotated variable shares its prefix with `signature` in the same items, so the parser decides at the `=` or
-    // guard that starts a binding match. Other annotated left sides are limited to parentheses, tuples and records, which
-    // cannot begin a signature; a general pattern would need a runtime conflict.
+    // guard that starts a binding match. The other annotated left sides cannot begin a signature; a general pattern
+    // would need a runtime conflict.
     seq(choice(
       field('name', $._var),
       field('pattern', alias($._pat_parens, $.parens)),
       field('pattern', alias($._pat_tuple, $.tuple)),
       field('pattern', alias($._pat_record, $.record)),
+      field('pattern', alias($._pat_list, $.list)),
+      field('pattern', alias($._plist, $.list)),
+      field('pattern', alias($._pat_apply, $.apply)),
+      field('pattern', alias($._pat_strict, $.strict)),
+      field('pattern', alias($._pat_irrefutable, $.irrefutable)),
+      field('pattern', alias($._pat_wildcard, $.wildcard)),
     ), $._type_annotation, optional($._phantom_equals)),
     field('implicit', $.implicit_variable),
   ),
@@ -50,9 +57,13 @@ module.exports = {
 
   _var_binding_list: $ => sep2(',', field('name', $._var)),
 
+  // Without `UnboxedTuples`, `(##)` is an operator name. The annotation or parameters that follow tell it from the
+  // unboxed unit.
+  _hash_varsym: $ => prec(1, unboxed($)),
+
   signature: $ => seq(
     choice(
-      field('name', $._var),
+      field('name', choice($._var, alias($._hash_varsym, $.prefix_id))),
       field('names', alias($._var_binding_list, $.binding_list)),
     ),
     $._type_annotation,
@@ -75,7 +86,7 @@ module.exports = {
     optional(field('binds', $.where_clause)),
   ),
 
-  _function_name: $ => field('name', $._var),
+  _function_name: $ => field('name', choice($._var, alias($._hash_varsym, $.prefix_id))),
 
   _function_head_parens: $ => parens($, $._function_head),
 

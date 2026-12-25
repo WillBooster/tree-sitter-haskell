@@ -1327,3 +1327,34 @@ a (# | y #) = case y of
               (match
                 (literal
                   (integer))))))))))
+
+================================================================================
+pat: record with an operator as a field name
+================================================================================
+
+f A { (<+>) = a } ((:+) { b = c }) = a
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (function
+      (variable)
+      (patterns
+        (record
+          (constructor)
+          (field_pattern
+            (field_name
+              (prefix_id
+                (operator)))
+            (variable)))
+        (parens
+          (record
+            (prefix_id
+              (constructor_operator))
+            (field_pattern
+              (field_name
+                (variable))
+              (variable)))))
+      (match
+        (variable)))))
