@@ -46,6 +46,18 @@ module.exports = (extensions = true) => ({
 
   _exp_parens: $ => tuple_parens($, extensions, field('expression', $._exp)),
 
+  /**
+   * The brackets around a control operator applied to commands in arrow notation, like `(| handler (f -< x) |)`.
+   */
+  _exp_arrow_form: $ => seq(
+    alias(/\(/, '('),
+    '|',
+    $._cmd_texp_start,
+    field('expression', $._exp),
+    '|)',
+    $._cmd_texp_end,
+  ),
+
   // Having this separate reduces size by ~15kB
   _exp_tuple_elems: $ => seq(
     choice(
@@ -376,6 +388,7 @@ module.exports = (extensions = true) => ({
     alias($._exp_lambda_cases, $.lambda_cases),
     alias($._exp_do, $.do),
     alias($._exp_parens, $.parens),
+    ...(extensions ? [alias($._exp_arrow_form, $.arrow_form)] : []),
     alias($._exp_tuple, $.tuple),
     alias($._exp_list, $.list),
     // Not using a name like "empty list" here because it's only really special in types.

@@ -2207,6 +2207,7 @@ static Lexed lex_single_symop(Env *env, int32_t c1) {
       if (char1(env, ')')) return LUnboxedClose;
       return label_start(env) ? LLabel : LHash;
     case '|':
+      if (char1(env, ')')) return LTexpCloser;
       return char1(env, ']') ? LQuoteClose : LBar;
     case '!':
       return lex_prefix(env, LBang);
@@ -3862,6 +3863,10 @@ static bool primitive_integer_type(TSLexer *lexer);
 
 static Symbol scan_main(Env *env) {
   MARK("main");
+#ifndef GHC2021_LEXICAL
+  // The bar of `(| e |)` belongs to the bracket, so the bracket's context starts after it.
+  if (valid(env, START_TEXP) && PEEK == '|' && !symop_char(peek1(env))) return FAIL;
+#endif
   SEQ(pre_ws_commands(env));
   bool whitespace = skip_space(env);
 #ifdef HSC_EXT
