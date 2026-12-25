@@ -1191,3 +1191,38 @@ data A = (a %% b) => A
                 operand: (variable))))
           constructor: (prefix
             name: (constructor)))))))
+
+================================================================================
+data: unboxed sum constructors
+================================================================================
+
+data A a b c =
+    (# a | | #)
+  | (# | b | #)
+  | (# | | B c #)
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (data_type
+      (name)
+      (type_params
+        (variable)
+        (variable)
+        (variable))
+      (data_constructors
+        (data_constructor
+          (special
+            (unboxed_sum
+              (variable))))
+        (data_constructor
+          (special
+            (unboxed_sum
+              (variable))))
+        (data_constructor
+          (special
+            (unboxed_sum
+              (apply
+                (name)
+                (variable)))))))))

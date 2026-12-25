@@ -5253,6 +5253,10 @@
           "named": true
         },
         {
+          "type": "unboxed_sum",
+          "named": true
+        },
+        {
           "type": "unit",
           "named": true
         }
@@ -5817,7 +5821,7 @@
     "fields": {
       "element": {
         "multiple": true,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "expression_operand",
@@ -5841,6 +5845,20 @@
           },
           {
             "type": "view_pattern",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "quantified_type",
+            "named": true
+          },
+          {
+            "type": "signature",
             "named": true
           }
         ]
