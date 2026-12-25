@@ -3458,6 +3458,7 @@ exp: unboxed sum
 a = (# x | #)
 b = (# | x + 1 #)
 c = (# | | (# #) | #)
+e = f (#|a #) (#| x)
 
 --------------------------------------------------------------------------------
 
@@ -3481,4 +3482,15 @@ c = (# | | (# #) | #)
       (variable)
       (match
         (unboxed_sum
-          (unit))))))
+          (unit))))
+    (bind
+      (variable)
+      (match
+        (apply
+          (apply
+            (variable)
+            (unboxed_sum
+              (variable)))
+          (right_section
+            (operator)
+            (variable)))))))

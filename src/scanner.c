@@ -1856,6 +1856,8 @@ static bool unboxed_start(Env *env) {
     int32_t after = peek(env, 2 * HASH_WIDTH);
     result = after == ')' || after == '"' || is_id_char(after);
   }
+  // A single bar starts a sum like `(#|x #)`, unless it belongs to the operator of a section like `(#| x)`.
+  else if (next == '|' && !symop_char(peek(env, HASH_WIDTH + 1))) result = !hash_section(env->lexer);
   else if (next == ')' || symop_char(next) || varid_start_char(next)) result = false;
   // These checks advance the lexer without recording the characters, which is safe because the run ends with
   // either symbol.
@@ -3750,7 +3752,7 @@ static bool parenthesized_label(Env *env) {
 }
 
 /**
- * Whether the parenthesis before `(# x` is closed on the same line without a hash.
+ * Whether the parenthesis before `(# x` is closed on the same line without a hash before it or a comment inside.
  * The limit keeps the scan linear for nested parentheses on a long line.
  */
 static bool hash_section(TSLexer *lexer) {
@@ -3767,9 +3769,13 @@ static bool hash_section(TSLexer *lexer) {
       lexer->advance(lexer, false);
       if (c == '\\') lexer->advance(lexer, false);
       // Without a closing quote, this is a quoted name like `'()`.
-      if (lexer->lookahead == '\'') lexer->advance(lexer, false);
+      if (lexer->lookahead == '\'') {
+        c = '\'';
+        lexer->advance(lexer, false);
+      }
       else if (c == '(') depth++;
     }
+    else if (!string && c == '-' && (previous == '-' || previous == '{')) return false;
     else if (!string && c == '(') depth++;
     else if (!string && c == ')' && depth-- == 0) return previous != '#';
     previous = c;

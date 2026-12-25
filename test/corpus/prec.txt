@@ -1696,6 +1696,11 @@ e = (# n ')') . (# m '\'' )
 f = (# ")", ')', (g) #)
 h = (# '(), (i)
   , j #)
+k = (# n '#')
+l = (# a -- b)
+  , c {- d) -} #)
+m = (# a {- b) -}
+  , c #)
 
 --------------------------------------------------------------------------------
 
@@ -1774,4 +1779,28 @@ h = (# '(), (i)
             (unit))
           (parens
             (variable))
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (right_section
+          (operator)
+          (apply
+            (variable)
+            (literal
+              (char))))))
+    (bind
+      (variable)
+      (match
+        (tuple
+          (variable)
+          (comment)
+          (variable)
+          (comment))))
+    (bind
+      (variable)
+      (match
+        (tuple
+          (variable)
+          (comment)
           (variable))))))

@@ -97,6 +97,8 @@ clone servant https://github.com/haskell-servant/servant 854e7bfb6ce5f118efc2bd3
   /servant/src/Servant/API/Generic.hs # BSD-3-Clause
 clone ihp https://github.com/digitallyinduced/ihp a7a10b1814844660360f8e9d6b10d90f405623ab \
   /ihp/Test/Test/ModelSupportSpec.hs /wai-request-params/Test/Wai/Request/ParamsSpec.hs # MIT
+clone primitive-unlifted https://github.com/andrewthad/primitive-unlifted 664631a2a163360e48797509bcd8a6f01f3a5fec \
+  /src/Data/Primitive/Unlifted/MVar/Primops.hs # BSD-3-Clause
 clone cryptol https://github.com/GaloisInc/cryptol 5ed2036b60516cc83c7dad934ce01deeaba21c49 \
   /src/GHC/Num/Compat.hs /src/Cryptol/PrimeEC.hs # BSD-3-Clause
 
