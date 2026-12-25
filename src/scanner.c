@@ -2531,7 +2531,8 @@ static Lexed lex_extras(Env *env, bool allow_cpp) {
       break;
     case '#':
 #ifdef HSC_EXT
-      if (allow_cpp || !char1(env, '#')) return lex_cpp(env);
+      // The token of a skipped `##else` branch ends right before its `##endif`, so no newline announces that one.
+      if (allow_cpp || env->lexer->get_display_column(env->lexer, 8) == 0 || !char1(env, '#')) return lex_cpp(env);
 #else
       if (allow_cpp) return lex_cpp(env);
 #endif
