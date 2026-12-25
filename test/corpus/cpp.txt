@@ -276,10 +276,11 @@ allThePrimOps =
       (variable)
       (list
         (name)))
-    (top_splice
-      (variable))
-    (ERROR)
-    (cpp)))
+    (bind
+      (variable)
+      (match
+        (cpp)
+        (MISSING variable)))))
 
 ================================================================================
 cpp: nested #if

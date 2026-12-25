@@ -11,6 +11,7 @@ const
   inline = require('./grammar/inline.js'),
   lexeme = require('./grammar/lexeme.js')(),
   literal = require('./grammar/literal.js')(),
+  mergeable = require('./grammar/mergeable.js'),
   module_ = require('./grammar/module.js')(),
   operator = require('./grammar/operator.js'),
   pat = require('./grammar/pat.js')(),
@@ -47,6 +48,7 @@ module.exports = grammar({
   },
 
   ...externals,
+  ...mergeable,
   ...precedences,
   ...inline,
   ...conflicts,
