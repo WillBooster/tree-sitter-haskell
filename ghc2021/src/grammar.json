@@ -11196,7 +11196,7 @@
                     },
                     {
                       "type": "PATTERN",
-                      "value": "\\\\(?:(?:\\\\\\n)?\\p{White_Space}+\\\\|\\p{White_Space}+[^\"\\\\\\p{White_Space}])"
+                      "value": "\\\\(?:(?:\\\\\\r?\\n)?\\p{White_Space}+\\\\|\\p{White_Space}+[^\"\\\\\\p{White_Space}])"
                     }
                   ]
                 }
@@ -11244,7 +11244,7 @@
                         },
                         {
                           "type": "PATTERN",
-                          "value": "\\\\(?:(?:\\\\\\n)?\\p{White_Space}+\\\\|\\p{White_Space}+[^\"\\\\\\p{White_Space}])"
+                          "value": "\\\\(?:(?:\\\\\\r?\\n)?\\p{White_Space}+\\\\|\\p{White_Space}+[^\"\\\\\\p{White_Space}])"
                         }
                       ]
                     }
@@ -12560,7 +12560,7 @@
                         },
                         {
                           "type": "PATTERN",
-                          "value": "\\\\(?:(?:\\\\\\n)?\\p{White_Space}+\\\\|\\p{White_Space}+[^\"\\\\\\p{White_Space}])"
+                          "value": "\\\\(?:(?:\\\\\\r?\\n)?\\p{White_Space}+\\\\|\\p{White_Space}+[^\"\\\\\\p{White_Space}])"
                         }
                       ]
                     }

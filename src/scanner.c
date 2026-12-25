@@ -2274,8 +2274,11 @@ static Lexed lex_double_symop(Env *env, int32_t c1) {
 }
 
 
+static bool before_closing_paren(TSLexer *lexer);
+
 /**
- * If the next character after whitespace starting from `start` is a closing parenthesis, finish with `LEFT_SECTION_OP`.
+ * If the next character after whitespace and comments starting from `start` is a closing parenthesis, finish with
+ * `LEFT_SECTION_OP`.
  * This is called after a previous step has already lexed a valid infix operator (symbolic or ticked varid).
  *
  * Left section operators must be detected here to disambiguate from infix expressions:
@@ -2300,11 +2303,9 @@ static Lexed lex_double_symop(Env *env, int32_t c1) {
  * - Have a zero-width range, if this skips whitespace
  * To mitigate this, we introduce the auxiliary symbol `NO_SECTION_OP`, which is (optionally) valid before infix
  * operators, but not before section operators.
- * When this function finds any whitespace before the parenthesis, it will finish with that symbol, so that
- * `LEFT_SECTION_OP` won't be valid in the next run, but all other infix operators are.
+ * When this function finds whitespace or a comment, but no parenthesis after it, it will finish with that symbol, so
+ * that `LEFT_SECTION_OP` won't be valid in the next run, but all other infix operators are.
  */
-static bool before_closing_paren(TSLexer *lexer);
-
 static Symbol left_section_op(Env *env, uint32_t start) {
   if (valid(env, LEFT_SECTION_OP)) {
     advance_before(env, start);
