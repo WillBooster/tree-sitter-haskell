@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Parses real-world Haskell files cloned into examples/ and rewrites script/known-failures.txt, the list of
+# Parses real-world .hs and .hsc files cloned into examples/ and rewrites script/known-failures.txt, the list of
 # files that fail to parse. With --check, fails instead when that list would change.
 
 set -euo pipefail
@@ -73,37 +73,48 @@ clone graphql-engine https://github.com/hasura/graphql-engine 15af404206c3243d4c
   /server/src-lib/Hasura/RQL/DDL/Schema/Cache.hs # Apache-2.0
 clone ormolu https://github.com/tweag/ormolu 244a45fabf43ac8885bd1635c9c045d04496ccd0 \
   /ormolu-live/src/Ormolu/Live.hs # BSD-3-Clause
+clone process https://github.com/haskell/process c59d47528c39394e84e69e9ddc8f78ccc333493f \
+  /System/ # BSD-3-Clause
+clone win32 https://github.com/haskell/win32 84c647a9bd1911d9b6d2749457bcf0f50095ceff \
+  /System/ /Graphics/ # BSD-3-Clause
 
 files=$(mktemp)
 output=$(mktemp)
+results=$(mktemp)
 failures=$(mktemp)
-trap 'rm -f "$files" "$output" "$failures"' EXIT
-
-find examples -type f -name '*.hs' -print | LC_ALL=C sort > "$files"
+trap 'rm -f "$files" "$output" "$results" "$failures"' EXIT
 
 # The CLI exits non-zero whenever a file fails, so the output decides success. `--time` makes it print
 # a line for each file, including files that exceed `--timeout` (2 s), which bounds a runaway parse.
-script/tree-sitter parse --grammar-path . -q -s --time --timeout 2000000 \
-  --paths "$files" > "$output" || true
-if ! grep -q '^Total parses' "$output"; then
-  cat "$output" >&2
-  exit 1
-fi
-grep '^Total parses' "$output"
-# With an empty known-failures.txt, a run that parses no file would pass, so every file found must have been parsed.
-total=$(sed -n 's/^Total parses: \([0-9]*\);.*/\1/p' "$output")
-expected=$(grep -c . "$files" || true)
-if [[ $expected == 0 || $total != "$expected" ]]; then
-  echo "Parsed $total of $expected example files" >&2
-  exit 1
-fi
+parse() {
+  local grammar=$1 extension=$2 total expected
+  find examples -type f -name "*.$extension" -print | LC_ALL=C sort > "$files"
+  script/tree-sitter parse --grammar-path "$grammar" -q -s --time --timeout 2000000 \
+    --paths "$files" > "$output" || true
+  if ! grep '^Total parses' "$output"; then
+    cat "$output" >&2
+    exit 1
+  fi
+  # With an empty known-failures.txt, a run that parses no file would pass, so every file found must have been parsed.
+  total=$(sed -n 's/^Total parses: \([0-9]*\);.*/\1/p' "$output")
+  expected=$(grep -c . "$files" || true)
+  if [[ $expected == 0 || $total != "$expected" ]]; then
+    echo "Parsed $total of $expected .$extension example files" >&2
+    exit 1
+  fi
+  cat "$output" >> "$results"
+}
+
+parse . hs
+parse hsc hsc
+
 # A timeout depends on the machine, so it is no expected failure.
-if grep -q 'timed out' "$output"; then
+if grep -q 'timed out' "$results"; then
   echo 'These files exceeded the parse timeout; known-failures.txt is left unchanged:' >&2
-  awk '/timed out/{print $1}' "$output" >&2
+  awk '/timed out/{print $1}' "$results" >&2
   exit 1
 fi
-awk '/ERROR|MISSING/{print $1}' "$output" | LC_ALL=C sort > "$failures"
+awk '/ERROR|MISSING/{print $1}' "$results" | LC_ALL=C sort > "$failures"
 if [[ $check == true ]]; then
   if ! diff -u script/known-failures.txt "$failures" >&2; then
     echo 'The files failing to parse differ from script/known-failures.txt (- fixed, + broken).' >&2

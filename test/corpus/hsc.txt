@@ -1953,3 +1953,68 @@ following = 7
       (match
         (literal
           (integer))))))
+
+================================================================================
+hsc: doubled hash conditional after a declaration
+:language(hsc)
+================================================================================
+
+a = 1
+  where
+    b = 2
+##if defined(A)
+    c = 2
+##else
+    c = 0
+##endif
+    d = 1
+
+##  if defined(B)
+e = 1
+##  else
+e = 2
+##  endif
+f = 1
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (literal
+          (integer)))
+      (where_clause
+        (local_binds
+          (bind
+            (variable)
+            (match
+              (literal
+                (integer))))
+          (cpp)
+          (bind
+            (variable)
+            (match
+              (literal
+                (integer))))
+          (cpp)
+          (cpp)
+          (bind
+            (variable)
+            (match
+              (literal
+                (integer)))))))
+    (cpp)
+    (bind
+      (variable)
+      (match
+        (literal
+          (integer))))
+    (cpp)
+    (cpp)
+    (bind
+      (variable)
+      (match
+        (literal
+          (integer))))))
