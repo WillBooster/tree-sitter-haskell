@@ -192,6 +192,8 @@ a = proc b -> do
     |)
     c
 
+a = proc b -> (| c case d of E | f -> g -< b |)
+
 a = (|| b) (|> c) (||)
 
 --------------------------------------------------------------------------------
@@ -232,6 +234,27 @@ a = (|| b) (|> c) (||)
                               (operator)
                               (variable))))))))
                 (variable)))))))
+    (bind
+      (variable)
+      (match
+        (proc
+          (variable)
+          (arrow_form
+            (apply
+              (variable)
+              (case
+                (variable)
+                (alternatives
+                  (alternative
+                    (constructor)
+                    (match
+                      (guards
+                        (boolean
+                          (variable)))
+                      (operator_chain
+                        (variable)
+                        (operator)
+                        (variable)))))))))))
     (bind
       (variable)
       (match
