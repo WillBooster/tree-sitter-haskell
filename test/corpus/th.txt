@@ -886,3 +886,37 @@ y = [[d| f a | a = 1
                       (variable)))
                   (literal
                     (integer)))))))))))
+
+================================================================================
+th: quasiquote with a qualified quoter and a body starting with an operator
+================================================================================
+
+a = [T.text|#|]
+b = f [T.text|$x to $y|]
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (quasiquote
+          (quoter
+            (qualified
+              (module
+                (module_id))
+              (variable)))
+          (quasiquote_body))))
+    (bind
+      (variable)
+      (match
+        (apply
+          (variable)
+          (quasiquote
+            (quoter
+              (qualified
+                (module
+                  (module_id))
+                (variable)))
+            (quasiquote_body)))))))

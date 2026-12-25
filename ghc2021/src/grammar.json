@@ -12981,5 +12981,408 @@
     "qualifier",
     "guard"
   ],
+  "mergeable_externals": [
+    {
+      "name": "_phantom_where",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_layout_end"
+        }
+      ]
+    },
+    {
+      "name": "_phantom_in",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_layout_end"
+        }
+      ]
+    },
+    {
+      "name": "_phantom_arrow",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_layout_end"
+        }
+      ]
+    },
+    {
+      "name": "_phantom_bar",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_layout_end"
+        }
+      ]
+    },
+    {
+      "name": "_phantom_deriving",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_layout_end"
+        }
+      ]
+    },
+    {
+      "name": "_phantom_equals",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_layout_end"
+        }
+      ]
+    },
+    {
+      "name": "_phantom_linear_arrow",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_layout_end"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_left_section_op"
+        }
+      ]
+    },
+    {
+      "name": "_cond_quote_start",
+      "unless": [
+        {
+          "type": "STRING",
+          "value": "["
+        }
+      ]
+    },
+    "_cond_splice",
+    {
+      "name": "_cond_qual_dot",
+      "unless": [
+        {
+          "type": "STRING",
+          "value": "."
+        },
+        {
+          "type": "STRING",
+          "value": ".."
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_left_section_op"
+        }
+      ]
+    },
+    {
+      "name": "_cond_tight_dot",
+      "unless": [
+        {
+          "type": "STRING",
+          "value": "."
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_qual_dot"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        }
+      ]
+    },
+    {
+      "name": "_cond_prefix_dot",
+      "unless": [
+        {
+          "type": "STRING",
+          "value": "."
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_left_section_op"
+        }
+      ]
+    },
+    {
+      "name": "_cond_dotdot",
+      "unless": [
+        {
+          "type": "STRING",
+          "value": ".."
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_qual_dot"
+        }
+      ]
+    },
+    {
+      "name": "_cond_tight_at",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_left_section_op"
+        }
+      ]
+    },
+    {
+      "name": "_cond_prefix_at",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_left_section_op"
+        }
+      ]
+    },
+    {
+      "name": "_cond_tight_bang",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_left_section_op"
+        }
+      ]
+    },
+    {
+      "name": "_cond_prefix_bang",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_left_section_op"
+        }
+      ]
+    },
+    {
+      "name": "_cond_tight_tilde",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_left_section_op"
+        }
+      ]
+    },
+    {
+      "name": "_cond_prefix_tilde",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_left_section_op"
+        }
+      ]
+    },
+    {
+      "name": "_cond_prefix_percent",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_left_section_op"
+        }
+      ]
+    },
+    {
+      "name": "_cond_qualified_op",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "name"
+        }
+      ]
+    },
+    {
+      "name": "_cond_left_section_op",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "name"
+        },
+        {
+          "type": "STRING",
+          "value": "."
+        },
+        {
+          "type": "STRING",
+          "value": "|"
+        }
+      ]
+    },
+    {
+      "name": "_cond_no_section_op",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "name"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_consym"
+        },
+        {
+          "type": "STRING",
+          "value": "|"
+        },
+        {
+          "type": "STRING",
+          "value": "`"
+        },
+        {
+          "type": "STRING",
+          "value": "*"
+        },
+        {
+          "type": "STRING",
+          "value": "-"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_minus"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_qualified_op"
+        }
+      ]
+    },
+    {
+      "name": "_varsym",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_layout_end"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_prefix_percent"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_prefix_dot"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_phantom_linear_arrow"
+        },
+        {
+          "type": "STRING",
+          "value": "."
+        },
+        {
+          "type": "STRING",
+          "value": "|"
+        }
+      ]
+    },
+    {
+      "name": "_cond_minus",
+      "unless": [
+        {
+          "type": "STRING",
+          "value": "-"
+        }
+      ]
+    },
+    {
+      "name": "_consym",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_layout_end"
+        }
+      ]
+    },
+    {
+      "name": "_cmd_unboxed_end",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_varsym"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_left_section_op"
+        }
+      ]
+    },
+    {
+      "name": "_sized_integer",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "_integer_literal"
+        }
+      ]
+    },
+    {
+      "name": "_proc_keyword",
+      "unless": [
+        {
+          "type": "SYMBOL",
+          "name": "variable"
+        }
+      ]
+    },
+    {
+      "name": "_cond_layout_semicolon",
+      "unless": [
+        {
+          "type": "STRING",
+          "value": ";"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cond_layout_end"
+        },
+        {
+          "type": "EOF"
+        }
+      ]
+    }
+  ],
   "reserved": {}
 }
