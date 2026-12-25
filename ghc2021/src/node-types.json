@@ -2001,6 +2001,10 @@
       "required": true,
       "types": [
         {
+          "type": "prefix_id",
+          "named": true
+        },
+        {
           "type": "variable",
           "named": true
         }
@@ -2017,6 +2021,10 @@
         "types": [
           {
             "type": "field_name",
+            "named": true
+          },
+          {
+            "type": "prefix_id",
             "named": true
           },
           {
@@ -2047,6 +2055,10 @@
         "types": [
           {
             "type": "field_name",
+            "named": true
+          },
+          {
+            "type": "prefix_id",
             "named": true
           },
           {
@@ -2121,6 +2133,10 @@
           },
           {
             "type": "field_path",
+            "named": true
+          },
+          {
+            "type": "prefix_id",
             "named": true
           },
           {
@@ -4550,6 +4566,10 @@
         "types": [
           {
             "type": "constructor",
+            "named": true
+          },
+          {
+            "type": "prefix_id",
             "named": true
           }
         ]
