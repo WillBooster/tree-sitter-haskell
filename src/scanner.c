@@ -2417,6 +2417,8 @@ static Lexed try_end_token(Env *env, const char * restrict target, Lexed match) 
 static uint32_t indented_space_end(Env *env, uint32_t i);
 static uint32_t proc_pattern_end(Env *env, uint32_t i);
 static uint32_t proc_group_end(Env *env, uint32_t j);
+static bool rec_block_binds(Env *env, uint32_t start);
+static bool only_field_names(Env *env, uint32_t i);
 
 /**
  * GHC reserves `proc` only with Arrows, while this grammar parses modules with and without that extension, such as
@@ -2501,12 +2503,13 @@ static uint32_t proc_group_end(Env *env, uint32_t j) {
 }
 
 /**
- * `rec` is the keyword only before a statement block, so not before an operator, as in `rec <- load`, or at the end of
- * an expression.
+ * `rec` is the keyword only before a statement block. On the line of its `rec`, a block looks like the arguments of a
+ * function with that name, as in `rec 0 args`, so there it must bind something.
  */
 static Symbol rec_keyword(Env *env) {
   MARK("rec");
-  uint32_t next = indented_space_end(env, 3);
+  uint32_t line = advance_while(env, 3, is_space_char_or_tab);
+  uint32_t next = indented_space_end(env, line);
   int32_t c = peek(env, next);
   if (next == 0 || (next == 3 && c != '{')) return FAIL;
   switch (c) {
@@ -2518,34 +2521,108 @@ static Symbol rec_keyword(Env *env) {
     case ';':
     case '`':
       return FAIL;
+    case '{':
+      return REC;
     case '!':
     case '~':
-      return opening_token(env, next + 1) ? REC : FAIL;
+      if (!opening_token(env, next + 1)) return FAIL;
+      break;
     case '-':
       return char_at(env, next + 1, '-') ? REC : FAIL;
     default:
-      return symop_char(c) ? FAIL : REC;
+      if (symop_char(c)) return FAIL;
   }
+  return next > line || rec_block_binds(env, next) ? REC : FAIL;
 }
 
 /**
- * `pattern` is the keyword only before a constructor, a parenthesis, or an infix constructor pattern like `x :> y`;
- * elsewhere, as in `pattern :: Text` or `pattern x = x`, it is a variable.
+ * Whether a statement of the block that would start at `start`, on the line of its `rec`, is a binding. A `<-` in
+ * brackets or after a `do` belongs to another construct. The limit keeps the time linear for nested calls on one line.
+ */
+static bool rec_block_binds(Env *env, uint32_t start) {
+  const uint32_t limit = start + 1024;
+  const uint32_t advanced = env->state->lookahead.size - env->state->lookahead.offset - start;
+  const uint32_t column = env->lexer->get_display_column(env->lexer, 8) - advanced;
+  uint32_t depth = 0;
+  bool first = true;
+  bool nested = false;
+  for (uint32_t i = start; i < limit;) {
+    int32_t c = peek(env, i);
+    if (c == 0) return false;
+    if (is_newline(c)) {
+      uint32_t indent = 0;
+      for (i++; is_space_char_or_tab(peek(env, i)); i++) indent += peek(env, i) == '\t' ? 8 - indent % 8 : 1;
+      if (is_newline(peek(env, i))) continue;
+      if (indent < column) return false;
+      if (indent == column && depth == 0) {
+        first = true;
+        nested = false;
+      }
+      continue;
+    }
+    if (first && token_from(env, "let", i)) return true;
+    first = false;
+    if (is_id_char(c)) {
+      if (depth == 0 && (token_from(env, "do", i) || token_from(env, "mdo", i))) nested = true;
+      i = advance_while(env, i, is_id_char);
+    }
+    else if (symop_char(c)) {
+      uint32_t end = advance_while(env, i, symop_char);
+      bool arrow = c == 0x2190 ? end == i + 1 : c == '<' && end == i + 2 && char_at(env, i + 1, '-');
+      if (arrow && depth == 0 && !nested) return true;
+      i = end;
+    }
+    else {
+      if (c == '(' || c == '[' || c == '{') depth++;
+      else if (c == ')' || c == ']' || c == '}') {
+        if (depth == 0) return false;
+        depth--;
+      }
+      else if (c == ';' && depth == 0) return false;
+      else if (c == '"') {
+        for (i++; !char_at(env, i, '"'); i++) {
+          if (char_at(env, i, '\\')) i++;
+          if (peek(env, i) == 0 || is_newline(peek(env, i))) return false;
+        }
+      }
+      i++;
+    }
+  }
+  return false;
+}
+
+/**
+ * `pattern` is the keyword only before the head of a pattern synonym: a constructor with variables or field names, or
+ * an infix constructor like `x :> y`. Elsewhere, as in `pattern :: Text` or `pattern (a, b) = a`, it is a variable.
  */
 static Symbol pattern_keyword(Env *env) {
   MARK("pattern");
   uint32_t next = indented_space_end(env, 7);
   if (next == 0) return FAIL;
   int32_t c = peek(env, next);
-  if (c == '(') return PATTERN;
+  if (c == '(') return char_at(env, advance_while(env, next + 1, is_space_char_or_tab), ':') ? PATTERN : FAIL;
   if (next == 7) return FAIL;
-  if (is_conid_start_char(c)) return PATTERN;
-  if (!varid_start_char(c)) return FAIL;
-  uint32_t operator = indented_space_end(env, advance_while(env, next, is_id_char));
-  if (operator == 0) return FAIL;
-  int32_t after = peek(env, operator + 1);
-  if (char_at(env, operator, ':')) return after != ':' || symop_char(peek(env, operator + 2)) ? PATTERN : FAIL;
-  return char_at(env, operator, '`') && is_conid_start_char(after) ? PATTERN : FAIL;
+  bool constructor = is_conid_start_char(c);
+  if (!constructor && !varid_start_char(c)) return FAIL;
+  uint32_t after = indented_space_end(env, advance_while(env, next, is_id_char));
+  if (constructor) return after != 0 && char_at(env, after, '{') && !only_field_names(env, after + 1) ? FAIL : PATTERN;
+  if (after == 0) return FAIL;
+  int32_t operand = peek(env, after + 1);
+  if (char_at(env, after, ':')) return operand != ':' || symop_char(peek(env, after + 2)) ? PATTERN : FAIL;
+  return char_at(env, after, '`') && is_conid_start_char(operand) ? PATTERN : FAIL;
+}
+
+/**
+ * Whether the braces before `i` can belong to a record pattern synonym, whose head has names only. A record pattern,
+ * as in `pattern Regex{..} = reRe` or `pattern Regex{reRe = x} = x`, is the argument of a function.
+ */
+static bool only_field_names(Env *env, uint32_t i) {
+  const uint32_t start = i;
+  for (;; i++) {
+    int32_t c = peek(env, i);
+    if (is_id_char(c) || is_space_char_or_tab(c) || is_newline(c) || c == ',') continue;
+    return c != '=' && c != '.' && (c != '}' || i > start);
+  }
 }
 
 #endif

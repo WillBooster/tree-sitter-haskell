@@ -3305,6 +3305,14 @@ f = do
   rec.c d
   rec
 
+g = do
+  rec 0 a
+  rec (a b)
+      (c d)
+  rec (a b) $ do
+    c <- d
+  e
+
 --------------------------------------------------------------------------------
 
 (haskell
@@ -3327,6 +3335,44 @@ f = do
                   (variable)))
               (variable)))
           (exp
+            (variable)))))
+    (bind
+      (variable)
+      (match
+        (do
+          (exp
+            (apply
+              (apply
+                (variable)
+                (literal
+                  (integer)))
+              (variable)))
+          (exp
+            (apply
+              (apply
+                (variable)
+                (parens
+                  (apply
+                    (variable)
+                    (variable))))
+              (parens
+                (apply
+                  (variable)
+                  (variable)))))
+          (exp
+            (operator_chain
+              (apply
+                (variable)
+                (parens
+                  (apply
+                    (variable)
+                    (variable))))
+              (operator)
+              (do
+                (bind
+                  (variable)
+                  (variable)))))
+          (exp
             (variable)))))))
 
 ================================================================================
@@ -3342,6 +3388,9 @@ f = do
     ~a <- b
   rec { a <- b; c <- d }
   rec let a = b
+  rec a \ b ->
+        c d
+      e <- f
   return a
 
 --------------------------------------------------------------------------------
@@ -3384,6 +3433,19 @@ f = do
                   (variable)
                   (match
                     (variable))))))
+          (rec
+            (exp
+              (apply
+                (variable)
+                (lambda
+                  (patterns
+                    (variable))
+                  (apply
+                    (variable)
+                    (variable)))))
+            (bind
+              (variable)
+              (variable)))
           (exp
             (apply
               (variable)

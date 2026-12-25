@@ -298,6 +298,14 @@ pattern = 1
 
 pattern, a :: A
 
+pattern (a, b) c
+  | a = b
+  | otherwise = c
+
+pattern A{..} = a
+
+pattern A{a = b} = b
+
 --------------------------------------------------------------------------------
 
 (haskell
@@ -322,4 +330,41 @@ pattern, a :: A
       (binding_list
         (variable)
         (variable))
-      (name))))
+      (name))
+    (function
+      (variable)
+      (patterns
+        (tuple
+          (variable)
+          (variable))
+        (variable))
+      (match
+        (guards
+          (boolean
+            (variable)))
+        (variable))
+      (match
+        (guards
+          (boolean
+            (variable)))
+        (variable)))
+    (function
+      (variable)
+      (patterns
+        (record
+          (constructor)
+          (field_pattern
+            (wildcard))))
+      (match
+        (variable)))
+    (function
+      (variable)
+      (patterns
+        (record
+          (constructor)
+          (field_pattern
+            (field_name
+              (variable))
+            (variable))))
+      (match
+        (variable)))))

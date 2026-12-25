@@ -110,7 +110,7 @@ module: exports pattern
 
 module A (
   pattern A,
-  pattern (<>),
+  pattern (:>),
   A (.., a, ..),
 ) where
 
@@ -127,7 +127,7 @@ module A (
       (export
         (namespace)
         (prefix_id
-          (operator)))
+          (constructor_operator)))
       (export
         (name)
         (children
