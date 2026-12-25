@@ -13236,7 +13236,6 @@
     "_qvarsym",
     "_qconsym",
     "_sym",
-    "_qsym",
     "_pqsym",
     "_any_prefix_dot",
     "_any_tight_dot",
@@ -13244,7 +13243,6 @@
     "_exp_name",
     "_exp_typed_hole",
     "_exp_greedy",
-    "_let",
     "_pat_apply_arg",
     "_pat_name",
     "_pat_texp",
@@ -13267,7 +13265,11 @@
     "_stringly",
     "_universal",
     "_function_head_patterns",
-    "_function_head"
+    "_function_head",
+    "_layout_end",
+    "_unboxed_close",
+    "_colon2",
+    "_sym_prefix"
   ],
   "supertypes": [
     "expression_operand",

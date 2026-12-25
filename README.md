@@ -13,7 +13,7 @@ Haskell grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), f
 to its authors and contributors. This is not an official release of that project.
 
 This fork is based on upstream's version 0.23.1 grammar and generates the parser with the
-[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420015`, which upstream Tree-sitter runtimes and WillBooster runtimes prior to 33.4.0 reject. This package targets and requires the fork's runtime (`@willbooster/web-tree-sitter` / `willbooster-tree-sitter` version 33.4.0 through 33.x, 34.x, 36.0.3 through 36.x, 38.x, or 53.x).
+[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420015`, which upstream Tree-sitter runtimes and WillBooster runtimes prior to 33.4.0 reject. This package targets and requires the fork's runtime (`@willbooster/web-tree-sitter` / `willbooster-tree-sitter` version 33.4.0 through 33.x, 34.x, 36.0.3 through 36.x, 38.x, 53.x, or 54.x).
 [Upstream's README at that version](https://github.com/tree-sitter/tree-sitter-haskell/blob/v0.23.1/README.md) lists
 the supported language extensions. The fork's node contracts are described below.
 
@@ -57,7 +57,7 @@ recovery produces may change; such changes are released as new major versions.
 ## Usage
 
 The npm package ships `tree-sitter-haskell.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 33.4.0 through 33.x, 34.x, 36.0.3 through 36.x, 38.x, or 53.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 33.4.0 through 33.x, 34.x, 36.0.3 through 36.x, 38.x, 53.x, or 54.x, which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -126,7 +126,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@53.0.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@54.0.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-haskell --rename tree-sitter-haskell
 ```
 
@@ -151,7 +151,7 @@ cargo test --locked
 
 - Run Tree-sitter CLI commands through `script/tree-sitter`, which uses the `willbooster-tree-sitter` version locked in `Cargo.lock`.
 - Keep `@willbooster/web-tree-sitter` (`package.json`) and `willbooster-tree-sitter` (`Cargo.lock`) on the same version (`test/unit/runtimeVersion.test.ts`).
-- After changing `grammar.js`, `grammar/`, `hsc/grammar.js`, `ghc2021/grammar.js`, `tree-sitter.json`, `test/corpus/`, or tracked files in `examples/`, stage `examples/` changes with `git add -A examples` and run `bun run build/ci` to regenerate `src/`, `hsc/src/`, `ghc2021/src/`, and `*.wasm` (`script/generate`).
+- After changing `grammar.js`, `grammar/`, `hsc/grammar.js`, `ghc2021/grammar.js`, or `tree-sitter.json`, run `bun run build/ci` to regenerate `src/`, `hsc/src/`, `ghc2021/src/`, and `*.wasm` (`script/generate`).
 - After a grammar change or a moved commit pin in `script/parse-examples` alters which real-world files fail, run `script/parse-examples` and review the `script/known-failures.txt` diff before committing.
 
 ### References
