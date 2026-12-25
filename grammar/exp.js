@@ -50,14 +50,7 @@ module.exports = (extensions = true) => ({
   /**
    * The brackets around a control operator applied to commands in arrow notation, like `(| handler (f -< x) |)`.
    */
-  _exp_arrow_form: $ => seq(
-    alias(/\(/, '('),
-    '|',
-    $._cmd_texp_start,
-    field('expression', $._exp),
-    '|)',
-    $._cmd_texp_end,
-  ),
+  _exp_arrow_form: $ => seq($._paren_open, '|', field('expression', $._exp), '|)', $._cmd_texp_end),
 
   // Having this separate reduces size by ~15kB
   _exp_tuple_elems: $ => seq(

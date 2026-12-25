@@ -2309,21 +2309,12 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "\\("
-          },
-          "named": false,
-          "value": "("
+          "type": "SYMBOL",
+          "name": "_paren_open"
         },
         {
           "type": "STRING",
           "value": "|"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cmd_texp_start"
         },
         {
           "type": "FIELD",

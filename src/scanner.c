@@ -3901,10 +3901,6 @@ static bool primitive_integer_type(TSLexer *lexer);
 
 static Symbol scan_main(Env *env) {
   MARK("main");
-#ifndef GHC2021_LEXICAL
-  // The bar of `(| e |)` belongs to the bracket, so the bracket's context starts after it.
-  if (valid(env, START_TEXP) && PEEK == '|' && !symop_char(peek1(env))) return FAIL;
-#endif
   SEQ(pre_ws_commands(env));
   bool whitespace = skip_space(env);
 #ifdef HSC_EXT
