@@ -1232,3 +1232,43 @@ h :: a -> Show a => String
             (name)
             (variable))
           (name))))))
+
+================================================================================
+type: unboxed sum
+================================================================================
+
+a :: (# A | B #) -> (# (# #) | A b | () #)
+
+newtype A = A (# (# #) | B #)
+
+type B = (# A | B #)
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (signature
+      (variable)
+      (function
+        (unboxed_sum
+          (name)
+          (name))
+        (unboxed_sum
+          (unit)
+          (apply
+            (name)
+            (variable))
+          (unit))))
+    (newtype
+      (name)
+      (newtype_constructor
+        (constructor)
+        (field
+          (unboxed_sum
+            (unit)
+            (name)))))
+    (type_synonym
+      (name)
+      (unboxed_sum
+        (name)
+        (name)))))

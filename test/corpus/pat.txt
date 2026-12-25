@@ -1285,3 +1285,45 @@ pattern A <- (B []; C)
             (constructor)
             (list))
           (constructor))))))
+
+================================================================================
+pat: unboxed sum
+================================================================================
+
+a (# x | #) = x
+a (# | y #) = case y of
+  (# | (# #) #) -> 1
+  (# (# #) | #) -> 1
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (function
+      (variable)
+      (patterns
+        (unboxed_sum
+          (variable)))
+      (match
+        (variable)))
+    (function
+      (variable)
+      (patterns
+        (unboxed_sum
+          (variable)))
+      (match
+        (case
+          (variable)
+          (alternatives
+            (alternative
+              (unboxed_sum
+                (unit))
+              (match
+                (literal
+                  (integer))))
+            (alternative
+              (unboxed_sum
+                (unit))
+              (match
+                (literal
+                  (integer))))))))))

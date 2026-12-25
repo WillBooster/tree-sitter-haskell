@@ -1838,11 +1838,13 @@ static Symbol start_layout_newline(Env *env) {
 #endif
 
 static bool parenthesized_label(Env *env);
+static bool hash_section(TSLexer *lexer);
 
 /**
  * Decide whether the hash right after an opening parenthesis opens an unboxed tuple, consuming it if so.
  * The grammar does not know which extensions are enabled, so `(#` opens an unboxed tuple unless a symbolic operator like
- * in `(#)` or `(#.)`, or a label like in `(#Name)` follows, which lets operator sections and labels parse as well.
+ * in `(#)` or `(#.)`, a label like in `(#Name)`, or the rest of a section like `(# pan 1)` follows, which lets operator
+ * sections and labels parse as well.
  */
 static bool unboxed_start(Env *env) {
   for (uint32_t i = 0; i < HASH_WIDTH; i++) if (!char_at(env, i, '#')) return false;
@@ -1855,9 +1857,10 @@ static bool unboxed_start(Env *env) {
     result = after == ')' || after == '"' || is_id_char(after);
   }
   else if (next == ')' || symop_char(next) || varid_start_char(next)) result = false;
-  // The label check advances the lexer without recording the characters, which is safe because the run ends with
+  // These checks advance the lexer without recording the characters, which is safe because the run ends with
   // either symbol.
   else if (is_id_char(next) || next == '"') result = !parenthesized_label(env);
+  else if (next == ' ') result = !hash_section(env->lexer);
   if (result) env->lexer->mark_end_at(env->lexer, &after_hash);
   return result;
 }
@@ -3744,6 +3747,34 @@ static bool parenthesized_label(Env *env) {
     while (is_id_char(lexer->lookahead)) lexer->advance(lexer, false);
   }
   return label_before_closing_paren(lexer);
+}
+
+/**
+ * Whether the parenthesis before `(# x` is closed on the same line without a hash.
+ * The limit keeps the scan linear for nested parentheses on a long line.
+ */
+static bool hash_section(TSLexer *lexer) {
+  uint32_t depth = 0;
+  int32_t previous = 0;
+  bool string = false;
+  for (uint32_t i = 0; i < 256 && !lexer_eof(lexer) && !is_newline(lexer->lookahead); i++) {
+    int32_t c = lexer->lookahead;
+    lexer->advance(lexer, false);
+    if (string && c == '\\') lexer->advance(lexer, false);
+    else if (c == '"') string = !string;
+    else if (!string && c == '\'' && !is_id_char(previous)) {
+      c = lexer->lookahead;
+      lexer->advance(lexer, false);
+      if (c == '\\') lexer->advance(lexer, false);
+      // Without a closing quote, this is a quoted name like `'()`.
+      if (lexer->lookahead == '\'') lexer->advance(lexer, false);
+      else if (c == '(') depth++;
+    }
+    else if (!string && c == '(') depth++;
+    else if (!string && c == ')' && depth-- == 0) return previous != '#';
+    previous = c;
+  }
+  return false;
 }
 
 static bool label_before_closing_paren(TSLexer *lexer) {

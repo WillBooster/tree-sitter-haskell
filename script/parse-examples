@@ -92,11 +92,13 @@ clone unirewrite https://github.com/sdiehl/unirewrite bb1b100920e3c6fd53da798a32
 clone dex-lang https://github.com/google-research/dex-lang 25e2e389b90403ae2f8d67fb6d52f47d23c439ee \
   /src/lib/Imp.hs # BSD-3-Clause
 clone tidal https://github.com/tidalcycles/Tidal fefb1c364af42be265e9f02477d6d2d8fb2ec2b9 \
-  /tidal-core/src/Sound/Tidal/Pattern.hs # GPL-3.0
+  /tidal-core/src/Sound/Tidal/Pattern.hs /tidal-core/src/Sound/Tidal/Simple.hs # GPL-3.0
 clone servant https://github.com/haskell-servant/servant 854e7bfb6ce5f118efc2bd30d1b27d46ca2fb54f \
   /servant/src/Servant/API/Generic.hs # BSD-3-Clause
 clone ihp https://github.com/digitallyinduced/ihp a7a10b1814844660360f8e9d6b10d90f405623ab \
   /ihp/Test/Test/ModelSupportSpec.hs /wai-request-params/Test/Wai/Request/ParamsSpec.hs # MIT
+clone cryptol https://github.com/GaloisInc/cryptol 5ed2036b60516cc83c7dad934ce01deeaba21c49 \
+  /src/GHC/Num/Compat.hs /src/Cryptol/PrimeEC.hs # BSD-3-Clause
 
 files=$(mktemp)
 output=$(mktemp)

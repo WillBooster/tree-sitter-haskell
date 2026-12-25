@@ -1685,3 +1685,93 @@ type A = A.A.A A.A.A A.A.+++ A.A.A A.A.A A.A.+++ A.A.A A.A.A
               (module_id)
               (module_id))
             (name)))))))
+
+================================================================================
+prec: hash: right section without space after the parenthesis
+================================================================================
+
+a = (# pan 1)
+b = every 2 ((# n (c 3)) . (# m "d)")) $ s
+e = (# n ')') . (# m '\'' )
+f = (# ")", ')', (g) #)
+h = (# '(), (i)
+  , j #)
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (right_section
+          (operator)
+          (apply
+            (variable)
+            (literal
+              (integer))))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (apply
+            (apply
+              (variable)
+              (literal
+                (integer)))
+            (parens
+              (operator_chain
+                (right_section
+                  (operator)
+                  (apply
+                    (variable)
+                    (parens
+                      (apply
+                        (variable)
+                        (literal
+                          (integer))))))
+                (operator)
+                (right_section
+                  (operator)
+                  (apply
+                    (variable)
+                    (literal
+                      (string)))))))
+          (operator)
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (right_section
+            (operator)
+            (apply
+              (variable)
+              (literal
+                (char))))
+          (operator)
+          (right_section
+            (operator)
+            (apply
+              (variable)
+              (literal
+                (char)))))))
+    (bind
+      (variable)
+      (match
+        (tuple
+          (literal
+            (string))
+          (literal
+            (char))
+          (parens
+            (variable)))))
+    (bind
+      (variable)
+      (match
+        (tuple
+          (th_quoted_name
+            (unit))
+          (parens
+            (variable))
+          (variable))))))

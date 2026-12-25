@@ -6,6 +6,7 @@ const {
   sep1,
   sep2,
   tuple_parens,
+  unboxed: unboxed_delimited,
   forall,
   layout,
   layout_single,
@@ -57,6 +58,8 @@ module.exports = (unboxed = true) => ({
    * We could be lenient here, but it seems useful to have a different node name for the prefix variant.
    */
   _type_tuple: $ => tuple_parens($, unboxed, $._type_tuple_elems),
+
+  _type_unboxed_sum: $ => unboxed_delimited($, sep2('|', field('element', $._ktype))),
 
   _type_list: $ => brackets($, sep1(',', field('element', $._ktype))),
 
@@ -120,6 +123,7 @@ module.exports = (unboxed = true) => ({
     alias($._type_list, $.list),
     alias($._plist, $.prefix_list),
     alias($._type_tuple, $.tuple),
+    ...(unboxed ? [alias($._type_unboxed_sum, $.unboxed_sum)] : []),
     alias($._type_apply, $.apply),
     $._universal,
   ),

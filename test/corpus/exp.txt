@@ -3450,3 +3450,35 @@ f = do
             (apply
               (variable)
               (variable))))))))
+
+================================================================================
+exp: unboxed sum
+================================================================================
+
+a = (# x | #)
+b = (# | x + 1 #)
+c = (# | | (# #) | #)
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (unboxed_sum
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (unboxed_sum
+          (operator_chain
+            (variable)
+            (operator)
+            (literal
+              (integer))))))
+    (bind
+      (variable)
+      (match
+        (unboxed_sum
+          (unit))))))
