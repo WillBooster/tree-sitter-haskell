@@ -336,6 +336,7 @@ typedef enum {
   LAt,
   LPercent,
   LHash,
+  LLabel,
   LBar,
   LArrow,
   LLArrow,
@@ -384,6 +385,7 @@ static const char *token_names[] = {
   "at",
   "percent",
   "hash",
+  "label",
   "bar",
   "arrow",
   "linear-arrow",
@@ -1874,11 +1876,10 @@ static bool label_start(Env *env) {
 static Symbol finish_symop(Env *env, Symbol s);
 
 /**
- * A hash is an ordinary operator unless it closes an unboxed tuple or starts a label.
+ * A hash is an ordinary operator unless it closes an unboxed tuple.
  */
 static Symbol hash_symop(Env *env, Lexed next) {
   if (next == LUnboxedClose && valid(env, UNBOXED_END)) return unboxed_end(env);
-  if (next == LHash && label_start(env)) return FAIL;
   return finish_symop(env, VARSYM);
 }
 
@@ -2204,7 +2205,8 @@ static Lexed lex_single_symop(Env *env, int32_t c1) {
       // A `?` can be the head of an implicit parameter, if followed by a varid.
       return varid_start_char(peek1(env)) ? LNothing : LSymop;
     case '#':
-      return char1(env, ')') ? LUnboxedClose : LHash;
+      if (char1(env, ')')) return LUnboxedClose;
+      return label_start(env) ? LLabel : LHash;
     case '|':
       return char1(env, ']') ? LQuoteClose : LBar;
     case '!':
@@ -3465,7 +3467,7 @@ static CtrResult ctr_lookahead_step(Env *env, CtrState *state, Lexed next) {
 
 static Lexed dialect_symop(Lexed token, bool qualifying) {
 #ifdef GHC2021_LEXICAL
-  if (token == LDollar || token == LHash || token == LDotOpen || (!qualifying && (token == LDotId || token == LDotSymop))) return LSymop;
+  if (token == LDollar || token == LHash || token == LLabel || token == LDotOpen || (!qualifying && (token == LDotId || token == LDotSymop))) return LSymop;
 #else
   (void)qualifying;
 #endif
@@ -3538,7 +3540,7 @@ static Symbol constraint_lookahead(Env *env) {
 static bool constraint_lookahead_valid(Env *env);
 
 static Symbol process_token_constraint(Env *env, Lexed next) {
-  if ((next == LSymopSpecial && peek0(env) != '*') || next == LSymop || next == LHash) return FAIL;
+  if ((next == LSymopSpecial && peek0(env) != '*') || next == LSymop || next == LHash || next == LLabel) return FAIL;
   if (constraint_lookahead_valid(env)) return constraint_lookahead(env);
   return FAIL;
 }

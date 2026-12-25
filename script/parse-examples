@@ -71,6 +71,10 @@ clone gloss-netwire https://github.com/navaati/gloss-netwire 99e12c65ae9fe387c9c
   /src/Graphics/Gloss/NetWire/Pure/Game.hs # GPL-3.0
 clone graphql-engine https://github.com/hasura/graphql-engine 15af404206c3243d4cd88feec1783775ed8425e5 \
   /server/src-lib/Hasura/RQL/DDL/Schema/Cache.hs # Apache-2.0
+clone haskell-gi https://github.com/haskell-gi/haskell-gi 5ec94ba922226ddc74204db31cac48e96bf152b8 \
+  /examples/introductory/src/hello-world.hs /examples/WebKit/SimpleBrowser.hs # LGPL-2.1
+clone ormolu https://github.com/tweag/ormolu 244a45fabf43ac8885bd1635c9c045d04496ccd0 \
+  /ormolu-live/src/Ormolu/Live.hs # BSD-3-Clause
 
 files=$(mktemp)
 output=$(mktemp)
