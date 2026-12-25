@@ -379,6 +379,7 @@ static const char *token_names[] = {
   "module",
   "upper",
   "qualified-op",
+  "annotation",
   "tick",
   "symop",
   "symop-special",

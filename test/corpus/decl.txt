@@ -897,3 +897,78 @@ a = do
       (name)
       (match
         (variable)))))
+
+================================================================================
+decl: annotated pattern bindings
+================================================================================
+
+a = b
+  where
+    [c, d] :: [Int] = e
+    Just f :: Maybe Int = g
+    !h :: Int = i
+    ~j :: Int = k
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (variable))
+      (where_clause
+        (local_binds
+          (bind
+            (list
+              (variable)
+              (variable))
+            (list
+              (name))
+            (match
+              (variable)))
+          (bind
+            (apply
+              (constructor)
+              (variable))
+            (apply
+              (name)
+              (name))
+            (match
+              (variable)))
+          (bind
+            (strict
+              (variable))
+            (name)
+            (match
+              (variable)))
+          (bind
+            (irrefutable
+              (variable))
+            (name)
+            (match
+              (variable))))))))
+
+================================================================================
+decl: double hash operator name
+================================================================================
+
+(##) :: A -> A
+(##) a b = c
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (signature
+      (prefix_id)
+      (function
+        (name)
+        (name)))
+    (function
+      (prefix_id)
+      (patterns
+        (variable)
+        (variable))
+      (match
+        (variable)))))

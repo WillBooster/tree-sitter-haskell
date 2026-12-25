@@ -1899,9 +1899,10 @@ a = [if | a -> a | a <- a]
                 (boolean
                   (variable)))
               (variable))
-            (pattern_guard
-              (variable)
-              (variable))))))))
+            (guards
+              (pattern_guard
+                (variable)
+                (variable)))))))))
 
 ================================================================================
 layout: newline after record brace in pattern
@@ -3804,3 +3805,40 @@ a = do
               (module
                 (module_id))
               (variable))))))))
+
+================================================================================
+layout: annotation at the indent of the statement it continues
+================================================================================
+
+a = do
+  b <- do
+    case c of
+      _ -> d
+    :: IO Int
+  e
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (do
+          (bind
+            (variable)
+            (signature
+              (do
+                (exp
+                  (case
+                    (variable)
+                    (alternatives
+                      (alternative
+                        (wildcard)
+                        (match
+                          (variable)))))))
+              (apply
+                (name)
+                (name))))
+          (exp
+            (variable)))))))

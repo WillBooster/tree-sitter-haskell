@@ -3614,3 +3614,88 @@ a = f ((->) b)
               (prefix_id
                 (operator))
               (variable))))))))
+
+================================================================================
+exp: dollar operator before a block without a space
+================================================================================
+
+a = f $do
+  b <- c
+  d
+e = f $case x of
+  y -> z
+g = f $h
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (do
+            (bind
+              (variable)
+              (variable))
+            (exp
+              (variable))))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (case
+            (variable)
+            (alternatives
+              (alternative
+                (variable)
+                (match
+                  (variable))))))))
+    (bind
+      (variable)
+      (match
+        (apply
+          (variable)
+          (splice
+            (variable)))))))
+
+================================================================================
+exp: left section with a comment before the closing parenthesis
+================================================================================
+
+a = (b : {- c -})
+d = (e + -- f
+  )
+g = (h + {- i -} j)
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (left_section
+          (variable)
+          (constructor_operator)
+          (comment))))
+    (bind
+      (variable)
+      (match
+        (left_section
+          (variable)
+          (operator)
+          (comment))))
+    (bind
+      (variable)
+      (match
+        (parens
+          (operator_chain
+            (variable)
+            (operator)
+            (comment)
+            (variable)))))))

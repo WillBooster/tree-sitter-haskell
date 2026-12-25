@@ -117,6 +117,16 @@ clone monad-control https://github.com/basvandijk/monad-control 378524047ba8f879
   /src/Control/Monad/Trans/Control.hs # BSD-3-Clause
 clone what4 https://github.com/GaloisInc/what4 33cf96e271097aa6d67e7f2638cf269f6ec0c52f \
   /what4/src/What4/Protocol/SMTLib2/Parse.hs /what4/src/What4/Serialize/SETokens.hs # BSD-3-Clause
+clone Rasterific https://github.com/Twinside/Rasterific eb07ea38aaad154e66de14a1b4a50fb70d0843bb \
+  /src/Graphics/Rasterific/MicroPdf.hs # BSD-3-Clause
+clone HPDF https://github.com/hsyl20/HPDF 4ad36b93c8a4467c51bafe067c1a9a1ddebdf399 \
+  /Test/test.hs # BSD-3-Clause
+clone clod https://github.com/fuzz/clod df8fd180595044c48d2cc71bebb6a327171212e5 \
+  /app/Main.hs # MIT
+clone copilot https://github.com/Copilot-Language/copilot ec2c4372d0fced7ae8b1267efdc23ef1bf231f03 \
+  /copilot-language/src/Copilot/Language/Operators/Struct.hs # BSD-3-Clause
+clone BishBosh https://github.com/functionalley/BishBosh 9a7243b040bfdd29e32189f931c1970870eb9403 \
+  /src-lib/BishBosh/Time/GameClock.hs # GPL-3.0-or-later
 
 files=$(mktemp)
 output=$(mktemp)

@@ -4307,7 +4307,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "constructor_operator",
@@ -5292,6 +5292,14 @@
   },
   {
     "type": "!",
+    "named": false
+  },
+  {
+    "type": "#",
+    "named": false
+  },
+  {
+    "type": "#)",
     "named": false
   },
   {

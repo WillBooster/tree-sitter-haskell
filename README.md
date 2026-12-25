@@ -151,7 +151,7 @@ cargo test --locked
 
 - Run Tree-sitter CLI commands through `script/tree-sitter`, which uses the `willbooster-tree-sitter` version locked in `Cargo.lock`.
 - Keep `@willbooster/web-tree-sitter` (`package.json`) and `willbooster-tree-sitter` (`Cargo.lock`) on the same version (`test/unit/runtimeVersion.test.ts`).
-- After changing `grammar.js`, `grammar/`, `hsc/grammar.js`, `ghc2021/grammar.js`, `tree-sitter.json`, `test/corpus/`, or tracked files in `examples/`, stage `examples/` changes with `git add -A examples` and run `bun run build/ci` to regenerate `src/`, `hsc/src/`, `ghc2021/src/`, and `*.wasm` (`script/generate`).
+- After changing `grammar.js`, `grammar/`, `hsc/grammar.js`, `ghc2021/grammar.js`, or `tree-sitter.json`, run `bun run build/ci` to regenerate `src/`, `hsc/src/`, `ghc2021/src/`, and `*.wasm` (`script/generate`).
 - After a grammar change or a moved commit pin in `script/parse-examples` alters which real-world files fail, run `script/parse-examples` and review the `script/known-failures.txt` diff before committing.
 
 ### References

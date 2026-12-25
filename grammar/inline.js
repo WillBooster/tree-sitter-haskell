@@ -101,10 +101,7 @@ module.exports = {
     $._layout_end,
     $._unboxed_close,
     $._colon2,
-    $._forall_end,
-    $._guards,
     $._sym_prefix,
-    $._qvarid,
   ],
 
 }
