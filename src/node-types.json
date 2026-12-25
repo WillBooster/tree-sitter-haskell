@@ -266,6 +266,10 @@
         "named": true
       },
       {
+        "type": "unboxed_sum",
+        "named": true
+      },
+      {
         "type": "unit",
         "named": true
       },
@@ -385,6 +389,10 @@
       },
       {
         "type": "tuple",
+        "named": true
+      },
+      {
+        "type": "unboxed_sum",
         "named": true
       },
       {
@@ -537,6 +545,10 @@
       },
       {
         "type": "tuple",
+        "named": true
+      },
+      {
+        "type": "unboxed_sum",
         "named": true
       },
       {
@@ -5241,6 +5253,10 @@
           "named": true
         },
         {
+          "type": "unboxed_sum",
+          "named": true
+        },
+        {
           "type": "unit",
           "named": true
         }
@@ -5797,6 +5813,56 @@
           "named": true
         }
       ]
+    }
+  },
+  {
+    "type": "unboxed_sum",
+    "named": true,
+    "fields": {
+      "element": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "expression_operand",
+            "named": true
+          },
+          {
+            "type": "operator_chain",
+            "named": true
+          },
+          {
+            "type": "pattern_operand",
+            "named": true
+          },
+          {
+            "type": "quantified_type",
+            "named": true
+          },
+          {
+            "type": "signature",
+            "named": true
+          },
+          {
+            "type": "view_pattern",
+            "named": true
+          }
+        ]
+      },
+      "type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "quantified_type",
+            "named": true
+          },
+          {
+            "type": "signature",
+            "named": true
+          }
+        ]
+      }
     }
   },
   {

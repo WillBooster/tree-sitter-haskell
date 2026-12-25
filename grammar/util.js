@@ -60,6 +60,14 @@ const layout = ($, rule) => layout_sort($, $._cmd_layout_start, rule)
 const unboxed = ($, ...rules) => seq($._unboxed_open, ...rules, $._unboxed_close)
 
 /**
+ * The alternatives of an unboxed sum other than the one present are represented only by their bars.
+ */
+const unboxed_sum = rule => choice(
+  seq(repeat1('|'), rule, repeat('|')),
+  seq(rule, repeat1('|')),
+)
+
+/**
  * Unboxed tuples share the node types of their boxed counterparts and differ only in their delimiters.
  */
 const tuple_parens = ($, unboxed_syntax, ...rule) => unboxed_syntax
@@ -97,6 +105,7 @@ module.exports = {
   layout_single,
   layout,
   unboxed,
+  unboxed_sum,
   tuple_parens,
   optional_where,
   qualified,

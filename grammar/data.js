@@ -7,6 +7,7 @@ const {
   context,
   forall,
   unboxed: unboxed_delimited,
+  unboxed_sum,
 } = require('./util.js')
 
 module.exports = (unboxed = true) => ({
@@ -121,11 +122,19 @@ module.exports = (unboxed = true) => ({
    */
   _datacon_unboxed_parens: $ => unboxed_delimited($, field('type', $._ktype)),
 
+  /**
+   * The constructors of the unboxed sums in GHC.Types, like `(# a | #)`, each hold one alternative.
+   */
+  _datacon_unboxed_sum: $ => unboxed_delimited($, unboxed_sum(field('type', $._ktype))),
+
   _datacon_special: $ => choice(
     $.unit,
     alias($._plist, $.empty_list),
     alias($._type_tuple, $.tuple),
-    ...(unboxed ? [alias($._datacon_unboxed_parens, $.parens)] : []),
+    ...(unboxed ? [
+      alias($._datacon_unboxed_parens, $.parens),
+      alias($._datacon_unboxed_sum, $.unboxed_sum),
+    ] : []),
   ),
 
   /**

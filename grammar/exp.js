@@ -7,6 +7,8 @@ const {
   layout_sort,
   layout,
   tuple_parens,
+  unboxed,
+  unboxed_sum,
   qualified,
 } = require('./util.js')
 
@@ -70,6 +72,8 @@ module.exports = (extensions = true) => ({
   // ------------------------------------------------------------------------
   // lists
   // ------------------------------------------------------------------------
+
+  _exp_unboxed_sum: $ => unboxed($, unboxed_sum(field('element', $._exp))),
 
   _exp_list: $ => brackets($, sep1(',', field('element', $._exp))),
 
@@ -361,6 +365,7 @@ module.exports = (extensions = true) => ({
     alias($._exp_apply, $.apply),
     alias($._exp_record, $.record),
     ...(extensions ? [alias($._exp_projection, $.projection)] : []),
+    ...(extensions ? [alias($._exp_unboxed_sum, $.unboxed_sum)] : []),
     alias($._exp_arithmetic_sequence, $.arithmetic_sequence),
     alias($._exp_list_comprehension, $.list_comprehension),
     ...(extensions ? [alias($._exp_projection_selector, $.projection_selector)] : []),

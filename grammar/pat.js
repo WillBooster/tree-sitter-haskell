@@ -6,6 +6,8 @@ const {
   braces,
   brackets,
   tuple_parens,
+  unboxed: unboxed_delimited,
+  unboxed_sum,
 } = require('./util.js')
 
 module.exports = (unboxed = true) => ({
@@ -19,6 +21,8 @@ module.exports = (unboxed = true) => ({
   _pat_tuple_elems: $ => sep2(',', field('element', $._pat_texp)),
 
   _pat_tuple: $ => tuple_parens($, unboxed, $._pat_tuple_elems),
+
+  _pat_unboxed_sum: $ => unboxed_delimited($, unboxed_sum(field('element', $._pat_texp))),
 
   _pat_or: $ => parens($, sep2(';', field('alternative', $._pat_texp))),
 
@@ -103,6 +107,7 @@ module.exports = (unboxed = true) => ({
     alias($._pat_wildcard, $.wildcard),
     alias($._pat_parens, $.parens),
     alias($._pat_tuple, $.tuple),
+    ...(unboxed ? [alias($._pat_unboxed_sum, $.unboxed_sum)] : []),
     alias($._pat_or, $.or_pattern),
     alias($._pat_list, $.list),
     alias($._plist, $.list),
