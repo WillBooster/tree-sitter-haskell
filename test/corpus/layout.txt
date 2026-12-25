@@ -3685,7 +3685,7 @@ layout: infix operator starting with a dot in statement position ends layout
 ================================================================================
 
 a = b do
-    c
+  c
   .&&. d
 
 --------------------------------------------------------------------------------
@@ -3705,14 +3705,14 @@ a = b do
           (variable))))))
 
 ================================================================================
-layout: pragma between an explicit semicolon and the next line
+layout: explicit semicolon before a line that starts with a pragma
 ================================================================================
 
 instance A B where
   a = b; {-# INLINE a #-}
-  c = d; {-# INLINE c #-}
+  {-# INLINE c #-}
+  c = d
 
-{-# SPECIALIZE e :: A #-}
 e = f
 
 --------------------------------------------------------------------------------
@@ -3729,12 +3729,11 @@ e = f
           (match
             (variable)))
         (pragma)
+        (pragma)
         (bind
           (variable)
           (match
-            (variable)))
-        (pragma)))
-    (pragma)
+            (variable)))))
     (bind
       (variable)
       (match
