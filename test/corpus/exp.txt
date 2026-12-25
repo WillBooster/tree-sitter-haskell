@@ -3494,3 +3494,71 @@ e = f (#|a #) (#| x)
           (right_section
             (operator)
             (variable)))))))
+
+================================================================================
+exp: record with an operator as a field name
+================================================================================
+
+a = A { (<+>) = b, (A.<>) = b, A.c = b }
+
+a = (:+) { b = c }
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (record
+          (constructor)
+          (field_update
+            (field_name
+              (prefix_id
+                (operator)))
+            (variable))
+          (field_update
+            (prefix_id
+              (qualified
+                (module
+                  (module_id))
+                (operator)))
+            (variable))
+          (field_update
+            (qualified
+              (module
+                (module_id))
+              (field_name
+                (variable)))
+            (variable)))))
+    (bind
+      (variable)
+      (match
+        (record
+          (prefix_id
+            (constructor_operator))
+          (field_update
+            (field_name
+              (variable))
+            (variable)))))))
+
+================================================================================
+exp: function arrow as a type argument
+================================================================================
+
+a = f ((->) b)
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (apply
+          (variable)
+          (parens
+            (apply
+              (prefix_id
+                (operator))
+              (variable))))))))

@@ -103,6 +103,18 @@ clone primitive-unlifted https://github.com/andrewthad/primitive-unlifted 664631
   /src/Data/Primitive/Unlifted/MVar/Primops.hs # BSD-3-Clause
 clone cryptol https://github.com/GaloisInc/cryptol 5ed2036b60516cc83c7dad934ce01deeaba21c49 \
   /src/GHC/Num/Compat.hs /src/Cryptol/PrimeEC.hs # BSD-3-Clause
+clone turtle https://github.com/Gabriella439/turtle b3975531f8d6345da54b005f226adab095085865 \
+  /src/Turtle/Format.hs # BSD-3-Clause
+clone arithmoi https://github.com/Bodigrim/arithmoi 20d633de094fa2e5d26ec7c39acc20d7323d80bf \
+  /Math/NumberTheory/Quadratic/GaussianIntegers.hs # MIT
+clone accelerate https://github.com/AccelerateHS/accelerate ff192bd7aea2270b6019fa8f41634edf41b3d431 \
+  /src/Data/Array/Accelerate/AST/Environment.hs # BSD-3-Clause
+clone dhall https://github.com/dhall-lang/dhall-haskell c6d9b24fbef29b0710edd7972d336db31ebf4ea4 \
+  /dhall/src/Dhall/DirectoryTree.hs # BSD-3-Clause
+clone linear https://github.com/ekmett/linear 4cf48cd67e0966d5bea6c05847a2e35702d80013 \
+  /src/Linear/Affine.hs # BSD-3-Clause
+clone monad-control https://github.com/basvandijk/monad-control 378524047ba8f879133bd94e3586bac821187e9e \
+  /src/Control/Monad/Trans/Control.hs # BSD-3-Clause
 
 files=$(mktemp)
 output=$(mktemp)
