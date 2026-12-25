@@ -5345,11 +5345,23 @@
             "named": true
           },
           {
+            "type": "list",
+            "named": true
+          },
+          {
             "type": "prefix_id",
             "named": true
           },
           {
+            "type": "prefix_tuple",
+            "named": true
+          },
+          {
             "type": "qualified",
+            "named": true
+          },
+          {
+            "type": "unit",
             "named": true
           },
           {

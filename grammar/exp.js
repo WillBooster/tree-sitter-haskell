@@ -28,7 +28,13 @@ module.exports = (extensions = true) => ({
   _exp_typed_hole: _ => '_',
 
   _exp_th_quoted_name: $ => choice(
-    seq('\'', field('name', choice($._vars, $._cons))),
+    seq('\'', field('name', choice(
+      $._vars,
+      $._cons,
+      $.unit,
+      alias($._plist, $.list),
+      $.prefix_tuple,
+    ))),
     prec('prefix', seq('\'\'', field('type', $.type))),
   ),
 
@@ -171,7 +177,7 @@ module.exports = (extensions = true) => ({
 
   _statements: $ => layout_sort($, $._cmd_layout_start_do, field('statement', $.statement)),
 
-  rec: $ => seq('rec', $._statements),
+  rec: $ => seq(alias($._rec_keyword, 'rec'), $._statements),
 
   _do_keyword: _ => extensions ? choice('mdo', 'do') : 'do',
 

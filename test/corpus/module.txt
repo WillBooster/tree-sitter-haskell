@@ -392,3 +392,50 @@ module A (
       (export
         (namespace)
         (variable)))))
+
+================================================================================
+module: export a variable named pattern
+================================================================================
+
+module A (
+  -- * B
+  pattern
+  -- * C
+  , pattern D
+  , pattern (:+)
+  ) where
+
+import A (pattern, pattern B, type (+))
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (header
+    (module
+      (module_id))
+    (exports
+      (comment)
+      (export
+        (variable))
+      (comment)
+      (export
+        (namespace)
+        (name))
+      (export
+        (namespace)
+        (prefix_id
+          (constructor_operator)))))
+  (imports
+    (import
+      (module
+        (module_id))
+      (import_list
+        (import_name
+          (variable))
+        (import_name
+          (namespace)
+          (name))
+        (import_name
+          (namespace)
+          (prefix_id
+            (operator)))))))

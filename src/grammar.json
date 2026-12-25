@@ -2148,6 +2148,23 @@
                   {
                     "type": "SYMBOL",
                     "name": "_cons"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "unit"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_plist"
+                    },
+                    "named": true,
+                    "value": "list"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "prefix_tuple"
                   }
                 ]
               }
@@ -3045,7 +3062,12 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "STRING",
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_rec_keyword"
+          },
+          "named": false,
           "value": "rec"
         },
         {
@@ -5424,7 +5446,12 @@
       "type": "CHOICE",
       "members": [
         {
-          "type": "STRING",
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_pattern_keyword"
+          },
+          "named": false,
           "value": "pattern"
         },
         {
@@ -10215,7 +10242,12 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "STRING",
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_pattern_keyword"
+          },
+          "named": false,
           "value": "pattern"
         },
         {
@@ -13346,6 +13378,14 @@
     {
       "type": "SYMBOL",
       "name": "_proc_keyword"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_rec_keyword"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_pattern_keyword"
     },
     {
       "type": "PATTERN",

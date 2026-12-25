@@ -169,6 +169,11 @@ module.exports = {
     // The `proc` keyword of arrow notation, which the scanner recognizes from what follows it (see `proc_keyword`).
     $._proc_keyword,
 
+    // The keywords of recursive `do` blocks and pattern synonyms, which are also common names: `rec <- load`,
+    // `pattern :: Text`. The scanner recognizes them from what follows (see `rec_keyword` and `pattern_keyword`).
+    $._rec_keyword,
+    $._pattern_keyword,
+
     // The newline is used as a dummy symbol that is emitted whenever the scanner has to update its state even though
     // the current position must be parsed by the grammar.
     /\n/,

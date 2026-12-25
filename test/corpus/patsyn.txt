@@ -286,3 +286,40 @@ pattern A <- a `A.A` a
                 (module_id))
               (constructor)))
           (variable))))))
+
+================================================================================
+patsyn: pattern as a variable
+================================================================================
+
+pattern :: A -> B
+pattern a = b
+
+pattern = 1
+
+pattern, a :: A
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (signature
+      (variable)
+      (function
+        (name)
+        (name)))
+    (function
+      (variable)
+      (patterns
+        (variable))
+      (match
+        (variable)))
+    (bind
+      (variable)
+      (match
+        (literal
+          (integer))))
+    (signature
+      (binding_list
+        (variable)
+        (variable))
+      (name))))
