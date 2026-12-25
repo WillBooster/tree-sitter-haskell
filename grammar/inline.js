@@ -37,7 +37,6 @@ module.exports = {
     $._qvarsym,
     $._qconsym,
     $._sym,
-    $._qsym,
     $._pqsym,
     $._any_prefix_dot,
     $._any_tight_dot,
@@ -50,7 +49,6 @@ module.exports = {
     $._exp_name,
     $._exp_typed_hole,
     $._exp_greedy,
-    $._let,
 
     // ------------------------------------------------
     // pattern
@@ -96,6 +94,17 @@ module.exports = {
     $._function_head_patterns,
     $._function_head,
 
+    // ------------------------------------------------
+    // rules whose states are fewer or compress better when inlined
+    // ------------------------------------------------
+
+    $._layout_end,
+    $._unboxed_close,
+    $._colon2,
+    $._forall_end,
+    $._guards,
+    $._sym_prefix,
+    $._qvarid,
   ],
 
 }

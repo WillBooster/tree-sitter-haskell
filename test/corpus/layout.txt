@@ -1899,10 +1899,9 @@ a = [if | a -> a | a <- a]
                 (boolean
                   (variable)))
               (variable))
-            (guards
-              (pattern_guard
-                (variable)
-                (variable)))))))))
+            (pattern_guard
+              (variable)
+              (variable))))))))
 
 ================================================================================
 layout: newline after record brace in pattern
