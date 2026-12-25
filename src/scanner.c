@@ -1873,16 +1873,6 @@ static bool label_start(Env *env) {
   return is_id_char(next) || next == '"';
 }
 
-static Symbol finish_symop(Env *env, Symbol s);
-
-/**
- * A hash is an ordinary operator unless it closes an unboxed tuple.
- */
-static Symbol hash_symop(Env *env, Lexed next) {
-  if (next == LUnboxedClose && valid(env, UNBOXED_END)) return unboxed_end(env);
-  return finish_symop(env, VARSYM);
-}
-
 /**
  * See `token_end_layout_texp`.
  */
@@ -3018,8 +3008,10 @@ static Symbol process_token_symop(Env *env, bool whitespace, Lexed next) {
       if (!valid(env, LINEAR_ARROW)) return finish_symop(env, VARSYM);
       break;
     case LUnboxedClose:
+      if (valid(env, UNBOXED_END)) return unboxed_end(env);
+      return finish_symop(env, VARSYM);
     case LHash:
-      return hash_symop(env, next);
+      return finish_symop(env, VARSYM);
     case LTick:
       return left_section_ticked(env);
     case LUpper:
