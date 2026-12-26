@@ -332,9 +332,11 @@ typedef enum {
   WhereClause = 2,
   // The `=` or arrow after the head.
   BodyClause = 4,
-  // A lambda whose arrow comes next, and one whose arrow is the current token, see `lambda_in_guard`.
+  // A lambda whose arrow comes next, and one whose arrow is the current token, see `arrow_in_guard`.
   LambdaHead = 8,
   LambdaArrow = 16,
+  // A type annotation, whose arrows belong to the type, see `arrow_in_guard`.
+  Annotation = 32,
 } Clause;
 
 /**
@@ -1119,7 +1121,7 @@ static ContextSort current_context(Env *env) { return current_item(env).sort; }
 
 static void set_clauses(Env *env, uint32_t clauses) {
   Context item = current_item(env);
-  if (item.sort >= Braces || item.clauses == clauses) return;
+  if (item.sort > Braces || item.clauses == clauses) return;
   pop(env);
   push_item_context(env, item.sort, item.indent, clauses);
 }
@@ -2210,29 +2212,45 @@ static bool layout_in_guard(Env *env) {
   while (i > 0 && expects_no_arrow(array_get(contexts, i - 1))) i--;
   if (i == contexts->size || i < 2 || array_get(contexts, i - 1)->sort != Guard) return false;
   Context *item = array_get(contexts, i - 2);
-  return is_alternative(item) && (item->clauses & (GuardClause | BodyClause)) == GuardClause;
+  // Braces do not tell whether they contain alternatives, but an arrow after a guard is only valid there.
+  return (is_alternative(item) || item->sort == Braces) && (item->clauses & (GuardClause | BodyClause)) == GuardClause;
 }
 
 static bool lambda_start(Env *env);
+static bool annotation_start(Env *env);
+static bool annotation_end(Env *env, Lexed next);
 
 /**
- * The arrow of a lambda does not end a layout in a guard, so this records in which part of a lambda the next token is:
+ * The arrows of lambdas and types do not end a layout in a guard, so this records in which part of a lambda the next
+ * token is, and whether it is in the type of an annotation:
  *
- * > case x of a | let f = \y -> y -> f a
+ * > case x of a | let f :: Int -> Int; f = \y -> y -> f a
  */
-static Symbol lambda_in_guard(Env *env, Lexed next) {
+static Symbol arrow_in_guard(Env *env, Lexed next) {
   uint32_t clauses = has_contexts(env) ? array_back(&env->state->contexts)->clauses : 0;
-  if (next != LArrow && !char0(env, '\\') && !(clauses & LambdaArrow)) return FAIL;
+  if (next != LArrow && !char0(env, '\\') && !annotation_start(env) && !(clauses & (LambdaArrow | Annotation))) return FAIL;
   if (!layout_in_guard(env)) return FAIL;
-  uint32_t others = clauses & ~(LambdaHead | LambdaArrow);
-  if (next == LArrow) {
-    if (!(clauses & LambdaHead)) return FAIL;
-    set_clauses(env, others | LambdaArrow);
+  uint32_t updated = clauses;
+  if (annotation_start(env)) updated = (clauses & ~LambdaArrow) | Annotation;
+  else if (clauses & Annotation) {
+    if (annotation_end(env, next)) updated = clauses & ~Annotation;
   }
-  else if (clauses & LambdaArrow) set_clauses(env, others);
-  else if (!(clauses & LambdaHead) && lambda_start(env)) set_clauses(env, others | LambdaHead);
-  else return FAIL;
-  return update_state("lambda in guard");
+  else if (next == LArrow) {
+    if (clauses & LambdaHead) updated = (clauses & ~LambdaHead) | LambdaArrow;
+  }
+  else if (clauses & LambdaArrow) updated = clauses & ~LambdaArrow;
+  else if (lambda_start(env)) updated = clauses | LambdaHead;
+  if (updated == clauses) return FAIL;
+  set_clauses(env, updated);
+  return update_state("arrow in guard");
+}
+
+static bool annotation_start(Env *env) {
+  return char0(env, 0x2237) || (char0(env, ':') && char1(env, ':') && !symop_char(peek2(env)));
+}
+
+static bool annotation_end(Env *env, Lexed next) {
+  return next == LEquals || char0(env, 0x2190) || (char0(env, '<') && char1(env, '-') && !symop_char(peek2(env)));
 }
 
 static bool lambda_start(Env *env) {
@@ -3274,7 +3292,7 @@ static Symbol process_token_safe(Env *env, Lexed next, bool allow_pragma) {
       return end_layout_infix(env);
     case LArrow:
       if (!valid(env, ARROW)) return token_end_layout_texp(env);
-      if (valid(env, MINUS) && layout_in_guard(env) && !(current_item(env).clauses & LambdaArrow)) return end_layout(env, "guard arrow");
+      if (valid(env, MINUS) && layout_in_guard(env) && !(current_item(env).clauses & (LambdaArrow | Annotation))) return end_layout(env, "guard arrow");
       break;
     case LEquals:
       return end_layout_equals(env);
@@ -3640,7 +3658,7 @@ static bool constraint_lookahead_valid(Env *env);
  * Whether the scanner has nothing to do at the next token of a line, so that the lexer can skip the whitespace.
  */
 static bool is_plain_continuation(Env *env) {
-  if (is_eof(env) || constraint_lookahead_valid(env)) return false;
+  if (is_eof(env) || constraint_lookahead_valid(env) || layout_in_guard(env)) return false;
 #ifndef GHC2021_LEXICAL
   if ((PEEK == 'p' && (valid(env, PROC) || valid(env, PATTERN))) || (PEEK == 'r' && valid(env, REC))) return false;
 #endif
@@ -4020,7 +4038,7 @@ static Symbol interior(Env *env, bool whitespace) {
   dbg("interior, column %d, ws %d, token %s\n", column(env), whitespace, token_names[next]);
   bool is_unicode_name = next == LUpper && peek0(env) > 127 && valid(env, NAME);
   if (env->state->quoter && peek0(env) == '|') return FAIL;
-  SEQ(lambda_in_guard(env, next));
+  SEQ(arrow_in_guard(env, next));
   SEQ(resolve_semicolon(env, next));
   SEQ(process_token_interior(env, next));
   if (valid(env, SIZED_INTEGER) && peek0(env) >= '0' && peek0(env) <= '9' &&

@@ -3978,3 +3978,84 @@ a b = case b of
             (match
               (literal
                 (integer)))))))))
+
+================================================================================
+layout: arrows of types and lambdas in the guard of an alternative
+================================================================================
+
+a = case b of
+  c | let d :: e -> f
+          d = \g ->
+            1
+    , h -> i
+  j | k <- do { l :: m -> n } -> o
+x = case y of { z | let a :: b = c -> d; e -> f }
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (case
+          (variable)
+          (alternatives
+            (alternative
+              (variable)
+              (match
+                (guards
+                  (let
+                    (local_binds
+                      (signature
+                        (variable)
+                        (function
+                          (variable)
+                          (variable)))
+                      (bind
+                        (variable)
+                        (match
+                          (lambda
+                            (patterns
+                              (variable))
+                            (literal
+                              (integer)))))))
+                  (boolean
+                    (variable)))
+                (variable)))
+            (alternative
+              (variable)
+              (match
+                (guards
+                  (pattern_guard
+                    (variable)
+                    (do
+                      (exp
+                        (signature
+                          (variable)
+                          (function
+                            (variable)
+                            (variable)))))))
+                (variable)))))))
+    (bind
+      (variable)
+      (match
+        (case
+          (variable)
+          (alternatives
+            (alternative
+              (variable)
+              (match
+                (guards
+                  (let
+                    (local_binds
+                      (bind
+                        (variable)
+                        (variable)
+                        (match
+                          (variable))))))
+                (variable)))
+            (alternative
+              (variable)
+              (match
+                (variable)))))))))
