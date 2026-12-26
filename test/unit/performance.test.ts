@@ -10,26 +10,12 @@ await Parser.init();
 const parser = new Parser();
 parser.setLanguage(await Language.load(currentWasmPath(Root)));
 
-// Consumers parse files while they are being edited, when many lines do not parse, so error recovery must stay linear:
-// ten times the lines take about ten times as long, against a hundred times for a quadratic cost. The ratio catches a
-// cost that grows faster than the input even on a slow CI runner. The parses are timed in the CPU time of the thread
-// that runs them: wall-clock time is inflated unevenly by the test files running alongside, and the process's CPU time
-// also counts the engine's background threads, which compile the Wasm build and collect garbage during the parses.
-// 2,000 and 20,000 lines are measured after warm-up parses and in alternation, each keeping its fastest run; 18 leaves
-// a margin over the expected ratio of 10 while failing for growth faster than about n^1.25.
 test('parses a file with an error on each line in linear time', { timeout: 60_000 }, () => {
   const line = '= a\n';
   const small = line.repeat(2000);
   const large = line.repeat(20_000);
   parseCpuTime(large);
-  parseCpuTime(large);
-  let smallFastest = Infinity;
-  let largeFastest = Infinity;
-  for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large));
-  }
-  expect(largeFastest / smallFastest).toBeLessThan(18);
+  expectLinearTime(small, large, 18);
 });
 
 test.each([' + ', ' {- c -} '])(
@@ -45,29 +31,21 @@ test.each([' + ', ' {- c -} '])(
     expect(tree.rootNode.hasError).toBe(false);
     expect(tree.rootNode.descendantsOfType('variable')).toHaveLength(32_001);
     tree.delete();
-    parseCpuTime(large, false);
-    let smallFastest = Infinity;
-    let largeFastest = Infinity;
-    for (let run = 0; run < 5; run++) {
-      smallFastest = Math.min(smallFastest, parseCpuTime(small, false));
-      largeFastest = Math.min(largeFastest, parseCpuTime(large, false));
-    }
-    expect(largeFastest / smallFastest).toBeLessThan(9);
+    expectLinearTime(small, large, 9, false);
+  }
+);
+
+test.each(['class (', 'data (', 'newtype ('])(
+  'recovers from repeated %j in linear time',
+  { timeout: 60_000 },
+  (keyword) => {
+    expectLinearTime(keyword.repeat(1000), keyword.repeat(4000), 9);
   }
 );
 
 test('parses repeated unterminated macro-call comments in linear time', { timeout: 60_000 }, () => {
   const prefix = '#define import(x) x\nvalue=1\n';
-  const small = prefix + 'import /* a\n'.repeat(500);
-  const large = prefix + 'import /* a\n'.repeat(2000);
-  parseCpuTime(large);
-  let smallFastest = Infinity;
-  let largeFastest = Infinity;
-  for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large));
-  }
-  expect(largeFastest / smallFastest).toBeLessThan(9);
+  expectLinearTime(prefix + 'import /* a\n'.repeat(500), prefix + 'import /* a\n'.repeat(2000), 9);
 });
 
 test.each([
@@ -84,19 +62,22 @@ test.each([
 ])('parses malformed explicit lets in linear time: %j', { timeout: 60_000 }, (line) => {
   // Nested recovery is costly per line: keep the tenfold comparison within slow runners' timeout while measuring
   // enough lines for the smaller parse to span several thread CPU timer ticks.
-  const small = line.repeat(500);
-  const large = line.repeat(5000);
-  parseCpuTime(large);
+  expectLinearTime(line.repeat(500), line.repeat(5000), 18);
+});
+
+function expectLinearTime(small: string, large: string, maxRatio: number, expectedError = true): void {
+  parseCpuTime(large, expectedError);
   let smallFastest = Infinity;
   let largeFastest = Infinity;
   for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large));
+    smallFastest = Math.min(smallFastest, parseCpuTime(small, expectedError));
+    largeFastest = Math.min(largeFastest, parseCpuTime(large, expectedError));
   }
-  expect(largeFastest / smallFastest).toBeLessThan(18);
-});
+  expect(largeFastest / smallFastest).toBeLessThan(maxRatio);
+}
 
 function parseCpuTime(source: string, expectedError = true): number {
+  // Wall time includes other tests, and process CPU time includes background Wasm compilation and garbage collection.
   const start = process.threadCpuUsage();
   const tree = parser.parse(source);
   const { system, user } = process.threadCpuUsage(start);

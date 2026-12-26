@@ -3946,7 +3946,10 @@ static CtrResult ctr_lookahead_step(Env *env, CtrState *state, Lexed next) {
           state->reset = take_char_literal(env);
           return CtrUndecided;
         default:
-          if (varid_start_char(peek0(env))) state->reset = advance_while(env, 1, is_id_char);
+          if (varid_start_char(peek0(env))) {
+            if (token(env, "class") || token(env, "data") || token(env, "newtype")) return CtrImpossible;
+            state->reset = advance_while(env, 1, is_id_char);
+          }
           break;
       }
     default:
