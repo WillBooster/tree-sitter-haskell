@@ -126,7 +126,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@56.0.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@59.0.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-haskell --rename tree-sitter-haskell
 ```
 

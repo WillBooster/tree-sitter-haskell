@@ -3179,7 +3179,7 @@ static Symbol qq_body(Env *env) {
  * nothing because the next token is still `LSemi`.
  * Next it will enter `explicit_semicolon` again.
  * SEMICOLON is valid, but since the flag is set we fall through and defer to internal lexing.
- * The grammar advances into `semi` (in `util.js`), which causes SEMICOLON to become invalid.
+ * After the first explicit semicolon in `_semi`, the layout token SEMICOLON is no longer valid.
  * The scanner is executed before the second semicolon, where both functions skip again, this time additionally because
  * SEMICOLON is now invalid.
  *

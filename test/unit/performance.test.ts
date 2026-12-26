@@ -24,7 +24,6 @@ test.each([' + ', ' {- c -} '])(
   (separator) => {
     const source = (size: number): string =>
       `f = [ ${Array.from({ length: size }, (_, index) => `a${index}`).join(separator)} ]\n`;
-    // Thread CPU time can advance in ticks of a few milliseconds, so the smaller input must take several ticks.
     const small = source(8000);
     const large = source(32_000);
     const tree = parser.parse(large)!;
@@ -60,7 +59,7 @@ test('parses repeated unterminated macro-call comments in linear time', { timeou
   expectLinearTime(prefix + 'import /* a\n'.repeat(500), prefix + 'import /* a\n'.repeat(2000), 9);
 });
 
-// Cheap cases need more repetitions to span several CPU timer ticks. Nested recovery costs much more per line.
+// Nested recovery costs much more per line, so those cases use fewer repetitions.
 test.each<[string, number]>([
   ['v = let { x = 1 in x;\n', 500],
   ['v=let {x=1 in x;\nvalue = let { x = 1 in x;\n', 500],
@@ -85,10 +84,21 @@ function expectLinearTime(small: string, large: string, maxRatio: number, expect
   let smallFastest = Infinity;
   let largeFastest = Infinity;
   for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small, expectedError));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large, expectedError));
+    smallFastest = Math.min(smallFastest, sampleCpuTime(small, expectedError));
+    largeFastest = Math.min(largeFastest, sampleCpuTime(large, expectedError));
   }
   expect(largeFastest / smallFastest).toBeLessThan(maxRatio);
+}
+
+function sampleCpuTime(source: string, expectedError: boolean): number {
+  // A single parse can register zero on systems where the thread CPU clock advances in 4 ms ticks.
+  let elapsed = 0;
+  let parses = 0;
+  do {
+    elapsed += parseCpuTime(source, expectedError);
+    parses++;
+  } while (elapsed < 20_000);
+  return elapsed / parses;
 }
 
 function parseCpuTime(source: string, expectedError = true): number {

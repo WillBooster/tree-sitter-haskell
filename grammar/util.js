@@ -27,52 +27,36 @@ const promoted = (...rule) => seq('\'', ...rule)
 
 const prefix_at = ($, ...rule) => prec('prefix', seq($._prefix_at, ...rule))
 
-const semi = $ => choice(repeat1(';'), $._cond_layout_semicolon)
-
-const semi_opt = $ => optional(semi($))
-
-const semis = ($, rule) => sep1(semi($), rule)
-
-const layout_sort_single = ($, start, rule) => seq(
-  choice(start, alias($._cmd_layout_start_explicit, '{')),
-  rule,
-  $._layout_end,
-)
+const layout = ($, rule) => layout_sort($, $._cmd_layout_start, rule)
 
 /**
  * The start rule must be a `_cmd_layout_<type>` external so the scanner can push a layout context.
  * Layout-start externals make the scanner record the current column; conditional end and semicolon tokens compare it.
  */
-const layout_sort = ($, start, rule) => seq(
-  choice(start, alias($._cmd_layout_start_explicit, '{')),
-  optional(seq(
-    semi_opt($),
-    semis($, rule),
-    semi_opt($),
-  )),
-  $._layout_end,
-)
+const layout_sort = ($, start, rule) => layout_block($, start, optional(seq(
+  optional($._semi),
+  sep1($._semi, rule),
+  optional($._semi),
+)))
 
 /**
  * The scanner emits a layout-start token unconditionally after layout introducers, including single-element alternatives.
  */
-const layout_single = ($, rule) => layout_sort_single($, $._cmd_layout_start, rule)
+const layout_single = ($, rule) => layout_block($, $._cmd_layout_start, rule)
 
-const layout = ($, rule) => layout_sort($, $._cmd_layout_start, rule)
+const layout_block = ($, start, ...rules) => seq(
+  choice(start, alias($._cmd_layout_start_explicit, '{')),
+  ...rules,
+  $._layout_end,
+)
 
 const unboxed = ($, ...rules) => seq($._unboxed_open, ...rules, $._unboxed_close)
 
-/**
- * The alternatives of an unboxed sum other than the one present are represented only by their bars.
- */
 const unboxed_sum = rule => choice(
   seq(repeat1('|'), rule, repeat('|')),
   seq(rule, repeat1('|')),
 )
 
-/**
- * Unboxed tuples share the node types of their boxed counterparts and differ only in their delimiters.
- */
 const tuple_parens = ($, unboxed_syntax, ...rule) => unboxed_syntax
   ? choice(parens($, ...rule), unboxed($, ...rule))
   : parens($, ...rule)
@@ -100,10 +84,7 @@ module.exports = {
   ticked,
   promoted,
   prefix_at,
-  semi,
-  semi_opt,
-  semis,
-  layout_sort_single,
+  layout_block,
   layout_sort,
   layout_single,
   layout,
