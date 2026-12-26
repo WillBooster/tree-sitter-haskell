@@ -49,14 +49,12 @@ module.exports = (hash = '#', magicHash = true) => ({
 
   _paren_open: $ => seq(alias(/\(/, '('), $._cmd_texp_start),
   _paren_close: $ => seq(alias(/\)/, ')'), $._cmd_texp_end),
-  _bracket_open: $ => seq('[', $._cmd_texp_start),
+  _bracket_open: $ => seq('[', $._cmd_bracket_start),
   _bracket_close: $ => seq(']', $._cmd_texp_end),
 
   _unboxed_open: $ => seq(alias(/\(/, '('), alias($._cmd_unboxed_start, hash)),
   _unboxed_close: $ => alias($._cmd_unboxed_end, `${hash})`),
 
-  _where: $ => seq(optional($._phantom_where), 'where'),
-
-  _bar: $ => seq(optional($._phantom_bar), '|'),
+  _where: _ => 'where',
 
 })

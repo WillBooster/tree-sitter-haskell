@@ -120,19 +120,23 @@ typedef enum {
   START_IF,
   START_LET,
   START_QUOTE,
+  START_GADT,
   START_EXPLICIT,
   END,
   END_EXPLICIT,
   START_BRACE,
   END_BRACE,
   START_TEXP,
+  START_BRACKET,
+  START_GUARD,
+  START_CONDITION,
   END_TEXP,
-  WHERE,
+  ELSE,
+  OF,
   IN,
   ARROW,
   LINEAR_ARROW,
   BAR,
-  DERIVING,
   EQUALS,
   COMMENT,
   HADDOCK,
@@ -189,19 +193,23 @@ static const char *sym_names[] = {
   "start_if",
   "start_let",
   "start_quote",
+  "start_gadt",
   "start_explicit",
   "end",
   "end_explicit",
   "start_brace",
   "end_brace",
   "start_texp",
+  "start_bracket",
+  "start_guard",
+  "start_condition",
   "end_texp",
-  "where",
+  "else",
+  "of",
   "in",
   "arrow",
   "linear_arrow",
   "bar",
-  "deriving",
   "equals",
   "comment",
   "haddock",
@@ -270,9 +278,14 @@ typedef enum {
   CaseLayout,
   LetLayout,
   QuoteLayout,
+  GadtLayout,
   MultiWayIfLayout,
   Braces,
+  Record,
   TExp,
+  Bracket,
+  Unboxed,
+  Guard,
 #ifdef HSC_EXT
   HscBraces,
 #endif
@@ -288,9 +301,14 @@ static char const *context_names[] = {
   "case",
   "let",
   "quote",
+  "gadt",
   "multi_way_if",
   "braces",
+  "record",
   "texp",
+  "bracket",
+  "unboxed",
+  "guard",
 #ifdef HSC_EXT
   "hsc-braces",
 #endif
@@ -301,12 +319,23 @@ static char const *context_names[] = {
 #endif
 
 /**
+ * What the current alternative or declaration of a layout already contains, which decides whether a following `|` or
+ * `where` continues it or ends the layout.
+ */
+typedef enum {
+  GuardClause = 1,
+  WhereClause = 2,
+} Clause;
+
+/**
  * Each context record represents `count` identical contexts. A `NoContext` record instead repeats the preceding
  * `pattern_width` raw records for `extra_cycles` additional copies; that pattern may itself contain repeat records.
  * Markers are not layout contexts: stack readers must skip them or expand their final cycle before removing a context.
  */
 typedef struct {
   ContextSort sort;
+  // The `Clause` flags of the current item of a layout.
+  uint32_t clauses;
   uint32_t indent;
   uint32_t count;
   uint32_t pattern_width;
@@ -965,6 +994,7 @@ static bool has_contexts(Env *env) { return env->state->contexts.size != 0; }
 
 enum { ContextPatternWindow = 64 };
 
+static void push_item_context(Env *env, ContextSort sort, uint32_t indent, uint32_t clauses);
 static void compress_context_pattern(Contexts *contexts);
 static bool context_pattern_matches(const Contexts *contexts, uint32_t previous, uint32_t current, uint32_t width);
 static void expand_context_pattern(Contexts *contexts);
@@ -972,19 +1002,21 @@ static void expand_context_pattern(Contexts *contexts);
 /**
  * Push a layout context onto the stack.
  */
-static void push_context(Env *env, ContextSort sort, uint32_t indent) {
+static void push_context(Env *env, ContextSort sort, uint32_t indent) { push_item_context(env, sort, indent, 0); }
+
+static void push_item_context(Env *env, ContextSort sort, uint32_t indent, uint32_t clauses) {
   if (sort == Braces) indent = 0;
   dbg("push: %s %d\n", context_names[sort], indent);
   Contexts *contexts = &env->state->contexts;
   if (contexts->size) {
     Context *last = array_back(contexts);
-    if (last->sort == sort && last->indent == indent && last->count < UINT32_MAX && last->extra_cycles == 0) {
+    if (last->sort == sort && last->clauses == clauses && last->indent == indent && last->count < UINT32_MAX && last->extra_cycles == 0) {
       last->count++;
       compress_context_pattern(contexts);
       return;
     }
   }
-  Context ctx = (Context) {.sort = sort, .indent = indent, .count = 1};
+  Context ctx = (Context) {.sort = sort, .clauses = clauses, .indent = indent, .count = 1};
   array_push(contexts, ctx);
   compress_context_pattern(contexts);
 }
@@ -1018,7 +1050,7 @@ static bool context_pattern_matches(const Contexts *contexts, uint32_t previous,
   for (uint32_t i = 0; i < width; i++) {
     Context a = *array_get(contexts, previous + i);
     Context b = *array_get(contexts, current + i);
-    if (a.sort != b.sort || a.indent != b.indent || a.count != b.count
+    if (a.sort != b.sort || a.clauses != b.clauses || a.indent != b.indent || a.count != b.count
         || a.pattern_width != b.pattern_width || a.extra_cycles != b.extra_cycles
         || (a.sort == NoContext && a.pattern_width > i)) return false;
   }
@@ -1051,12 +1083,26 @@ static void pop(Env *env) {
   }
 }
 
-static ContextSort current_context(Env *env) {
+static Context current_item(Env *env) {
   for (uint32_t i = env->state->contexts.size; i > 0; i--) {
     Context context = *array_get(&env->state->contexts, i - 1);
-    if (context.sort != NoContext) return context.sort;
+    if (context.sort != NoContext) return context;
   }
-  return NoContext;
+  return (Context) {.sort = NoContext};
+}
+
+static ContextSort current_context(Env *env) { return current_item(env).sort; }
+
+static void set_clauses(Env *env, uint32_t clauses) {
+  Context item = current_item(env);
+  if (item.sort >= Braces || item.clauses == clauses) return;
+  pop(env);
+  push_item_context(env, item.sort, item.indent, clauses);
+}
+
+static bool in_texp(Env *env) {
+  ContextSort sort = current_context(env);
+  return sort >= TExp && sort <= Guard;
 }
 
 static bool is_layout_context(Env *env) {
@@ -1105,8 +1151,12 @@ static bool in_module_header(Env *env) {
 static Symbol context_end_sym(ContextSort s) {
   switch (s) {
     case TExp:
+    case Bracket:
+    case Unboxed:
+    case Guard:
       return END_TEXP;
     case Braces:
+    case Record:
 #ifdef HSC_EXT
     case HscBraces:
 #endif
@@ -1694,7 +1744,7 @@ static CppDirective cpp_directive(Env *env) {
  */
 static Symbol start_brace(Env *env) {
   if (valid(env, START_BRACE)) {
-    push_context(env, Braces, 0);
+    push_context(env, Record, 0);
     return finish(START_BRACE, "start_brace");
   }
   return FAIL;
@@ -1704,7 +1754,7 @@ static Symbol start_brace(Env *env) {
  * See `start_brace`.
  */
 static Symbol end_brace(Env *env) {
-  if (valid(env, END_BRACE) && (current_context(env) == Braces
+  if (valid(env, END_BRACE) && (current_context(env) == Record
 #ifdef HSC_EXT
       || current_context(env) == HscBraces
 #endif
@@ -1737,6 +1787,8 @@ static ContextSort layout_sort(Symbol s) {
       return LetLayout;
     case START_QUOTE:
       return QuoteLayout;
+    case START_GADT:
+      return GadtLayout;
     default:
       return DeclLayout;
   }
@@ -1745,6 +1797,8 @@ static ContextSort layout_sort(Symbol s) {
 typedef struct {
   Symbol sym;
   ContextSort sort;
+  // Whether the layout belongs to a `where`.
+  bool clause;
 } StartLayout;
 
 /**
@@ -1760,6 +1814,7 @@ static StartLayout valid_layout_start(Env *env, Lexed next) {
   StartLayout start = {.sym = valid_layout_start_sym(env), .sort = NoContext};
   if (uninitialized(env) || start.sym == FAIL) return start;
   ContextSort sort = layout_sort(start.sym);
+  start.clause = sort == DeclLayout;
   switch (next) {
     case LBar:
       break;
@@ -1789,7 +1844,7 @@ static StartLayout valid_layout_start(Env *env, Lexed next) {
  * alt can start at the same level as the case layout.
  */
 static bool indent_can_start_layout(Env *env, ContextSort sort, uint32_t indent) {
-  if (current_context(env) == Braces || sort == QuoteLayout) return true;
+  if (current_context(env) == Braces || current_context(env) == Record || sort == QuoteLayout) return true;
   uint32_t cur = current_indent(env);
   return (indent > cur || (indent == cur && sort == DoLayout));
 }
@@ -1811,11 +1866,22 @@ static Symbol start_layout(Env *env, const StartLayout start, uint32_t indent, c
   if (module_header) pop(env);
   if (start.sort == Braces) MARK("start_layout brace");
   else if (!module_header && !indent_can_start_layout(env, start.sort, indent)) return FAIL;
+  if (start.clause) set_clauses(env, current_item(env).clauses | WhereClause);
   push_context(env, start.sort, indent);
   return finish(start.sym, desc);
 }
 
+/**
+ * After `if`, anything but a bar starts the condition of a conditional.
+ */
+static Symbol start_condition(Env *env, Lexed next) {
+  if (!valid(env, START_CONDITION) || next == LBar) return FAIL;
+  push_context(env, Guard, 0);
+  return finish(START_CONDITION, "condition");
+}
+
 static Symbol start_layout_interior(Env *env, Lexed next) {
+  SEQ(start_condition(env, next));
   StartLayout start = valid_layout_start(env, next);
   if (start.sort == NoContext) return FAIL;
   return start_layout(env, start, start_column(env), "interior");
@@ -1826,6 +1892,7 @@ static Symbol start_layout_interior(Env *env, Lexed next) {
  * to compute it.
  */
 static Symbol start_layout_newline(Env *env) {
+  SEQ(start_condition(env, env->state->newline.end));
   StartLayout start = valid_layout_start(env, env->state->newline.end);
   if (start.sort == NoContext) return FAIL;
   Symbol result = start_layout(env, start, env->state->newline.indent, "newline");
@@ -1872,7 +1939,7 @@ static bool unboxed_start(Env *env) {
 static Symbol unboxed_end(Env *env) {
   advance_over(env, HASH_WIDTH);
   MARK("unboxed end");
-  if (current_context(env) == TExp) pop(env);
+  pop(env);
   return UNBOXED_END;
 }
 
@@ -1888,16 +1955,30 @@ static bool label_start(Env *env) {
  * See `token_end_layout_texp`.
  */
 static Symbol texp_context(Env *env) {
+  // After `if`, the next token decides, see `start_condition`.
+  if (valid(env, START_CONDITION) && !valid(env, START_IF)) {
+    push_context(env, Guard, 0);
+    return finish(START_CONDITION, "texp_context");
+  }
   // Both are valid right after an opening parenthesis, so the run ends with one of them.
   if (valid(env, UNBOXED_START) && unboxed_start(env)) {
-    push_context(env, TExp, 0);
+    push_context(env, Unboxed, 0);
     return UNBOXED_START;
   }
   if (valid(env, START_TEXP)) {
     push_context(env, TExp, 0);
     return finish(START_TEXP, "texp_context");
   }
-  else if (valid(env, END_TEXP) && current_context(env) == TExp) {
+  else if (valid(env, START_BRACKET)) {
+    push_context(env, Bracket, 0);
+    return finish(START_BRACKET, "texp_context");
+  }
+  else if (valid(env, START_GUARD)) {
+    set_clauses(env, current_item(env).clauses | GuardClause);
+    push_context(env, Guard, 0);
+    return finish(START_GUARD, "texp_context");
+  }
+  else if (valid(env, END_TEXP) && in_texp(env)) {
     pop(env);
     return finish(END_TEXP, "texp_context");
   }
@@ -1918,7 +1999,7 @@ static Symbol end_layout_unchecked(Env *env, const char *restrict desc) {
  * If a layout end is valid at this position, pop a context and succeed with layout end.
  */
 static Symbol end_layout(Env *env, const char *restrict desc) {
-  if (valid(env, END)) return end_layout_unchecked(env, desc);
+  if (valid(env, END) && is_layout_context(env)) return end_layout_unchecked(env, desc);
   else return FAIL;
 }
 
@@ -1963,6 +2044,14 @@ static Symbol end_layout_indent(Env *env) {
   return FAIL;
 }
 
+/**
+ * Whether the next token starts a line at or before the indent of a nested layout.
+ */
+static bool at_item_start(Env *env) {
+  return newline_active(env) && is_semicolon_context(env) && !top_layout(env)
+    && indent_lesseq(env, env->state->newline.indent);
+}
+
 static bool pending_layout_semicolon(Env *env) {
   return is_semicolon_context(env)
     && !(env->state->newline.no_semi || env->state->newline.skip_semi)
@@ -1986,9 +2075,7 @@ static bool pending_layout_semicolon(Env *env) {
  * It doesn't apply to multi-way if layouts, because those don't use semicolons.
  */
 static Symbol end_layout_infix(Env *env) {
-  if (newline_active(env) && valid(env, SEMICOLON) && pending_layout_semicolon(env)) return FAIL;
-  if (!valid(env, VARSYM) && !valid(env, CONSYM)) return end_layout(env, "symop invalid");
-  return FAIL;
+  return at_item_start(env) ? end_layout(env, "symop at item start") : FAIL;
 }
 
 /**
@@ -2008,8 +2095,11 @@ static Symbol end_layout_infix(Env *env) {
  * `where` is parsed, but invalid.
  */
 static Symbol end_layout_where(Env *env) {
-  if (valid(env, END) && !valid(env, WHERE) && is_layout_context(env)) return end_layout(env, "where");
-  return FAIL;
+  Context item = current_item(env);
+  bool ends = item.sort == DoLayout || item.sort == MultiWayIfLayout
+    || (item.sort == CaseLayout && (item.clauses & WhereClause))
+    || at_item_start(env);
+  return ends ? end_layout(env, "where") : FAIL;
 }
 
 /**
@@ -2035,9 +2125,7 @@ static Symbol end_layout_in(Env *env) {
  * For GADT constructor layouts.
  */
 static Symbol end_layout_deriving(Env *env) {
-  if (valid(env, END) && !valid(env, DERIVING) && !top_layout(env) && current_context(env) == DeclLayout)
-    return end_layout(env, "deriving");
-  return FAIL;
+  return current_context(env) == GadtLayout ? end_layout(env, "deriving") : FAIL;
 }
 
 /**
@@ -2050,8 +2138,8 @@ static bool layouts_in_texp(Env *env) {
   for (int32_t i = (int32_t) env->state->contexts.size - 1; i >= 0; i--) {
     ContextSort sort = array_get(&env->state->contexts, i)->sort;
     if (sort == QuoteLayout) return false;
-    if (sort == TExp || sort == Braces) return true;
-    if (sort > Braces && sort != NoContext) break;
+    if (sort >= Braces && sort <= Guard) return true;
+    if (sort > Guard && sort != NoContext) break;
   }
   return false;
 }
@@ -2080,6 +2168,32 @@ static bool layouts_in_texp(Env *env) {
  */
 static Symbol token_end_layout_texp(Env *env) {
   return (valid(env, END) && layouts_in_texp(env)) ? end_layout(env, "texp") : FAIL;
+}
+
+/**
+ * A bar continues the guards of the current item, or starts them where `BAR` is valid. Otherwise it belongs to an outer
+ * construct:
+ *
+ * > f x | g x = case x of a -> a | otherwise = x
+ * > [a | let b = c | d <- e]
+ *
+ * In declarations, it can also separate constructors, which only an enclosing tuple expression rules out.
+ */
+static Symbol end_layout_bar(Env *env) {
+  if (valid(env, BAR)) return FAIL;
+  Context item = current_item(env);
+  if ((item.clauses & GuardClause) && !(item.clauses & WhereClause)) return FAIL;
+  switch (item.sort) {
+    case DoLayout:
+    case CaseLayout:
+    case LetLayout:
+      return end_layout(env, "bar");
+    case DeclLayout:
+    case GadtLayout:
+      return token_end_layout_texp(env);
+    default:
+      return FAIL;
+  }
 }
 
 /**
@@ -2308,7 +2422,7 @@ static bool before_closing_paren(TSLexer *lexer);
  * that `LEFT_SECTION_OP` won't be valid in the next run, but all other infix operators are.
  */
 static Symbol left_section_op(Env *env, uint32_t start) {
-  if (valid(env, LEFT_SECTION_OP)) {
+  if (valid(env, LEFT_SECTION_OP) && current_context(env) == TExp) {
     advance_before(env, start);
     Space space = skip_whitespace(env);
     if (char_at(env, start, ')')) return finish(LEFT_SECTION_OP, "left section");
@@ -2341,7 +2455,7 @@ static Symbol left_section_ticked(Env *env) {
  * This marks the range to emit a terminal.
  */
 static Symbol finish_symop(Env *env, Symbol s) {
-  if (valid(env, s) || valid(env, LEFT_SECTION_OP)) {
+  if (valid(env, s) || (valid(env, LEFT_SECTION_OP) && current_context(env) == TExp)) {
     uint32_t after_symop = symop_lookahead(env);
     SEQ(left_section_op(env, after_symop));
     MARK("symop");
@@ -3010,6 +3124,7 @@ static Symbol qq_body(Env *env) {
 static Symbol explicit_semicolon(Env *env) {
   if (valid(env, SEMICOLON) && !env->state->newline.skip_semi) {
     env->state->newline.skip_semi = true;
+    set_clauses(env, 0);
     return update_state("explicit semicolon enable");
   }
   return FAIL;
@@ -3034,6 +3149,7 @@ static Symbol resolve_semicolon(Env *env, Lexed next) {
 static Symbol semicolon(Env *env) {
   if (pending_layout_semicolon(env)) {
     env->state->newline.no_semi = true;
+    set_clauses(env, 0);
     return finish(SEMICOLON, "newline");
   }
   else return FAIL;
@@ -3062,8 +3178,7 @@ static Symbol process_token_safe(Env *env, Lexed next, bool allow_pragma) {
     case LDeriving:
       return end_layout_deriving(env);
     case LBar:
-      if (!valid(env, BAR)) return end_layout(env, "bar");
-      break;
+      return end_layout_bar(env);
     case LPragma:
       return allow_pragma ? pragma(env) : FAIL;
     case LBlockComment:
@@ -3139,7 +3254,7 @@ static Symbol process_token_symop(Env *env, bool whitespace, Lexed next) {
 #endif
   switch (next) {
     case LDotDot:
-      SEQ(finish_if_valid(env, DOTDOT, "symop"));
+      if (current_context(env) == Bracket) SEQ(finish_if_valid(env, DOTDOT, "symop"));
       return tight_op(env, whitespace, QUAL_DOT);
     case LDotId:
       return dot_id(env, whitespace);
@@ -3167,7 +3282,7 @@ static Symbol process_token_symop(Env *env, bool whitespace, Lexed next) {
       if (!valid(env, LINEAR_ARROW)) return finish_symop(env, VARSYM);
       break;
     case LUnboxedClose:
-      if (valid(env, UNBOXED_END)) return unboxed_end(env);
+      if (valid(env, UNBOXED_END) && current_context(env) == Unboxed) return unboxed_end(env);
       return finish_symop(env, VARSYM);
     case LHash:
       return finish_symop(env, VARSYM);
@@ -3204,6 +3319,17 @@ static Symbol process_token_splice(Env *env, Lexed next) {
 }
 
 /**
+ * End the layouts within the head of a conditional or `case`, then the head itself.
+ */
+static Symbol end_head(Env *env, Symbol keyword) {
+  SEQ(end_layout(env, "else/of"));
+  if (!valid(env, keyword) || current_context(env) != Guard) return FAIL;
+  pop(env);
+  MARK("end head");
+  return finish(keyword, "end head");
+}
+
+/**
  * Process a `Lexed` token for an interior position.
  */
 static Symbol process_token_interior(Env *env, Lexed next) {
@@ -3219,6 +3345,10 @@ static Symbol process_token_interior(Env *env, Lexed next) {
       return FAIL;
     case LSemi:
       return explicit_semicolon(env);
+    case LElse:
+      return end_head(env, ELSE);
+    case LOf:
+      return end_head(env, OF);
     case LBracketOpen:
       return finish(QQ_START, "qq_start");
     default:
@@ -4023,6 +4153,7 @@ enum {
   ContextPattern = ContextReference | 2,
   ContextSearchWindow = 64,
   ContextSortMask = ContextRepeat - 1,
+  ContextClauseShift = 7,
 };
 
 _Static_assert(NoContext <= ContextSortMask, "Context sorts must fit in the serialized tag");
@@ -4121,6 +4252,7 @@ static void deserialize_context_run(Contexts *contexts, uint32_t tag, const char
   uint32_t count = (tag & ContextRepeat) ? deserialize_uint(cursor, end) + 1 : 1;
   Context context = {
     .sort = tag & ContextSortMask,
+    .clauses = tag >> ContextClauseShift,
     .indent = (tag & ContextIndent) ? deserialize_uint(cursor, end) : 0,
     .count = count,
   };
@@ -4153,7 +4285,8 @@ static bool serialize_context(char *buffer, unsigned *length, Context context, u
       && serialize_uint(buffer, length, context.pattern_width)
       && serialize_uint(buffer, length, context.extra_cycles);
   }
-  uint32_t tag = context.sort | (count > 1 ? ContextRepeat : 0) | (context.indent > 0 ? ContextIndent : 0);
+  uint32_t tag = context.sort | (count > 1 ? ContextRepeat : 0) | (context.indent > 0 ? ContextIndent : 0)
+    | (context.clauses << ContextClauseShift);
   return serialize_uint(buffer, length, tag)
     && (count == 1 || serialize_uint(buffer, length, count - 1))
     && (context.indent == 0 || serialize_uint(buffer, length, context.indent));
@@ -4231,7 +4364,7 @@ static ContextMatch context_match_at_distance(const Contexts *contexts, uint32_t
     Context current = *array_get(contexts, start + match.count);
     Context previous = *array_get(contexts, start + match.count - distance);
     if (current.extra_cycles != previous.extra_cycles || current.pattern_width != previous.pattern_width
-        || current.sort != previous.sort || current.count != previous.count
+        || current.sort != previous.sort || current.clauses != previous.clauses || current.count != previous.count
         || (current.indent == 0) != (previous.indent == 0)) break;
     if (current.indent) {
       int64_t difference = (int64_t) current.indent - previous.indent;

@@ -85,7 +85,7 @@ return {
   _bind_matches: $ => seq(
     choice(
       field('match', alias($._simple_bind_match, $.match)),
-      repeat1(field('match', alias($._bind_match, $.match))),
+      seq(optional($._phantom_bar), repeat1(field('match', alias($._bind_match, $.match)))),
     ),
     optional(field('binds', $.where_clause)),
   ),

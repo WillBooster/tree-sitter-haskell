@@ -56,6 +56,7 @@ module.exports = {
     $._cmd_layout_start_if,
     $._cmd_layout_start_let,
     $._cmd_layout_start_quote,
+    $._cmd_layout_start_gadt,
     // This variant is used in a `choice` with the others, and serves only to create a terminal node for explicit
     // braces.
     // If the scanner emitted the same symbol for virtual and explicit braces, we would either get an anonymous node
@@ -84,16 +85,21 @@ module.exports = {
     // In parenthesized or bracketed expressions, certain tokens (like commas, bars, and closing brackets), can end
     // layouts, so the scanner must be aware of them.
     $._cmd_texp_start,
+    $._cmd_bracket_start,
+    $._cmd_guard_start,
+    $._cmd_condition_start,
     $._cmd_texp_end,
+
+    // The keywords that end the head of a conditional or `case`, which pop its context.
+    $._cond_else,
+    $._cond_of,
 
     // Signal to the scanner that these symbols are valid.
     // See the explanation of phantom symbols above.
-    $._phantom_where,
     $._phantom_in,
     $._phantom_arrow,
     $._phantom_linear_arrow,
     $._phantom_bar,
-    $._phantom_deriving,
     $._phantom_equals,
 
     // Detect and emit text nodes for comments and CPP.

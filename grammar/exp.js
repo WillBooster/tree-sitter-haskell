@@ -136,6 +136,7 @@ module.exports = (extensions = true) => ({
   _exp_lambda: $ => seq(
     '\\',
     field('patterns', $.patterns),
+    optional($._phantom_arrow),
     $._arrow,
     field('expression', $._exp),
   ),
@@ -143,6 +144,7 @@ module.exports = (extensions = true) => ({
   _exp_proc: $ => seq(
     alias($._proc_keyword, 'proc'),
     field('pattern', $.pattern_operand),
+    optional($._phantom_arrow),
     $._arrow,
     field('command', $._exp),
   ),
@@ -151,12 +153,13 @@ module.exports = (extensions = true) => ({
 
   _exp_conditional: $ => seq(
     'if',
+    $._cmd_condition_start,
     field('if', $._exp),
     repeat(';'),
     'then',
     field('then', $._exp),
     repeat(';'),
-    'else',
+    alias($._cond_else, 'else'),
     field('else', $._exp),
   ),
 
@@ -206,17 +209,16 @@ module.exports = (extensions = true) => ({
 
   match: $ => seq(
     $._guards,
-    optional($._phantom_arrow),
     $._arrow,
     $._cmd_texp_end,
     field('expression', $._exp),
   ),
 
-  _simple_match: $ => seq($._arrow, field('expression', $._exp)),
+  _simple_match: $ => seq(optional($._phantom_arrow), $._arrow, field('expression', $._exp)),
 
   _matches: $ => field('match', choice(
     alias($._simple_match, $.match),
-    repeat1($.match),
+    seq(optional($._phantom_bar), repeat1($.match)),
   )),
 
   alternative: $ => seq(
@@ -234,7 +236,7 @@ module.exports = (extensions = true) => ({
   alternatives: $ => layout_sort($, $._cmd_layout_start_case, field('alternative', $.alternative)),
   _nalts: $ => layout_sort($, $._cmd_layout_start_case, field('alternative', alias($._nalt, $.alternative))),
 
-  _exp_case: $ => seq('case', $._exp, 'of', optional(field('alternatives', $.alternatives))),
+  _exp_case: $ => seq('case', $._cmd_condition_start, $._exp, alias($._cond_of, 'of'), optional(field('alternatives', $.alternatives))),
 
   _exp_lambda_case: $ => seq(
     '\\',

@@ -34,8 +34,8 @@ module.exports = {
   guards: $ => sep1(',', field('guard', $.guard)),
 
   _guards: $ => seq(
-    $._bar,
-    $._cmd_texp_start,
+    '|',
+    $._cmd_guard_start,
     field('guards', $.guards),
   ),
 

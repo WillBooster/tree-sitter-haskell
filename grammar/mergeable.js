@@ -7,7 +7,11 @@
  */
 module.exports = {
   mergeableExternals: $ => [
-    ...['where', 'in', 'arrow', 'bar', 'deriving', 'equals'].map(name => ({
+    { token: $._cond_layout_end, unless: [$._phantom_in] },
+    $._cond_layout_end_explicit,
+    $._cond_else,
+    $._cond_of,
+    ...['in', 'arrow', 'bar', 'equals'].map(name => ({
       token: $[`_phantom_${name}`],
       unless: [$._cond_layout_end],
     })),
@@ -20,14 +24,14 @@ module.exports = {
     { token: $._cond_qual_dot, unless: ['.', '..', $._varsym, $._cond_left_section_op] },
     { token: $._cond_tight_dot, unless: ['.', $._cond_qual_dot, $._varsym] },
     { token: $._cond_prefix_dot, unless: ['.', $._varsym, $._cond_left_section_op] },
-    { token: $._cond_dotdot, unless: ['..', $._cond_qual_dot] },
+    $._cond_dotdot,
     ...['tight_at', 'prefix_at', 'tight_bang', 'prefix_bang', 'tight_tilde', 'prefix_tilde', 'prefix_percent'].map(name => ({
       token: $[`_cond_${name}`],
       unless: [$._varsym, $._cond_left_section_op],
     })),
     { token: $._cond_qualified_op, unless: [$.name] },
     // The body of a quasiquote can start with an operator character, so the bar before it must not extend to `|#`.
-    { token: $._cond_left_section_op, unless: [$.name, '.', '|'] },
+    $._cond_left_section_op,
     {
       token: $._cond_no_section_op,
       unless: [$.name, $._varsym, $._consym, '|', '`', '*', '-', $._cond_minus, $._cond_qualified_op],
@@ -38,7 +42,7 @@ module.exports = {
     },
     { token: $._cond_minus, unless: ['-'] },
     { token: $._consym, unless: [$._cond_layout_end] },
-    { token: $._cmd_unboxed_end, unless: [$._varsym, $._cond_left_section_op] },
+    $._cmd_unboxed_end,
     { token: $._sized_integer, unless: [$._integer_literal] },
     { token: $._proc_keyword, unless: [$.variable] },
     { token: $._cond_layout_semicolon, unless: [';', $._cond_layout_end, eof()] },

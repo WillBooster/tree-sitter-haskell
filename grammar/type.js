@@ -333,7 +333,7 @@ module.exports = (unboxed = true) => ({
   type_family_result: $ => seq('=', field('result', $.quantified_type)),
 
   type_family_injectivity: $ => seq(
-    $._bar,
+    '|',
     field('result', $.variable),
     $._arrow,
     field('determined', repeat1($.variable)),
