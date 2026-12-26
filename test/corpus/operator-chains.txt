@@ -636,3 +636,66 @@ type instance a ->. b = c
         (operator)
         (variable))
       (variable))))
+
+================================================================================
+operator chains: operators after explicit semicolons and before keywords
+================================================================================
+
+a = do b; c; >> d
+e = case f of g -> h; i -> j;
+  `k` l
+m = n $$if o then p else q
+r = s $do t
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (do
+            (exp
+              (variable))
+            (exp
+              (variable)))
+          (operator)
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (case
+            (variable)
+            (alternatives
+              (alternative
+                (variable)
+                (match
+                  (variable)))
+              (alternative
+                (variable)
+                (match
+                  (variable)))))
+          (infix_id
+            (variable))
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (conditional
+            (variable)
+            (variable)
+            (variable)))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (do
+            (exp
+              (variable))))))))

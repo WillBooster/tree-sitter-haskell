@@ -650,7 +650,7 @@ typedef enum {
   NoPending,
   // A name that starts with an uppercase letter beyond ASCII, which the lexer does not tell from a variable.
   PendingName,
-  // The operator `$` before a keyword.
+  // The operator `$` or `$$` before a keyword.
   PendingDollar,
 } Pending;
 
@@ -2098,9 +2098,15 @@ static bool pending_layout_semicolon(Env *env) {
  * The layout is closed and the entire `do` block becomes the left operand of the `>>=`.
  * The same applies for `infix` id operators.
  *
+ * An explicit semicolon starts an item as well: `do a; b; >> c`.
+ *
  * It doesn't apply to multi-way if layouts, because those don't use semicolons.
  */
 static Symbol end_layout_infix(Env *env) {
+  if (env->state->newline.skip_semi && is_semicolon_context(env) && !top_layout(env)) {
+    env->state->newline.skip_semi = false;
+    return end_layout(env, "symop after semicolon");
+  }
   return at_item_start(env) ? end_layout(env, "symop at item start") : FAIL;
 }
 
@@ -3228,6 +3234,13 @@ static Symbol resolve_semicolon(Env *env, Lexed next) {
       case LPragma:
       case LSemi:
         break;
+      case LSymop:
+      case LDotSymop:
+      case LTick:
+      case LHash:
+      case LLArrow:
+        SEQ(end_layout_infix(env));
+        // fallthrough
       default:
         env->state->newline.skip_semi = false;
         return update_state("explicit semicolon disable");
@@ -4070,7 +4083,7 @@ static Symbol pending_token(Env *env) {
   env->state->pending = NoPending;
   skip_space(env);
   if (pending == PendingDollar) {
-    S_ADVANCE;
+    while (PEEK == '$') S_ADVANCE;
     return finish_marked(env, VARSYM, "pending dollar");
   }
   while (is_id_char(PEEK)) S_ADVANCE;
