@@ -340,8 +340,8 @@ typedef enum {
 } Clause;
 
 /**
- * Each context record represents `count` identical contexts. A `NoContext` record instead repeats the preceding
- * `pattern_width` raw records for `extra_cycles` additional copies; that pattern may itself contain repeat records.
+ * A run stores the innermost indent. Each pop subtracts `stride`. A `NoContext` record instead repeats the preceding
+ * `stride` raw records for `count` additional copies. That pattern may itself contain repeat records.
  * Markers are not layout contexts: stack readers must skip them or expand their final cycle before removing a context.
  */
 typedef struct {
@@ -350,8 +350,7 @@ typedef struct {
   uint32_t clauses;
   uint32_t indent;
   uint32_t count;
-  uint32_t pattern_width;
-  uint32_t extra_cycles;
+  uint32_t stride;
 } Context;
 
 /**
@@ -1036,7 +1035,10 @@ static void push_item_context(Env *env, ContextSort sort, uint32_t indent, uint3
   Contexts *contexts = &env->state->contexts;
   if (contexts->size) {
     Context *last = array_back(contexts);
-    if (last->sort == sort && last->clauses == clauses && last->indent == indent && last->count < UINT32_MAX && last->extra_cycles == 0) {
+    if (last->sort == sort && last->clauses == clauses && last->count < UINT32_MAX && indent >= last->indent
+        && (last->count == 1 || indent - last->indent == last->stride)) {
+      last->stride = indent - last->indent;
+      last->indent = indent;
       last->count++;
       compress_context_pattern(contexts);
       return;
@@ -1052,8 +1054,7 @@ static void compress_context_pattern(Contexts *contexts) {
   for (uint32_t width = 2; width <= ContextPatternWindow && width < contexts->size; width++) {
     uint32_t current = contexts->size - width;
     Context *marker = array_get(contexts, current - 1);
-    bool extending = marker->sort == NoContext && marker->pattern_width == width
-      && marker->extra_cycles < UINT32_MAX;
+    bool extending = marker->sort == NoContext && marker->stride == width && marker->count < UINT32_MAX;
     uint32_t previous = extending ? current - 1 : current;
     if (previous < width || (!extending && current < 3 * width)) continue;
     if (!context_pattern_matches(contexts, previous - width, current, width)) continue;
@@ -1062,11 +1063,11 @@ static void compress_context_pattern(Contexts *contexts) {
             || !context_pattern_matches(contexts, current - 3 * width, current, width))) continue;
     if (extending) {
       contexts->size = current;
-      marker->extra_cycles++;
+      marker->count++;
     }
     else {
       contexts->size = current - 2 * width;
-      array_push(contexts, ((Context) {.sort = NoContext, .pattern_width = width, .extra_cycles = 3}));
+      array_push(contexts, ((Context) {.sort = NoContext, .stride = width, .count = 3}));
     }
     return;
   }
@@ -1077,19 +1078,18 @@ static bool context_pattern_matches(const Contexts *contexts, uint32_t previous,
     Context a = *array_get(contexts, previous + i);
     Context b = *array_get(contexts, current + i);
     if (a.sort != b.sort || a.clauses != b.clauses || a.indent != b.indent || a.count != b.count
-        || a.pattern_width != b.pattern_width || a.extra_cycles != b.extra_cycles
-        || (a.sort == NoContext && a.pattern_width > i)) return false;
+        || a.stride != b.stride || (a.sort == NoContext && a.stride > i)) return false;
   }
   return true;
 }
 
 static void expand_context_pattern(Contexts *contexts) {
   Context marker = *array_back(contexts);
-  uint32_t start = contexts->size - 1 - marker.pattern_width;
-  if (marker.extra_cycles == 1) array_pop(contexts);
-  else array_back(contexts)->extra_cycles--;
-  array_reserve(contexts, contexts->size + marker.pattern_width);
-  for (uint32_t i = 0; i < marker.pattern_width; i++) {
+  uint32_t start = contexts->size - 1 - marker.stride;
+  if (marker.count == 1) array_pop(contexts);
+  else array_back(contexts)->count--;
+  array_reserve(contexts, contexts->size + marker.stride);
+  for (uint32_t i = 0; i < marker.stride; i++) {
     Context context = contexts->contents[start + i];
     array_push(contexts, context);
   }
@@ -1104,7 +1104,10 @@ static void pop(Env *env) {
     while (array_back(contexts)->sort == NoContext) expand_context_pattern(contexts);
     Context *last = array_back(contexts);
     dbg("pop: %s\n", context_names[last->sort]);
-    if (last->count > 1) last->count--;
+    if (last->count > 1) {
+      last->indent -= last->stride;
+      if (--last->count == 1) last->stride = 0;
+    }
     else array_pop(contexts);
   }
 }
@@ -1331,19 +1334,13 @@ static void debug_contexts(Env *env) {
 }
 
 static void debug_context(Context ctx) {
-  if (ctx.sort == ModuleHeader) dbg("pre");
-  else if (ctx.sort == Braces) dbg("brace");
-  else if (ctx.sort == TExp) dbg("texp");
-  else {
-    if (ctx.sort == DoLayout) dbg("do ");
-    else if (ctx.sort == LetLayout) dbg("let ");
-    else if (ctx.sort == CaseLayout) dbg("case ");
-    else if (ctx.sort == MultiWayIfLayout) dbg("if ");
-    else if (ctx.sort == QuoteLayout) dbg("quote ");
-    dbg("%d", ctx.indent);
+  if (ctx.sort == NoContext) {
+    dbg("[repeat %u +%u]", ctx.stride, ctx.count);
+    return;
   }
+  dbg("%s %u", context_names[ctx.sort], ctx.indent);
   if (ctx.count > 1) dbg("*%u", ctx.count);
-  if (ctx.extra_cycles) dbg("[repeat %u +%u]", ctx.pattern_width, ctx.extra_cycles);
+  if (ctx.stride) dbg("-%u", ctx.stride);
 }
 
 static void debug_newline(Env *env) {
@@ -4370,8 +4367,9 @@ static bool scan(Env *env) {
 enum {
   ContextRepeat = 1 << 4,
   ContextIndent = 1 << 5,
-  ContextReference = 1 << 6,
-  ContextPattern = ContextReference | 2,
+  ContextStep = 1 << 6,
+  // A stepped run sets ContextRepeat, and a pattern marker sets NoContext, leaving this tag free.
+  ContextReference = ContextStep,
   ContextSearchWindow = 64,
   ContextSortMask = ContextRepeat - 1,
   ContextClauseShift = 7,
@@ -4389,7 +4387,7 @@ typedef struct {
 static bool serialize_contexts(const Contexts *contexts, char *buffer, unsigned *length, bool compress);
 static void deserialize_payload(State *state, const char *cursor, const char *end);
 static void deserialize_context_run(Contexts *contexts, uint32_t tag, const char **cursor, const char *end);
-static bool serialize_context(char *buffer, unsigned *length, Context context, uint32_t count);
+static bool serialize_context(char *buffer, unsigned *length, Context context);
 static bool serialize_context_reference(char *buffer, unsigned *length, ContextMatch match);
 static void deserialize_context_reference(Contexts *contexts, const char **cursor, const char *end);
 static inline bool serialize_uint(char *buffer, unsigned *length, uint32_t value);
@@ -4462,13 +4460,7 @@ static void deserialize_payload(State *state, const char *cursor, const char *en
   };
   while (cursor < end) {
     uint32_t tag = deserialize_uint(&cursor, end);
-    if (tag == ContextPattern) {
-      Context marker = {.sort = NoContext};
-      marker.pattern_width = deserialize_uint(&cursor, end);
-      marker.extra_cycles = deserialize_uint(&cursor, end);
-      array_push(&state->contexts, marker);
-    }
-    else if (tag == ContextReference) deserialize_context_reference(&state->contexts, &cursor, end);
+    if (tag == ContextReference) deserialize_context_reference(&state->contexts, &cursor, end);
     else deserialize_context_run(&state->contexts, tag, &cursor, end);
   }
 }
@@ -4481,6 +4473,7 @@ static void deserialize_context_run(Contexts *contexts, uint32_t tag, const char
     .indent = (tag & ContextIndent) ? deserialize_uint(cursor, end) : 0,
     .count = count,
   };
+  if (tag & ContextStep) context.stride = deserialize_uint(cursor, end);
   array_push(contexts, context);
 }
 
@@ -4497,24 +4490,21 @@ static bool serialize_contexts(const Contexts *contexts, char *buffer, unsigned 
     ContextMatch match = compress ? context_match(contexts, i) : (ContextMatch) {.count = 1};
     bool written = match.distance
       ? serialize_context_reference(buffer, length, match)
-      : serialize_context(buffer, length, context, context.count);
+      : serialize_context(buffer, length, context);
     if (!written) return false;
     i += match.count;
   }
   return true;
 }
 
-static bool serialize_context(char *buffer, unsigned *length, Context context, uint32_t count) {
-  if (context.sort == NoContext) {
-    return serialize_uint(buffer, length, ContextPattern)
-      && serialize_uint(buffer, length, context.pattern_width)
-      && serialize_uint(buffer, length, context.extra_cycles);
-  }
-  uint32_t tag = context.sort | (count > 1 ? ContextRepeat : 0) | (context.indent > 0 ? ContextIndent : 0)
-    | (context.clauses << ContextClauseShift);
+static bool serialize_context(char *buffer, unsigned *length, Context context) {
+  uint32_t tag = context.sort | (context.count > 1 ? ContextRepeat : 0) | (context.indent > 0 ? ContextIndent : 0)
+    | (context.stride ? ContextStep : 0) | (context.clauses << ContextClauseShift);
+  assert(tag != ContextReference);
   return serialize_uint(buffer, length, tag)
-    && (count == 1 || serialize_uint(buffer, length, count - 1))
-    && (context.indent == 0 || serialize_uint(buffer, length, context.indent));
+    && (context.count == 1 || serialize_uint(buffer, length, context.count - 1))
+    && (context.indent == 0 || serialize_uint(buffer, length, context.indent))
+    && (context.stride == 0 || serialize_uint(buffer, length, context.stride));
 }
 
 static bool serialize_context_reference(char *buffer, unsigned *length, ContextMatch match) {
@@ -4588,8 +4578,8 @@ static ContextMatch context_match_at_distance(const Contexts *contexts, uint32_t
   while (match.count < contexts->size - start) {
     Context current = *array_get(contexts, start + match.count);
     Context previous = *array_get(contexts, start + match.count - distance);
-    if (current.extra_cycles != previous.extra_cycles || current.pattern_width != previous.pattern_width
-        || current.sort != previous.sort || current.clauses != previous.clauses || current.count != previous.count
+    if (current.stride != previous.stride || current.sort != previous.sort || current.clauses != previous.clauses
+        || current.count != previous.count
         || (current.indent == 0) != (previous.indent == 0)) break;
     if (current.indent) {
       int64_t difference = (int64_t) current.indent - previous.indent;
