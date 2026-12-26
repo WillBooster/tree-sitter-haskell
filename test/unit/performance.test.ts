@@ -85,10 +85,21 @@ function expectLinearTime(small: string, large: string, maxRatio: number, expect
   let smallFastest = Infinity;
   let largeFastest = Infinity;
   for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, parseCpuTime(small, expectedError));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large, expectedError));
+    smallFastest = Math.min(smallFastest, sampleCpuTime(small, expectedError));
+    largeFastest = Math.min(largeFastest, sampleCpuTime(large, expectedError));
   }
   expect(largeFastest / smallFastest).toBeLessThan(maxRatio);
+}
+
+function sampleCpuTime(source: string, expectedError: boolean): number {
+  // A single parse can register zero on systems where the thread CPU clock advances in 4 ms ticks.
+  let elapsed = 0;
+  let parses = 0;
+  do {
+    elapsed += parseCpuTime(source, expectedError);
+    parses++;
+  } while (elapsed < 20_000);
+  return elapsed / parses;
 }
 
 function parseCpuTime(source: string, expectedError = true): number {

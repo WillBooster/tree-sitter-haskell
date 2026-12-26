@@ -1,17 +1,6 @@
-const {
-  sep1,
-  sep,
-  parens,
-  semi,
-  semi_opt,
-  semis,
-} = require('./util.js')
+const { sep1, sep, parens, layout_block } = require('./util.js')
 
 module.exports = (extensions = true) => ({
-
-  // ------------------------------------------------------------------------
-  // module names
-  // ------------------------------------------------------------------------
 
   _modid: $ => alias($.name, $.module_id),
 
@@ -20,10 +9,6 @@ module.exports = (extensions = true) => ({
   _qualifying_module: $ => repeat1($._modid_prefix),
 
   module: $ => seq(repeat($._modid_prefix), $._modid),
-
-  // ------------------------------------------------------------------------
-  // import/export
-  // ------------------------------------------------------------------------
 
   namespace: $ => extensions ? choice(alias($._pattern_keyword, 'pattern'), 'type') : 'type',
 
@@ -60,10 +45,6 @@ module.exports = (extensions = true) => ({
     $._ie_data,
   ),
 
-  // ------------------------------------------------------------------------
-  // import
-  // ------------------------------------------------------------------------
-
   import_list: $ => parens(
     $,
     sep(',', field('name', alias($._ie_entity, $.import_name))),
@@ -93,10 +74,6 @@ module.exports = (extensions = true) => ({
     )),
   ),
 
-  // ------------------------------------------------------------------------
-  // export
-  // ------------------------------------------------------------------------
-
   module_export: $ => seq('module', field('module', $.module)),
 
   default_export: $ => seq('default', field('class', $._tyconids)),
@@ -107,10 +84,6 @@ module.exports = (extensions = true) => ({
     optional(','),
   ),
 
-  // ------------------------------------------------------------------------
-  // module body / sections
-  // ------------------------------------------------------------------------
-
   header: $ => seq(
     'module',
     field('module', $.module),
@@ -118,20 +91,22 @@ module.exports = (extensions = true) => ({
     $._where,
   ),
 
-  imports: $ => seq(semis($, field('import', $.import)), semi($)),
+  _semi: $ => choice(repeat1(';'), $._cond_layout_semicolon),
 
-  _last_imports: $ => semis($, field('import', $.import)),
+  imports: $ => seq(imports($), $._semi),
 
-  declarations: $ => seq($.declaration, repeat(seq(semi($), choice($.declaration, $.import))), semi_opt($)),
+  _last_imports: imports,
 
-  _body: $ => seq(
-    choice($._cmd_layout_start, alias($._cmd_layout_start_explicit, '{')),
-    semi_opt($),
+  declarations: $ => seq($.declaration, repeat(seq($._semi, choice($.declaration, $.import))), optional($._semi)),
+
+  _body: $ => layout_block(
+    $,
+    $._cmd_layout_start,
+    optional($._semi),
     choice(
       seq(field('imports', optional($.imports)), field('declarations', optional($.declarations))),
       field('imports', alias($._last_imports, $.imports)),
     ),
-    $._layout_end,
   ),
 
   _layout_end: $ => choice(
@@ -162,3 +137,7 @@ module.exports = (extensions = true) => ({
   ),
 
 })
+
+function imports($) {
+  return sep1($._semi, field('import', $.import))
+}
