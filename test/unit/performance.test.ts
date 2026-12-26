@@ -36,7 +36,15 @@ test.each([' + ', ' {- c -} '])(
 );
 
 test('parses uniformly nested do blocks in linear time', { timeout: 60_000 }, () => {
-  expectLinearTime(nestedDo(8000), nestedDo(32_000), 9, false);
+  const small = nestedDo(8000);
+  const tree = parser.parse(small)!;
+  const expression = tree.rootNode
+    .childForFieldName('declarations')
+    ?.firstNamedChild?.childForFieldName('match')
+    ?.childForFieldName('expression');
+  expect(expression?.childrenForFieldName('statement').at(-1)?.text).toBe('y');
+  tree.delete();
+  expectLinearTime(small, nestedDo(32_000), 9, false);
 });
 
 test.each(['class (', 'data (', 'newtype ('])(
