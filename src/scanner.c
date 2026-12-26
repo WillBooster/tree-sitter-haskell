@@ -2086,16 +2086,14 @@ static bool pending_layout_semicolon(Env *env) {
 }
 
 /**
- * An expression layout may be closed by an infix operator when it is not valid at that position:
+ * No item of a nested layout starts with an infix operator, so one at the start of an item ends the layout:
  *
  * a :: IO Int
  * a = do a <- pure 5
  *        pure a
  *        >>= pure
  *
- * In this situation, the indent of the operator causes a semicolon to be generated, which leads to varsym being invalid
- * lookahead.
- * The layout is closed and the entire `do` block becomes the left operand of the `>>=`.
+ * The entire `do` block becomes the left operand of the `>>=`.
  * The same applies for `infix` id operators.
  *
  * An explicit semicolon starts an item as well: `do a; b; >> c`.
@@ -2159,7 +2157,7 @@ static Symbol end_layout_deriving(Env *env) {
 }
 
 /**
- * Return `true` if there is a `TExp` context on the stack and only layouts above it.
+ * Return `true` if there is a context of a bracket or guard on the stack and only layouts above it.
  * A declaration quote layout ends only at `|]`, so neither it nor a layout nested in it can be ended by a token that
  * closes a tuple expression outside the quote, like the `=` in `($([d| f = 1 |]))`.
  */
@@ -2187,14 +2185,15 @@ static bool layouts_in_texp(Env *env) {
  * (case a of a -> a, do a; a, if | a -> a | a -> a)
  * [case a of a -> a | a <- a]
  *
- * We encode this as a special context sort, `TExp`, that is pushed and popped at opening and closing brackets.
+ * We encode this as the context sorts `TExp`, `Bracket` and `Unboxed`, which are pushed and popped at opening and closing
+ * brackets.
  *
- * Some other constructs, like guards, have similar characteristics, so we use the same mechanism for them:
+ * Guards and the heads of conditionals and `case` have similar characteristics, so they push `Guard`:
  *
  * > a = case a of
  * >   a | let a = a -> a
  *
- * Here the let layout must be ended by parse error, so we start a tuple expression at the bar and end it at the arrow.
+ * Here the let layout must be ended by parse error, so we start a guard context at the bar and end it at the arrow.
  */
 static Symbol token_end_layout_texp(Env *env) {
   return (valid(env, END) && layouts_in_texp(env)) ? end_layout(env, "texp") : FAIL;
