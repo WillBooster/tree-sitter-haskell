@@ -6,29 +6,21 @@ import path from 'node:path';
 const sourceUrl =
   'https://raw.githubusercontent.com/tek/tree-sitter-haskell/d0b03ca15c611504ba8a94f0aaa0fa47cf65a05b/tools/UnicodeData.txt';
 const sourceSha256 = '2fc713e6a31a87c4850a37fe2caffa4218180fadb5de86b43a143ddb4581fb86';
-const categories = {
-  varid_start: ['Ll', 'Lo'],
-  identifier_suffix: ['Lm', 'Lt', 'Lu', 'Mn', 'Nd', 'Nl', 'No'],
-  conid_start: ['Lu', 'Lt'],
-  symop: ['Pc', 'Pd', 'Po', 'Sc', 'Sk', 'Sm', 'So'],
-  space: ['Zs'],
-};
-const asciiFastPaths = {
-  varid_start: "  if ((uint32_t) c < 128) return (uint32_t) (c - 'a') < 26;\n",
-  identifier_suffix: "  if ((uint32_t) c < 128) return (uint32_t) (c - '0') < 10 || (uint32_t) (c - 'A') < 26;\n",
-  conid_start: "  if ((uint32_t) c < 128) return (uint32_t) (c - 'A') < 26;\n",
-  space: "  if ((uint32_t) c < 128) return c == ' ';\n",
-};
+const upperCategories = ['Lu', 'Lt'];
+const spaceCategories = ['Zs'];
+const identifierCategories = [...upperCategories, 'Ll', 'Lo', 'Lm', 'Mn', 'Nd', 'Nl', 'No'];
+const operatorCategories = ['Pc', 'Pd', 'Po', 'Sc', 'Sk', 'Sm', 'So'];
+// Neither identifiers nor operators can contain these, but they can delimit them.
+const delimiterCategories = [...spaceCategories, 'Zl', 'Zp', 'Ps', 'Pe', 'Pi', 'Pf'];
 const root = path.resolve(import.meta.dirname, '..');
 const bytes = process.argv[2] ? await fs.readFile(process.argv[2]) : await readSource();
 assert.equal(createHash('sha256').update(bytes).digest('hex'), sourceSha256, 'Unexpected UnicodeData source');
 const points = readCodepoints(bytes.toString('utf8'));
-const tables = Object.entries(categories).map(([name, selected]) =>
-  generateTable(
-    name,
-    points.filter((point) => selected.includes(point.category)).map((point) => point.value)
-  )
-);
+const categories = new Map(points.map((point) => [point.value, point.category]));
+// No Haskell program contains the other characters, such as unassigned ones, outside comments and strings, so they may
+// belong to any class. That merges most of the ranges.
+const identifierRuns = findRuns(identifierCategories, [...operatorCategories, ...delimiterCategories]);
+const operatorRuns = findRuns(operatorCategories, delimiterCategories);
 const header = `#include <stdbool.h>
 #include <stdint.h>
 
@@ -38,51 +30,79 @@ typedef struct {
   const uint8_t *bits;
 } UnicodeBlock;
 
-static const UnicodeBlock *unicode_find_block(int32_t c, const UnicodeBlock *blocks, uint32_t count);
-static const UnicodeBlock *unicode_bsearch_block(int32_t c, const UnicodeBlock *blocks, uint32_t count);
-
 static bool unicode_contains(int32_t c, const UnicodeBlock *blocks, uint32_t count) {
-  if (c < blocks[0].first) return false;
-  const UnicodeBlock *block = c <= blocks[0].last ? &blocks[0] : unicode_find_block(c, blocks, count);
-  if (!block) return false;
-  uint32_t offset = (uint32_t) (c - block->first);
-  return (block->bits[offset >> 3] & (1u << (offset & 7))) != 0;
-}
-
-static const UnicodeBlock *unicode_find_block(int32_t c, const UnicodeBlock *blocks, uint32_t count) {
-  if (count > 4) return unicode_bsearch_block(c, blocks, count);
-  for (uint32_t i = 1; i < count; i++) {
-    if (c <= blocks[i].last) return c >= blocks[i].first ? &blocks[i] : 0;
+  for (uint32_t i = 0; i < count && c >= blocks[i].first; i++) {
+    if (c > blocks[i].last) continue;
+    uint32_t offset = (uint32_t) (c - blocks[i].first);
+    return (blocks[i].bits[offset >> 3] & (1u << (offset & 7))) != 0;
   }
-  return 0;
+  return false;
 }
 
-static const UnicodeBlock *unicode_bsearch_block(int32_t c, const UnicodeBlock *blocks, uint32_t count) {
-  uint32_t low = 1;
+/**
+ * The runs alternate between characters outside and inside the class, starting outside.
+ */
+static bool unicode_in_runs(int32_t c, const int32_t *runs, uint32_t count) {
+  uint32_t low = 0;
   uint32_t high = count;
   while (low < high) {
     uint32_t mid = low + ((high - low) >> 1);
-    if (c < blocks[mid].first) high = mid;
-    else if (c > blocks[mid].last) low = mid + 1;
-    else return &blocks[mid];
+    if (c < runs[mid]) high = mid;
+    else low = mid + 1;
   }
-  return 0;
+  return (low & 1) != 0;
 }
 
-${tables.join('\n')}
+${generateTable('conid_start', upperCategories)}
+static bool is_conid_start_char(int32_t c) {
+  if ((uint32_t) c < 128) return (uint32_t) (c - 'A') < 26;
+  return unicode_contains(c, conid_start_blocks, sizeof(conid_start_blocks) / sizeof(conid_start_blocks[0]));
+}
+
+${generateTable('space', spaceCategories)}
+static bool is_space_char(int32_t c) {
+  if ((uint32_t) c < 128) return c == ' ';
+  return unicode_contains(c, space_blocks, sizeof(space_blocks) / sizeof(space_blocks[0]));
+}
+
+${generateRuns('identifier_runs', identifierRuns)}
 static bool is_identifier_char(int32_t c) {
   if ((uint32_t) c < 128) return (uint32_t) ((c | 32) - 'a') < 26 || (uint32_t) (c - '0') < 10;
-  return is_varid_start_char(c) || is_identifier_suffix_char(c);
+  return unicode_in_runs(c, identifier_runs, sizeof(identifier_runs) / sizeof(identifier_runs[0]));
+}
+
+static bool is_varid_start_char(int32_t c) {
+  if ((uint32_t) c < 128) return (uint32_t) (c - 'a') < 26;
+  return is_identifier_char(c) && !is_conid_start_char(c);
+}
+
+${generateRuns('operator_runs', operatorRuns)}
+/**
+ * Only for characters beyond ASCII.
+ */
+static bool is_symop_char(int32_t c) {
+  return !is_identifier_char(c) && unicode_in_runs(c, operator_runs, sizeof(operator_runs) / sizeof(operator_runs[0]));
 }
 `;
-await fs.mkdir(path.join(root, '.tmp'), { recursive: true });
-const workspace = await fs.mkdtemp(path.join(root, '.tmp/unicode-'));
-try {
-  const temporary = path.join(workspace, 'unicode.h');
-  await fs.writeFile(temporary, header);
-  await fs.rename(temporary, path.join(root, 'src/unicode.h'));
-} finally {
-  await fs.rm(workspace, { recursive: true, force: true });
+const lexerClass = `// Generated by script/generateUnicode.mjs.
+module.exports = {
+  // The characters beyond ASCII that can be part of an identifier, for use in a character class.
+  identifierRanges: String.raw\`${toCharacterClass(identifierRuns)}\`,
+};
+`;
+await write('src/unicode.h', header);
+await write('grammar/unicode.js', lexerClass);
+
+async function write(file, content) {
+  await fs.mkdir(path.join(root, '.tmp'), { recursive: true });
+  const workspace = await fs.mkdtemp(path.join(root, '.tmp/unicode-'));
+  try {
+    const temporary = path.join(workspace, path.basename(file));
+    await fs.writeFile(temporary, content);
+    await fs.rename(temporary, path.join(root, file));
+  } finally {
+    await fs.rm(workspace, { recursive: true, force: true });
+  }
 }
 
 async function readSource() {
@@ -128,9 +148,36 @@ function readCodepoints(text) {
   return points;
 }
 
-function generateTable(name, points) {
+function findRuns(inside, outside) {
+  const runs = [];
+  for (let c = 0x80; c <= 0x10_ff_ff; c++) {
+    const category = categories.get(c);
+    if ((runs.length % 2 === 0 ? inside : outside).includes(category)) runs.push(c);
+  }
+  return runs;
+}
+
+function toCharacterClass(runs) {
+  const ranges = [];
+  for (let i = 0; i < runs.length; i += 2)
+    ranges.push(`${escapeCodePoint(runs[i])}-${escapeCodePoint((runs[i + 1] ?? 0x11_00_00) - 1)}`);
+  return ranges.join('');
+}
+
+function escapeCodePoint(c) {
+  return String.raw`\u{${c.toString(16)}}`;
+}
+
+function generateRuns(name, runs) {
+  const rows = [];
+  for (let start = 0; start < runs.length; start += 12) rows.push(`  ${runs.slice(start, start + 12).join(', ')},`);
+  return `static const int32_t ${name}[] = {\n${rows.join('\n')}\n};\n`;
+}
+
+function generateTable(name, selected) {
   const groups = [];
-  for (const point of points) {
+  for (const { value: point, category } of points) {
+    if (!selected.includes(category)) continue;
     const previous = groups.at(-1);
     if (!previous || point - previous.at(-1) > 1024) groups.push([point]);
     else previous.push(point);
@@ -150,6 +197,5 @@ function generateTable(name, points) {
     return `static const uint8_t ${name}_${index}[] = {\n${rows.join('\n')}\n};\n`;
   });
   const blocks = groups.map((group, index) => `  {${group[0]}, ${group.at(-1)}, ${name}_${index}},`).join('\n');
-  const fastPath = asciiFastPaths[name] ?? '';
-  return `${arrays.join('\n')}\nstatic const UnicodeBlock ${name}_blocks[] = {\n${blocks}\n};\n\nstatic bool is_${name}_char(int32_t c) {\n${fastPath}  return unicode_contains(c, ${name}_blocks, sizeof(${name}_blocks) / sizeof(${name}_blocks[0]));\n}\n`;
+  return `${arrays.join('\n')}\nstatic const UnicodeBlock ${name}_blocks[] = {\n${blocks}\n};\n`;
 }

@@ -1690,8 +1690,8 @@ a = do
         (operator_chain
           (do
             (exp
-              (variable))
-            (comment))
+              (variable)))
+          (comment)
           (operator)
           (variable))))
     (bind
@@ -3842,3 +3842,139 @@ a = do
                 (name))))
           (exp
             (variable)))))))
+
+================================================================================
+layout: let, case and lambda in the guard of an alternative
+================================================================================
+
+a = case b of
+  c | let d = \e -> \f -> e, case d of { _ -> True } -> d
+    | let g = 1 -> g
+  h | i <- if | b -> c -> i
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (case
+          (variable)
+          (alternatives
+            (alternative
+              (variable)
+              (match
+                (guards
+                  (let
+                    (local_binds
+                      (bind
+                        (variable)
+                        (match
+                          (lambda
+                            (patterns
+                              (variable))
+                            (lambda
+                              (patterns
+                                (variable))
+                              (variable)))))))
+                  (boolean
+                    (case
+                      (variable)
+                      (alternatives
+                        (alternative
+                          (wildcard)
+                          (match
+                            (constructor)))))))
+                (variable))
+              (match
+                (guards
+                  (let
+                    (local_binds
+                      (bind
+                        (variable)
+                        (match
+                          (literal
+                            (integer)))))))
+                (variable)))
+            (alternative
+              (variable)
+              (match
+                (guards
+                  (pattern_guard
+                    (variable)
+                    (multi_way_if
+                      (match
+                        (guards
+                          (boolean
+                            (variable)))
+                        (variable)))))
+                (variable)))))))))
+
+================================================================================
+layout: item starts after whitespace beyond ASCII and form feeds
+================================================================================
+
+a = do
+  b
+  c
+
+d = 1
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (do
+          (exp
+            (variable))
+          (exp
+            (variable)))))
+    (bind
+      (variable)
+      (match
+        (literal
+          (integer))))))
+
+================================================================================
+layout: two where clauses after a case
+================================================================================
+
+a b = case b of
+  c -> d
+    where d = 1
+   where c = 2
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (function
+      (variable)
+      (patterns
+        (variable))
+      (match
+        (case
+          (variable)
+          (alternatives
+            (alternative
+              (variable)
+              (match
+                (variable))
+              (where_clause
+                (local_binds
+                  (bind
+                    (variable)
+                    (match
+                      (literal
+                        (integer))))))))))
+      (where_clause
+        (local_binds
+          (bind
+            (variable)
+            (match
+              (literal
+                (integer)))))))))

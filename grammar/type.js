@@ -84,7 +84,7 @@ module.exports = (unboxed = true) => ({
     prec('type-name', $._tycons),
   ),
 
-  _type_star: _ => choice('*', '★'),
+  _type_star: $ => choice('*', alias($._closing_star, '*'), '★'),
 
   _type_wildcard: _ => '_',
 
@@ -107,7 +107,10 @@ module.exports = (unboxed = true) => ({
 
   _type_infix_chain: $ => prec.right('infix', seq(
     field('operand', $.type_operand),
-    repeat1(seq(field('operator', $._tyops), field('operand', $.type_operand))),
+    repeat1(seq(
+      field('operator', $._tyops),
+      field('operand', $.type_operand),
+    )),
   )),
 
   // ------------------------------------------------------------------------
@@ -176,10 +179,7 @@ module.exports = (unboxed = true) => ({
       field('multiplicity', $.modifier),
       $._fun_arrow,
     ),
-    seq(
-      optional($._phantom_linear_arrow),
-      field('arrow', $._linear_arrow),
-    ),
+    field('arrow', $._linear_arrow),
   ),
 
   /**
@@ -269,7 +269,7 @@ module.exports = (unboxed = true) => ({
 
   _type_head_infix: $ => prec('infix', seq(
     field('left_operand', $.type_param),
-    field('operator', $._tyconops),
+    field('operator', $._infix_tyconops),
     field('right_operand', $.type_param),
   )),
 

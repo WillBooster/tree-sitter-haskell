@@ -30,7 +30,7 @@ const binding = $ => prec('bind', seq(
       field('pattern', alias($._pat_strict, $.strict)),
       field('pattern', alias($._pat_irrefutable, $.irrefutable)),
       field('pattern', alias($._pat_wildcard, $.wildcard)),
-    ), $._type_annotation, optional($._phantom_equals)),
+    ), $._type_annotation),
     field('implicit', $.implicit_variable),
   ),
   $._bind_matches,
@@ -43,6 +43,7 @@ return {
   // GHC.Types special decl
   _fun_arrow_fixity: $ => seq(
     field('associativity', 'infixr'),
+    optional($._cond_minus),
     field('precedence', alias($._fun_arrow_prec, $.integer)),
     field('operator', alias('->', $.operator)),
   ),
@@ -53,7 +54,7 @@ return {
       field('associativity', choice('infixl', 'infixr', 'infix')),
       field('precedence', optional($.integer)),
       optional(field('namespace', alias(choice('type', 'data'), $.namespace))),
-      field('operator', sep1(',', choice($._operator_minus, $._varop, $._conop))),
+      field('operator', sep1(',', choice(seq(optional($._cond_minus), $._operator_minus), $._varop, $._conop))),
     ),
   ),
 
@@ -73,7 +74,7 @@ return {
     $._type_annotation,
   ),
 
-  _simple_bind_match: $ => seq('=', field('expression', $._exp)),
+  _simple_bind_match: $ => seq('=', optional($._cmd_body_start), field('expression', $._exp)),
 
   _bind_match: $ => seq(
     $._guards,
@@ -85,7 +86,7 @@ return {
   _bind_matches: $ => seq(
     choice(
       field('match', alias($._simple_bind_match, $.match)),
-      seq(optional($._phantom_bar), repeat1(field('match', alias($._bind_match, $.match)))),
+      repeat1(field('match', alias($._bind_match, $.match))),
     ),
     optional(field('binds', $.where_clause)),
   ),
@@ -101,7 +102,6 @@ return {
 
   _function_head_infix: $ => seq(
     field('left_operand', $.pattern),
-    optional($._cond_no_section_op),
     field('operator', choice(seq($._cond_minus, $._operator_minus), $._varop)),
     field('right_operand', $.pattern),
   ),

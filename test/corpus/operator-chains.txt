@@ -509,3 +509,80 @@ following = 1
       (match
         (literal
           (integer))))))
+
+================================================================================
+operator chains: sections and stars at the start of a line
+================================================================================
+
+a = (b
+  *)
+c = (b
+  :+
+  ) (d - {- e -}) (f `g`)
+type family H a ::
+  * -> *
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (left_section
+          (variable)
+          (operator))))
+    (bind
+      (variable)
+      (match
+        (apply
+          (apply
+            (left_section
+              (variable)
+              (constructor_operator))
+            (left_section
+              (variable)
+              (operator)
+              (comment)))
+          (left_section
+            (variable)
+            (infix_id
+              (variable))))))
+    (type_family
+      (name)
+      (type_params
+        (variable))
+      (function
+        (star)
+        (star)))))
+
+================================================================================
+operator chains: linear arrow with a dot outside types
+================================================================================
+
+(->.) = a
+b = c ->. d
+e = (c ->.)
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (prefix_id
+        (operator))
+      (match
+        (variable)))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (left_section
+          (variable)
+          (operator))))))

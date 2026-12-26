@@ -1,10 +1,12 @@
+const { identifierRanges } = require('./unicode.js')
 const { quoted_string } = require('./util.js')
 
-const id_char = /[\pL\p{Mn}\pN_']*/
+const id_char = new RegExp(`[a-zA-Z0-9_'${identifierRanges}]*`, 'u')
 
-const varid_start_char = /[_\p{Ll}\p{Lo}]/
+// The scanner lexes the names that start with an uppercase letter beyond ASCII.
+const varid_start_char = new RegExp(`[_a-z${identifierRanges}]`, 'u')
 
-const conid_start_char = /[\p{Lu}\p{Lt}]/
+const conid_start_char = /[A-Z]/
 
 module.exports = (hash = '#', magicHash = true) => ({
 
@@ -14,8 +16,8 @@ module.exports = (hash = '#', magicHash = true) => ({
 
   name: _ => token(seq(conid_start_char, id_char, ...(magicHash ? [hash === '#' ? /#*/ : /(##)*/] : []))),
 
-  label: _ => token(seq(hash, choice(/[\pL\p{Mn}\pN_']+/, quoted_string(
-    /[^\p{C}\p{Zl}\p{Zp}\\"]/,
+  label: _ => token(seq(hash, choice(new RegExp(`[a-zA-Z0-9_'${identifierRanges}]+`, 'u'), quoted_string(
+    /[^\n\\"]/,
     /\\(?:[abfnrtv\\"'&]|\^[@-_]|[0-9]+|o[0-7]+|x[0-9a-fA-F]+|NUL|SOH|STX|ETX|EOT|ENQ|ACK|BEL|BS|HT|LF|VT|FF|CR|SO|SI|DLE|DC[1-4]|NAK|SYN|ETB|CAN|EM|SUB|ESC|FS|GS|RS|US|SP|DEL)/,
   )))),
 

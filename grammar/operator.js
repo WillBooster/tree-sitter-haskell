@@ -16,14 +16,18 @@ module.exports = {
     '*',
   ),
 
-  _operator_alias: $ => $.operator,
+  // Types use `operator` alone, since the arrow is a function arrow there.
+  _operator_alias: $ => choice($.operator, alias($._linear_arrow, $.operator)),
+
+  _parenthesized_star: $ => alias($._closing_star, '*'),
 
   _operator_minus: $ => alias('-', $.operator),
 
   _varsym_prefix: $ => parens(
     $,
     choice(
-      $.operator,
+      $._operator_alias,
+      alias($._parenthesized_star, $.operator),
       $._operator_minus,
       alias($._operator_qual_dot_head, $.operator),
     ),
@@ -31,7 +35,7 @@ module.exports = {
 
   _pvarsym: $ => alias($._varsym_prefix, $.prefix_id),
 
-  _qualified_varsym: $ => qualified($, choice($.operator, $._operator_minus)),
+  _qualified_varsym: $ => qualified($, choice($._operator_alias, $._operator_minus)),
   _qvarsym: $ => alias($._qualified_varsym, $.qualified),
 
   _qvarsym_prefix: $ => parens($, $._qvarsym),

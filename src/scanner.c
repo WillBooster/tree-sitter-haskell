@@ -45,11 +45,14 @@
  * (because the first character did not match any of the conditions for lexing that require more lookahead), the scanner
  * switches to newline processing mode directly; otherwise it terminates the run after storing the newline information
  * in the persistent state.
- * This is possible by succeeding with the symbol `UPDATE`, which is mapped to newline in `externals`.
+ * This is possible by succeeding with the symbol `UPDATE`, which is mapped to `_update` in `externals`.
  * tree-sitter does not create a node in the parse tree for this symbol if `mark_end` wasn't called after consuming
  * lookahead, and immediately calls the scanner again at the same position.
  *
- * In either case, the scanner ends up in newline processing mode, in which it performs a series of highly
+ * Before a token that cannot end a layout and is no comment, which most lines start with, a single run handles the newline
+ * instead, see `newline_first`.
+ *
+ * In all other cases, the scanner ends up in newline processing mode, in which it performs a series of highly
  * order-sensitive steps based on the data collected in lookahead mode, potentially returning multiple symbols in
  * successive runs until none of the newline-related conditions match.
  * This procedure ensures that nested layouts are terminated at the earliest position instead of extending over all
@@ -131,13 +134,11 @@ typedef enum {
   START_GUARD,
   START_CONDITION,
   END_TEXP,
+  START_BODY,
   ELSE,
   OF,
   IN,
   ARROW,
-  LINEAR_ARROW,
-  BAR,
-  EQUALS,
   COMMENT,
   HADDOCK,
   CPP,
@@ -158,7 +159,9 @@ typedef enum {
   PREFIX_PERCENT,
   QUALIFIED_OP,
   LEFT_SECTION_OP,
-  NO_SECTION_OP,
+  SECTION_VARSYM,
+  SECTION_CONSYM,
+  CLOSING_STAR,
   MINUS,
   CONTEXT,
   DATA_INFIX,
@@ -171,6 +174,7 @@ typedef enum {
   PROC,
   REC,
   PATTERN,
+  NAME,
 #ifdef HSC_EXT
   HSC_START_BRACE,
   HSC_HASH,
@@ -204,13 +208,11 @@ static const char *sym_names[] = {
   "start_guard",
   "start_condition",
   "end_texp",
+  "start_body",
   "else",
   "of",
   "in",
   "arrow",
-  "linear_arrow",
-  "bar",
-  "equals",
   "comment",
   "haddock",
   "cpp",
@@ -231,7 +233,9 @@ static const char *sym_names[] = {
   "prefix_percent",
   "qualified_op",
   "left_section_op",
-  "no_section_op",
+  "section_varsym",
+  "section_consym",
+  "closing_star",
   "minus",
   "context",
   "data_infix",
@@ -244,6 +248,7 @@ static const char *sym_names[] = {
   "proc",
   "rec",
   "pattern",
+  "name",
 #ifdef HSC_EXT
   "hsc_start_brace",
   "hsc_hash",
@@ -325,6 +330,11 @@ static char const *context_names[] = {
 typedef enum {
   GuardClause = 1,
   WhereClause = 2,
+  // The `=` or arrow after the head.
+  BodyClause = 4,
+  // A lambda whose arrow comes next, and one whose arrow is the current token, see `lambda_in_guard`.
+  LambdaHead = 8,
+  LambdaArrow = 16,
 } Clause;
 
 /**
@@ -631,8 +641,22 @@ typedef struct {
   uint32_t offset;
 } Lookahead;
 
+/**
+ * A token that a run recognized, but whose end the lookahead had already passed, so the next run has to lex it.
+ */
+typedef enum {
+  NoPending,
+  // A name that starts with an uppercase letter beyond ASCII, which the lexer does not tell from a variable.
+  PendingName,
+  // The operator `$` before a keyword.
+  PendingDollar,
+} Pending;
+
 typedef struct {
   bool initialized;
+  Pending pending;
+  // The next bar starts the body of a quasiquote, which can start with an operator character, as in `[q|#x|]`.
+  bool quoter;
   Contexts contexts;
   Newline newline;
   Lookahead lookahead;
@@ -1716,7 +1740,7 @@ static CppDirective cpp_directive(Env *env) {
   return hsc_cpp_directive(env);
 #else
   if (!char0(env, '#')) return CppNothing;
-  uint32_t start = take_space_from(env, 1);
+  uint32_t start = advance_while(env, 1, is_space_char_or_tab);
   if (cpp_cond_start(env, start)) return CppStart;
   else if (cpp_cond_else(env, start)) return CppElse;
   else if (cpp_cond_end(env, start)) return CppEnd;
@@ -1766,10 +1790,12 @@ static Symbol end_brace(Env *env) {
 }
 
 static Symbol valid_layout_start_sym(Env *env) {
-  for (Symbol i = START; i < END; i++) {
-    if (valid(env, i)) return i;
-  }
-  return FAIL;
+  // Few scans start a layout, so this rejects the others with a single comparison.
+  static const bool none[END - START];
+  if (memcmp(env->symbols + START, none, sizeof(none)) == 0) return FAIL;
+  Symbol symbol = START;
+  while (!valid(env, symbol)) symbol++;
+  return symbol;
 }
 
 /**
@@ -1951,10 +1977,25 @@ static bool label_start(Env *env) {
   return is_id_char(next) || next == '"';
 }
 
+static bool layouts_in_texp(Env *env);
+
+/**
+ * The clauses of a declaration decide only whether a token ends a layout for the sake of an enclosing tuple expression,
+ * see `end_layout_bar` and `end_layout_equals`, so most declarations need no token for the start of their body.
+ */
+static bool body_matters(Env *env) {
+  ContextSort sort = current_context(env);
+  return (sort != DeclLayout && sort != GadtLayout) || layouts_in_texp(env);
+}
+
 /**
  * See `token_end_layout_texp`.
  */
 static Symbol texp_context(Env *env) {
+  if (valid(env, START_BODY) && body_matters(env)) {
+    set_clauses(env, current_item(env).clauses | BodyClause);
+    return finish(START_BODY, "body");
+  }
   // After `if`, the next token decides, see `start_condition`.
   if (valid(env, START_CONDITION) && !valid(env, START_IF)) {
     push_context(env, Guard, 0);
@@ -1970,11 +2011,12 @@ static Symbol texp_context(Env *env) {
     return finish(START_TEXP, "texp_context");
   }
   else if (valid(env, START_BRACKET)) {
+    env->state->quoter = false;
     push_context(env, Bracket, 0);
     return finish(START_BRACKET, "texp_context");
   }
   else if (valid(env, START_GUARD)) {
-    set_clauses(env, current_item(env).clauses | GuardClause);
+    set_clauses(env, (current_item(env).clauses | GuardClause) & ~BodyClause);
     push_context(env, Guard, 0);
     return finish(START_GUARD, "texp_context");
   }
@@ -2084,15 +2126,13 @@ static Symbol end_layout_infix(Env *env) {
  *
  * A `do` or `if` cannot have a `where`, so they are always terminated.
  *
- * It would be tempting to leave it at that, but there can be multiple successive `where` clauses.
- * If a `case` is followed by two of them (greater indent), the first one would attach to the last alt.
- * The second one would have to close the `case` layout and attach to the next higher allowed place (e.g. the enclosing
- * function decl), but if its indent is greater, this cannot be detected here – it would just seem like a `where`
- * attaching to an alt, since we don't keep track of the number of `where`s encountered (and we couldn't, since we're
- * dealing with layouts, not case alts).
+ * There can be multiple successive `where` clauses. If a `case` is followed by two of them, the first one attaches to
+ * the last alternative, so the clauses of the item tell that the second one has to end the `case` layout.
  *
- * By tracking the validity of `where` symbols, we can simplify the condition for `do` and `if`: End any layout when
- * `where` is parsed, but invalid.
+ * > f x = case x of
+ * >   a -> b
+ * >     where b = c
+ * >    where c = 1
  */
 static Symbol end_layout_where(Env *env) {
   Context item = current_item(env);
@@ -2170,8 +2210,57 @@ static Symbol token_end_layout_texp(Env *env) {
   return (valid(env, END) && layouts_in_texp(env)) ? end_layout(env, "texp") : FAIL;
 }
 
+static bool is_alternative(const Context *item) {
+  return item->sort == CaseLayout || item->sort == MultiWayIfLayout;
+}
+
+static bool expects_no_arrow(const Context *item) {
+  return item->sort == LetLayout || item->sort == DoLayout || (is_alternative(item) && (item->clauses & BodyClause));
+}
+
 /**
- * A bar continues the guards of the current item, or starts them where `BAR` is valid. Otherwise it belongs to an outer
+ * Whether the layouts of the current item are in the guard of an alternative, whose arrow has to end them.
+ * The parse state does not tell the arrow of the alternative from others after an expression.
+ */
+static bool layout_in_guard(Env *env) {
+  Contexts *contexts = &env->state->contexts;
+  uint32_t i = contexts->size;
+  while (i > 0 && expects_no_arrow(array_get(contexts, i - 1))) i--;
+  if (i == contexts->size || i < 2 || array_get(contexts, i - 1)->sort != Guard) return false;
+  Context *item = array_get(contexts, i - 2);
+  return is_alternative(item) && (item->clauses & (GuardClause | BodyClause)) == GuardClause;
+}
+
+static bool lambda_start(Env *env);
+
+/**
+ * The arrow of a lambda does not end a layout in a guard, so this records in which part of a lambda the next token is:
+ *
+ * > case x of a | let f = \y -> y -> f a
+ */
+static Symbol lambda_in_guard(Env *env, Lexed next) {
+  uint32_t clauses = has_contexts(env) ? array_back(&env->state->contexts)->clauses : 0;
+  if (next != LArrow && !char0(env, '\\') && !(clauses & LambdaArrow)) return FAIL;
+  if (!layout_in_guard(env)) return FAIL;
+  uint32_t others = clauses & ~(LambdaHead | LambdaArrow);
+  if (next == LArrow) {
+    if (!(clauses & LambdaHead)) return FAIL;
+    set_clauses(env, others | LambdaArrow);
+  }
+  else if (clauses & LambdaArrow) set_clauses(env, others);
+  else if (!(clauses & LambdaHead) && lambda_start(env)) set_clauses(env, others | LambdaHead);
+  else return FAIL;
+  return update_state("lambda in guard");
+}
+
+static bool lambda_start(Env *env) {
+  if (!char0(env, '\\') || symop_lookahead(env) != 1) return false;
+  uint32_t start = advance_while(env, 1, is_space_char_or_tab);
+  return !token_from(env, "case", start) && !token_from(env, "cases", start);
+}
+
+/**
+ * A bar starts the guards after the head of the current item, or continues them. Otherwise it belongs to an outer
  * construct:
  *
  * > f x | g x = case x of a -> a | otherwise = x
@@ -2180,20 +2269,31 @@ static Symbol token_end_layout_texp(Env *env) {
  * In declarations, it can also separate constructors, which only an enclosing tuple expression rules out.
  */
 static Symbol end_layout_bar(Env *env) {
-  if (valid(env, BAR)) return FAIL;
   Context item = current_item(env);
-  if ((item.clauses & GuardClause) && !(item.clauses & WhereClause)) return FAIL;
+  bool guards = item.clauses & GuardClause ? !(item.clauses & WhereClause) : !(item.clauses & BodyClause);
   switch (item.sort) {
     case DoLayout:
+      return end_layout(env, "bar");
     case CaseLayout:
     case LetLayout:
-      return end_layout(env, "bar");
+      return guards ? FAIL : end_layout(env, "bar");
     case DeclLayout:
     case GadtLayout:
-      return token_end_layout_texp(env);
+      return guards ? FAIL : token_end_layout_texp(env);
     default:
       return FAIL;
   }
+}
+
+/**
+ * The `=` after the head of a binding, as in `let x :: Int = 1`, does not end the binding's layout, but another one does:
+ *
+ * > f x | let a = x = a
+ */
+static Symbol end_layout_equals(Env *env) {
+  Context item = current_item(env);
+  bool binding = item.sort == LetLayout || item.sort == DeclLayout;
+  return binding && !(item.clauses & BodyClause) ? FAIL : token_end_layout_texp(env);
 }
 
 /**
@@ -2214,6 +2314,9 @@ static Symbol force_end_context(Env *env) {
     Symbol s = context_end_sym(ctx);
     pop(env);
     if (s != FAIL && valid(env, s)) return finish(s, "force_end_context");
+    // The layouts around an unclosed bracket cannot end before error recovery has dealt with it. Ending them here would
+    // start a recovery for each, which takes quadratic time for nested brackets.
+    if (s == END_TEXP || s == END_BRACE) return FAIL;
   }
   return FAIL;
 }
@@ -2392,59 +2495,46 @@ static Lexed lex_double_symop(Env *env, int32_t c1) {
 static bool before_closing_paren(TSLexer *lexer);
 
 /**
- * If the next character after whitespace and comments starting from `start` is a closing parenthesis, finish with
- * `LEFT_SECTION_OP`.
- * This is called after a previous step has already lexed a valid infix operator (symbolic or ticked varid).
- *
- * Left section operators must be detected here to disambiguate from infix expressions:
+ * Whether the operator that ends at `start` is that of a left section, which a closing parenthesis follows.
  *
  * > f = (1 - 2 +)
  *
  * When lookahead is `+`, the parser must decide whether to reduce `1 - 2` to `infix` because it is the operand of a
  * section, or to shift into another `infix`.
- * With a single lookahead token, this is not decidable.
+ * With a single lookahead token, this is not decidable, so the operators of sections have separate tokens.
  *
  * Note: The obvious solution would be to make `infix` left-associative, so it would always reduce.
  * Unfortunately, this doesn't work for minus, due to apparently unsurmountable problems caused by the
  * apply/infix/negation conflict.
  *
- * Note: This will fail if there are extras between the ticks and the varid.
- *
- * Note: If the operator isn't followed by a parenthesis, it will be parsed as an infix operator in the next step, since
- * those are always valid when left sections are (except for qualified symops).
- * However, this function advances over whitespace to find the paren, so if the next step marks and finishes, it will
- * either:
- * - Include the whitespace in its range, if this consumes it
- * - Have a zero-width range, if this skips whitespace
- * To mitigate this, we introduce the auxiliary symbol `NO_SECTION_OP`, which is (optionally) valid before infix
- * operators, but not before section operators.
- * When this function finds whitespace or a comment, but no parenthesis after it, it will finish with that symbol, so
- * that `LEFT_SECTION_OP` won't be valid in the next run, but all other infix operators are.
+ * The caller must mark the end of its symbol before, and must not scan further text after this.
  */
-static Symbol left_section_op(Env *env, uint32_t start) {
-  if (valid(env, LEFT_SECTION_OP) && current_context(env) == TExp) {
-    advance_before(env, start);
-    Space space = skip_whitespace(env);
-    if (char_at(env, start, ')')) return finish(LEFT_SECTION_OP, "left section");
-    // The rest of the scan must not follow a skipped comment, so this requires a symbol for either outcome.
-    if (valid(env, NO_SECTION_OP) && (char_at(env, start, '{') || char_at(env, start, '-'))) {
-      return finish(before_closing_paren(env->lexer) ? LEFT_SECTION_OP : NO_SECTION_OP, "left section");
-    }
-    if (space != NoSpace) return finish_if_valid(env, NO_SECTION_OP, "left section");
-  }
-  return FAIL;
+static bool closes_section(Env *env, uint32_t start) {
+  if (current_context(env) != TExp) return false;
+  advance_before(env, start);
+  return before_closing_paren(env->lexer);
 }
 
 /**
+ * For the operators of left sections that the grammar lexes, this emits a zero-width token.
+ */
+static Symbol left_section_op(Env *env, uint32_t start) {
+  return valid(env, LEFT_SECTION_OP) && closes_section(env, start) ? finish(LEFT_SECTION_OP, "left section") : FAIL;
+}
+
+static bool is_ticked_char(int32_t c) { return is_id_char(c) || c == '.' || c == '#'; }
+
+/**
  * Specialization of `left_section_op` for ticked infix identifiers.
+ *
+ * Note: This will fail if there are extras between the ticks and the varid.
  */
 static Symbol left_section_ticked(Env *env) {
   if (valid(env, LEFT_SECTION_OP)) {
-    uint32_t end_tick = advance_until_char(env, 1, '`');
-    // Could be EOF
-    if (char_at(env, end_tick, '`')) {
-      return left_section_op(env, end_tick + 1);
-    }
+    uint32_t end_tick = advance_while(env, 1, is_whitespace_char);
+    end_tick = advance_while(env, end_tick, is_ticked_char);
+    end_tick = advance_while(env, end_tick, is_whitespace_char);
+    if (char_at(env, end_tick, '`')) return left_section_op(env, end_tick + 1);
   }
   return FAIL;
 }
@@ -2455,13 +2545,12 @@ static Symbol left_section_ticked(Env *env) {
  * This marks the range to emit a terminal.
  */
 static Symbol finish_symop(Env *env, Symbol s) {
-  if (valid(env, s) || (valid(env, LEFT_SECTION_OP) && current_context(env) == TExp)) {
-    uint32_t after_symop = symop_lookahead(env);
-    SEQ(left_section_op(env, after_symop));
-    MARK("symop");
-    return s;
-  }
-  return FAIL;
+  Symbol section = s == CONSYM ? SECTION_CONSYM : SECTION_VARSYM;
+  if (!valid(env, s) && !valid(env, section)) return FAIL;
+  uint32_t after_symop = symop_lookahead(env);
+  MARK("symop");
+  if (valid(env, section) && closes_section(env, after_symop)) return section;
+  return valid(env, s) ? s : FAIL;
 }
 
 /**
@@ -3049,6 +3138,7 @@ static Symbol pragma(Env *env) {
 // --------------------------------------------------------------------------------------------------------
 
 static Symbol qq_body(Env *env) {
+  env->state->quoter = false;
   for (;;) {
     if (is_eof(env)) return finish(QQ_BODY, "qq_body");
     else if (PEEK == 0x27e7) {
@@ -3195,20 +3285,17 @@ static Symbol process_token_safe(Env *env, Lexed next, bool allow_pragma) {
     case LHash:
     case LQualifiedOp:
     case LAnnotation:
+    case LLArrow:
       return end_layout_infix(env);
     case LUnboxedClose:
       SEQ(token_end_layout_texp(env));
       return end_layout_infix(env);
-    case LLArrow:
-      if (!valid(env, LINEAR_ARROW)) return end_layout_infix(env);
-      break;
     case LArrow:
       if (!valid(env, ARROW)) return token_end_layout_texp(env);
+      if (valid(env, MINUS) && layout_in_guard(env) && !(current_item(env).clauses & LambdaArrow)) return end_layout(env, "guard arrow");
       break;
     case LEquals:
-      // An `=` that continues an annotated binding, as in `let x :: Int = 1`, does not end the binding's layout.
-      if (valid(env, EQUALS)) return FAIL;
-      return token_end_layout_texp(env);
+      return end_layout_equals(env);
     case LTexpCloser:
       return token_end_layout_texp(env);
     case LQuoteClose:
@@ -3244,6 +3331,25 @@ static Symbol dot_id(Env *env, bool whitespace) {
 }
 
 /**
+ * A star is a type as well, so this token is valid wherever a star is.
+ */
+static Symbol closing_star(Env *env) {
+  if (!valid(env, CLOSING_STAR)) return FAIL;
+  uint32_t end = symop_lookahead(env);
+  MARK("closing star");
+  return closes_section(env, end) ? finish(CLOSING_STAR, "closing star") : FAIL;
+}
+
+/**
+ * `*` and `-`, which the grammar lexes.
+ */
+static Symbol special_symop(Env *env) {
+  if (char0(env, '*')) return closing_star(env);
+  SEQ(left_section_op(env, symop_lookahead(env)));
+  return finish_if_valid(env, MINUS, "symop");
+}
+
+/**
  * Process a `Lexed` token if it results in a symbolic operator.
  */
 // code-gauge-allow functionNcss -- The dispatch keeps operator classification and lexical dialect alternatives together.
@@ -3275,12 +3381,10 @@ static Symbol process_token_symop(Env *env, bool whitespace, Lexed next) {
     // The following are handled here despite not being purely symop tokens because `process_token_symop` is executed
     // last, and these handlers all have potentially quite far lookahead and can fail.
     case LSymopSpecial:
-      SEQ(left_section_op(env, symop_lookahead(env)));
-      if (valid(env, MINUS) && match_symop(env, "-")) return finish(MINUS, "symop");
-      break;
+      return special_symop(env);
+    // An operator outside types, which the grammar decides.
     case LLArrow:
-      if (!valid(env, LINEAR_ARROW)) return finish_symop(env, VARSYM);
-      break;
+      return left_section_op(env, symop_lookahead(env));
     case LUnboxedClose:
       if (valid(env, UNBOXED_END) && current_context(env) == Unboxed) return unboxed_end(env);
       return finish_symop(env, VARSYM);
@@ -3306,10 +3410,10 @@ static Symbol process_token_splice(Env *env, Lexed next) {
   switch (next) {
     case LDollar:
       if (!valid(env, SPLICE)) return finish_symop(env, VARSYM);
-      // `f $do` applies an operator. The lookahead has passed it, so only a zero-width symbol can be emitted here; this
-      // one excludes a splice, which makes the next run lex the operator.
-      if (valid(env, NO_SECTION_OP) && starts_block_expression(env, symop_lookahead(env))) {
-        return finish(NO_SECTION_OP, "tight dollar");
+      // `f $do` applies an operator.
+      if (valid(env, VARSYM) && starts_block_expression(env, symop_lookahead(env))) {
+        env->state->pending = PendingDollar;
+        return update_state("tight dollar");
       }
       return finish(SPLICE, "symop");
     default:
@@ -3350,6 +3454,7 @@ static Symbol process_token_interior(Env *env, Lexed next) {
     case LOf:
       return end_head(env, OF);
     case LBracketOpen:
+      env->state->quoter = true;
       return finish(QQ_START, "qq_start");
     default:
       break;
@@ -3393,6 +3498,15 @@ static Symbol newline_extras(Env *env, Space space) {
   return process_token_safe(env, next, true);
 }
 
+/**
+ * Whether an operator is valid only in a left section, which its end has to be marked for before the lookahead can tell.
+ * If there is none, the run must not succeed with the update symbol, which would then include the operator.
+ */
+static bool needs_section_lookahead(Env *env) {
+  return (valid(env, CLOSING_STAR) && PEEK == '*') || (valid(env, SECTION_VARSYM) && !valid(env, VARSYM))
+    || (valid(env, SECTION_CONSYM) && !valid(env, CONSYM));
+}
+
 // Don't finish newline processing before pragmas – they are indicators of layout indent, but since they are extras,
 // they cannot consume a semicolon, so when there's a pragma on a line of its own, we would get two semicolons if we
 // finished here.
@@ -3411,10 +3525,12 @@ static Symbol newline_process(Env *env) {
   // TODO it is only necessary to run this late because of very few situations, like nondecreasing indent.
   // But it has the consequence that whitespace is included in the parent in nested layouts.
   // Maybe there's a way to run it before and after `start_layout_newline` with conditions.
-  if (!explicit_start) SEQ(semicolon(env));
-  reset_newline(env);
+  Symbol item = explicit_start ? FAIL : semicolon(env);
+  // `newline_extras` has ruled out that a comment comes before the token, and the scanner has nothing to do there.
+  if (item == FAIL || end == LNothing || end == LUpper) reset_newline(env);
+  if (item != FAIL) return item;
   if (uninitialized(env)) SEQ(process_token_init(env, start_column(env), end));
-  else {
+  else if (!needs_section_lookahead(env)) {
     SEQ(process_token_symop(env, true, end));
     SEQ(process_token_splice(env, end));
   }
@@ -3525,6 +3641,65 @@ static Symbol newline_start(Env *env) {
   }
   if (env->state->newline.unsafe) return update_state("newline lookahead");
   else return newline_post(env);
+}
+
+/**
+ * Whether a token that starts with `c` neither ends a layout nor is a comment, which excludes the first letters of the
+ * keywords in `lex`.
+ */
+static bool is_plain_item_start(int32_t c) {
+  return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z' && !strchr("deimotw", c)) || c == '_' || c == '(' || c == '"';
+}
+
+static Symbol interior(Env *env, bool whitespace);
+static bool constraint_lookahead_valid(Env *env);
+
+/**
+ * Whether the scanner has nothing to do at the next token of a line, so that the lexer can skip the whitespace.
+ */
+static bool is_plain_continuation(Env *env) {
+  if (is_eof(env) || constraint_lookahead_valid(env)) return false;
+#ifndef GHC2021_LEXICAL
+  if ((PEEK == 'p' && (valid(env, PROC) || valid(env, PATTERN))) || (PEEK == 'r' && valid(env, REC))) return false;
+#endif
+  if (valid(env, SIZED_INTEGER) && PEEK >= '0' && PEEK <= '9') return false;
+  return lex(env, true) == LNothing;
+}
+
+static void skip_indent(Env *env) {
+  Newline *newline = &env->state->newline;
+  while (true) {
+    if (PEEK == '\n' || PEEK == '\r') newline->indent = 0;
+    else if (PEEK == ' ') newline->indent++;
+    else if (PEEK == '\t') newline->indent += 8 - newline->indent % 8;
+    else break;
+    S_SKIP;
+  }
+}
+
+/**
+ * Most newlines need at most a semicolon, so this decides those in a single run, instead of one for the lookahead, one
+ * for the semicolon, and one to finish the newline.
+ */
+static Symbol newline_first(Env *env) {
+  Newline *newline = &env->state->newline;
+  if (newline->skip_semi) return newline_start(env);
+  skip_indent(env);
+  // The lexer cannot skip a form feed, and what comes after it or a space beyond ASCII still belongs to the newline.
+  if (PEEK == '\f' || is_space_char(PEEK)) return newline_start(env);
+  if (after_error(env) || uninitialized(env) || indent_less(env, newline->indent)
+      || valid_layout_start_sym(env) != FAIL || valid(env, START_CONDITION)) return newline_start(env);
+  // This can be a qualified operator.
+  if (PEEK >= 'A' && PEEK <= 'Z' && (valid(env, QUALIFIED_OP) || valid(env, LEFT_SECTION_OP))) return newline_start(env);
+  if (is_plain_item_start(PEEK)) {
+    MARK("newline item");
+    Symbol result = semicolon(env);
+    reset_newline(env);
+    return result == FAIL ? interior(env, true) : result;
+  }
+  if (pending_layout_semicolon(env) || !is_plain_continuation(env)) return newline_start(env);
+  reset_newline(env);
+  return FAIL;
 }
 
 /**
@@ -3861,6 +4036,9 @@ static Symbol interior(Env *env, bool whitespace) {
 #endif
   Lexed next = lex(env, false);
   dbg("interior, column %d, ws %d, token %s\n", column(env), whitespace, token_names[next]);
+  bool is_unicode_name = next == LUpper && peek0(env) > 127 && valid(env, NAME);
+  if (env->state->quoter && peek0(env) == '|') return FAIL;
+  SEQ(lambda_in_guard(env, next));
   SEQ(resolve_semicolon(env, next));
   SEQ(process_token_interior(env, next));
   if (valid(env, SIZED_INTEGER) && peek0(env) >= '0' && peek0(env) <= '9' &&
@@ -3870,7 +4048,37 @@ static Symbol interior(Env *env, bool whitespace) {
   SEQ(process_token_symop(env, whitespace, next));
   SEQ(process_token_constraint(env, next));
   SEQ(process_token_splice(env, next));
+  if (is_unicode_name) {
+    env->state->pending = PendingName;
+    return update_state("unicode name");
+  }
   return FAIL;
+}
+
+#ifndef GHC2021_LEXICAL
+static bool magic_hash(Env *env) {
+  for (uint32_t i = 0; i < HASH_WIDTH; i++) {
+    if (PEEK != '#') return false;
+    S_ADVANCE;
+  }
+  return true;
+}
+#endif
+
+static Symbol pending_token(Env *env) {
+  Pending pending = env->state->pending;
+  env->state->pending = NoPending;
+  skip_space(env);
+  if (pending == PendingDollar) {
+    S_ADVANCE;
+    return finish_marked(env, VARSYM, "pending dollar");
+  }
+  while (is_id_char(PEEK)) S_ADVANCE;
+  MARK("pending name");
+#ifndef GHC2021_LEXICAL
+  while (magic_hash(env)) MARK("pending name");
+#endif
+  return finish(NAME, "pending name");
 }
 
 static bool constraint_lookahead_valid(Env *env) {
@@ -4030,13 +4238,14 @@ static bool integer_digit(int32_t c, unsigned radix);
 static bool primitive_integer_type(TSLexer *lexer);
 
 static Symbol scan_main(Env *env) {
+  if (env->state->pending != NoPending) return pending_token(env);
   MARK("main");
   SEQ(pre_ws_commands(env));
   bool whitespace = skip_space(env);
 #ifdef HSC_EXT
   if (PEEK == '#' && valid(env, HSC_HASH)) MARK("hsc hash boundary");
 #endif
-  if (is_newline(PEEK)) return newline_start(env);
+  if (is_newline(PEEK)) return newline_first(env);
   else if (not_eof(env)) return interior(env, whitespace);
   return FAIL;
 }
@@ -4114,7 +4323,7 @@ static bool process_result(Env *env, Symbol result) {
   if (result == FAIL && is_eof(env) && no_lookahead(env)) {
     MARK("eof whitespace");
     // Inlined `end_layout` because of perf glitch
-    if (valid(env, END)) result = end_layout_unchecked(env, "eof");
+    if (valid(env, END) && is_layout_context(env)) result = end_layout_unchecked(env, "eof");
     else if (valid(env, SEMICOLON)) result = finish(SEMICOLON, "eof");
     else {
       result = force_end_context(env);
@@ -4195,7 +4404,7 @@ unsigned tree_sitter_haskell_external_scanner_serialize(void *payload, char *buf
   unsigned length = 0;
   uint32_t flags = newline.state | (newline.eof << 2) | (newline.no_semi << 3)
     | (newline.skip_semi << 4) | (newline.unsafe << 5)
-    | (state->initialized << 6);
+    | (state->initialized << 6) | (state->pending << 7) | (state->quoter << 9);
   if (!serialize_uint(buffer, &length, flags)) return 0;
   if (newline.state != NInactive
       && (!serialize_uint(buffer, &length, newline.end)
@@ -4210,6 +4419,8 @@ void tree_sitter_haskell_external_scanner_deserialize(void *payload, const char 
   State *state = (State *) payload;
   state->contexts.size = 0;
   state->initialized = false;
+  state->pending = NoPending;
+  state->quoter = false;
   state->newline = (Newline) {.state = NResume};
   if (length > 0) deserialize_payload(state, buffer, buffer + length);
   state->lookahead.size = 0;
@@ -4219,6 +4430,8 @@ void tree_sitter_haskell_external_scanner_deserialize(void *payload, const char 
 static void deserialize_payload(State *state, const char *cursor, const char *end) {
   uint32_t flags = deserialize_uint(&cursor, end);
   state->initialized = flags & 64;
+  state->pending = (flags >> 7) & 3;
+  state->quoter = flags & 512;
   uint32_t newline_state = flags & 3;
   uint32_t newline_end = 0;
   uint32_t newline_indent = 0;

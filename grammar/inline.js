@@ -70,6 +70,7 @@ module.exports = {
     $._tycons,
     $._tyconops,
     $._tyops,
+    $._infix_tyconops,
 
     $._type_name,
     $._type_apply_arg,

@@ -459,17 +459,17 @@ a == a + a = a
 --------------------------------------------------------------------------------
 
 (haskell
-  (declarations
+  (ERROR
     (top_splice
       (operator_chain
         (variable)
         (operator)
         (variable)
         (operator)
-        (apply
-          (variable)
-          (ERROR)
-          (variable))))))
+        (variable))))
+  (declarations
+    (top_splice
+      (variable))))
 
 ================================================================================
 decl: tuple pattern binder
