@@ -35,6 +35,18 @@ test.each([' + ', ' {- c -} '])(
   }
 );
 
+test('parses uniformly nested do blocks in linear time', { timeout: 60_000 }, () => {
+  const small = nestedDo(8000);
+  const tree = parser.parse(small)!;
+  const expression = tree.rootNode
+    .childForFieldName('declarations')
+    ?.firstNamedChild?.childForFieldName('match')
+    ?.childForFieldName('expression');
+  expect(expression?.childrenForFieldName('statement').at(-1)?.text).toBe('y');
+  tree.delete();
+  expectLinearTime(small, nestedDo(32_000), 9, false);
+});
+
 test.each(['class (', 'data (', 'newtype ('])(
   'recovers from repeated %j in linear time',
   { timeout: 60_000 },
@@ -64,6 +76,10 @@ test.each([
   // enough lines for the smaller parse to span several thread CPU timer ticks.
   expectLinearTime(line.repeat(500), line.repeat(5000), 18);
 });
+
+function nestedDo(depth: number): string {
+  return `result = ${'do '.repeat(depth)}x\n            y\nafter = 1\n`;
+}
 
 function expectLinearTime(small: string, large: string, maxRatio: number, expectedError = true): void {
   parseCpuTime(large, expectedError);
