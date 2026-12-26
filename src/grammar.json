@@ -13593,6 +13593,10 @@
       "value": "\\n"
     },
     {
+      "type": "SYMBOL",
+      "name": "_update"
+    },
+    {
       "type": "PATTERN",
       "value": "\\r"
     },
@@ -14010,8 +14014,8 @@
       "name": "_pattern_keyword"
     },
     {
-      "type": "PATTERN",
-      "value": "\\n"
+      "type": "SYMBOL",
+      "name": "_update"
     }
   ],
   "inline": [
