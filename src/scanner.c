@@ -3877,11 +3877,17 @@ static CtrResult ctr_top(Env *env, Lexed next) {
         case ':':
           if (char1(env, ':')) break;
           return CtrUndecided;
+        case 'c':
+          return ctr_stop_on_token(env, "class");
+        case 'd':
+          return ctr_stop_on_token(env, "data");
         case 'f':
           SEQ(ctr_stop_on_token(env, "forall"));
           return ctr_stop_on_token(env, "family");
         case 'i':
           return ctr_stop_on_token(env, "instance");
+        case 'n':
+          return ctr_stop_on_token(env, "newtype");
         default:
           return CtrUndecided;
       }
