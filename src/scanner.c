@@ -1518,16 +1518,6 @@ static Space skip_whitespace(Env *env) {
 }
 
 /**
- * Advance the lexer until the following character is neither space nor tab, starting at position `offset + start`, and
- * return the index of the next character.
- */
-#ifndef HSC_EXT
-static uint32_t take_space_from(Env *env, uint32_t start) {
-  return advance_while(env, start, is_space_char_or_tab);
-}
-#endif
-
-/**
  * Ensure that the character after a keyword like `module` is not a character that would change its meaning to be an
  * identifier.
  */
@@ -1564,14 +1554,6 @@ static bool any_token_from(Env *env, size_t n, const char * tokens[], uint32_t s
   return false;
 }
 #endif
-
-static bool match_symop(Env *env, const char *restrict target) {
-  uint32_t len = symop_lookahead(env);
-  for (uint32_t i = 0; i < len; i++) {
-    if (target[i] == '\0' || unsafe_peek(env, i) != (unsigned char) target[i]) return false;
-  }
-  return target[len] == '\0';
-}
 
 static bool uninitialized(Env *env) { return !env->state->initialized && !has_contexts(env); }
 
