@@ -439,3 +439,25 @@ import A (pattern, pattern B, type (+))
           (namespace)
           (prefix_id
             (operator)))))))
+
+================================================================================
+module: only imports
+================================================================================
+
+module A where
+import B
+import C
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (header
+    (module
+      (module_id)))
+  (imports
+    (import
+      (module
+        (module_id)))
+    (import
+      (module
+        (module_id)))))

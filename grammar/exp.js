@@ -136,6 +136,7 @@ module.exports = (extensions = true) => ({
   _exp_lambda: $ => seq(
     '\\',
     field('patterns', $.patterns),
+    optional($._phantom_arrow),
     $._arrow,
     field('expression', $._exp),
   ),
@@ -143,6 +144,7 @@ module.exports = (extensions = true) => ({
   _exp_proc: $ => seq(
     alias($._proc_keyword, 'proc'),
     field('pattern', $.pattern_operand),
+    optional($._phantom_arrow),
     $._arrow,
     field('command', $._exp),
   ),
@@ -151,12 +153,13 @@ module.exports = (extensions = true) => ({
 
   _exp_conditional: $ => seq(
     'if',
+    $._cmd_condition_start,
     field('if', $._exp),
     repeat(';'),
     'then',
     field('then', $._exp),
     repeat(';'),
-    'else',
+    alias($._cond_else, 'else'),
     field('else', $._exp),
   ),
 
@@ -206,13 +209,12 @@ module.exports = (extensions = true) => ({
 
   match: $ => seq(
     $._guards,
-    optional($._phantom_arrow),
     $._arrow,
     $._cmd_texp_end,
     field('expression', $._exp),
   ),
 
-  _simple_match: $ => seq($._arrow, field('expression', $._exp)),
+  _simple_match: $ => seq(optional($._phantom_arrow), $._arrow, optional($._cmd_body_start), field('expression', $._exp)),
 
   _matches: $ => field('match', choice(
     alias($._simple_match, $.match),
@@ -234,7 +236,7 @@ module.exports = (extensions = true) => ({
   alternatives: $ => layout_sort($, $._cmd_layout_start_case, field('alternative', $.alternative)),
   _nalts: $ => layout_sort($, $._cmd_layout_start_case, field('alternative', alias($._nalt, $.alternative))),
 
-  _exp_case: $ => seq('case', $._exp, 'of', optional(field('alternatives', $.alternatives))),
+  _exp_case: $ => seq('case', $._cmd_condition_start, $._exp, alias($._cond_of, 'of'), optional(field('alternatives', $.alternatives))),
 
   _exp_lambda_case: $ => seq(
     '\\',
@@ -318,12 +320,22 @@ module.exports = (extensions = true) => ({
   _exp_section_left: $ => parens(
     $,
     field('left_operand', $.expression),
-    $._cond_left_section_op,
-    field('operator', choice(
-      $._exp_op,
-      $._operator_minus,
-      $._qsym,
-    )),
+    choice(
+      field('operator', choice(
+        alias($._section_varsym, $.operator),
+        alias($._parenthesized_star, $.operator),
+        alias($._section_consym, $.constructor_operator),
+      )),
+      seq(
+        $._cond_left_section_op,
+        field('operator', choice(
+          $._linear_arrow_operator,
+          $._operator_minus,
+          $._op_ticked,
+          $._qsym,
+        )),
+      ),
+    ),
   ),
 
   _exp_section_right: $ => parens(
@@ -338,7 +350,6 @@ module.exports = (extensions = true) => ({
   prefix_negation: _ => '-',
 
   _exp_infix_operator: $ => seq(
-    optional($._cond_no_section_op),
     field('operator', choice(
       seq($._cond_minus, $._operator_minus),
       $._exp_op,

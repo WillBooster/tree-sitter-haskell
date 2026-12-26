@@ -84,7 +84,7 @@ module.exports = (unboxed = true) => ({
     prec('type-name', $._tycons),
   ),
 
-  _type_star: _ => choice('*', '★'),
+  _type_star: $ => choice('*', alias($._closing_star, '*'), '★'),
 
   _type_wildcard: _ => '_',
 
@@ -107,7 +107,10 @@ module.exports = (unboxed = true) => ({
 
   _type_infix_chain: $ => prec.right('infix', seq(
     field('operand', $.type_operand),
-    repeat1(seq(field('operator', $._tyops), field('operand', $.type_operand))),
+    repeat1(seq(
+      field('operator', $._tyops),
+      field('operand', $.type_operand),
+    )),
   )),
 
   // ------------------------------------------------------------------------
@@ -176,10 +179,7 @@ module.exports = (unboxed = true) => ({
       field('multiplicity', $.modifier),
       $._fun_arrow,
     ),
-    seq(
-      optional($._phantom_linear_arrow),
-      field('arrow', $._linear_arrow),
-    ),
+    field('arrow', $._linear_arrow),
   ),
 
   /**
@@ -269,7 +269,7 @@ module.exports = (unboxed = true) => ({
 
   _type_head_infix: $ => prec('infix', seq(
     field('left_operand', $.type_param),
-    field('operator', $._tyconops),
+    field('operator', choice($._infix_tyconops, $._linear_arrow_operator)),
     field('right_operand', $.type_param),
   )),
 
@@ -286,7 +286,14 @@ module.exports = (unboxed = true) => ({
   /**
    * Instance heads are parsed as types; the infix form needs no lookahead since it is a type operator chain.
    */
-  _type_instance_head: $ => field('head', $.type),
+  _type_instance_head: $ => field('head', choice($.type, alias($._linear_arrow_head, $.infix_chain))),
+
+  // In types, the linear arrow builds a function instead of an operator chain.
+  _linear_arrow_head: $ => seq(
+    field('operand', $.type_operand),
+    field('operator', $._linear_arrow_operator),
+    field('operand', $.type_operand),
+  ),
 
   // ------------------------------------------------------------------------
   // type decl
@@ -333,7 +340,7 @@ module.exports = (unboxed = true) => ({
   type_family_result: $ => seq('=', field('result', $.quantified_type)),
 
   type_family_injectivity: $ => seq(
-    $._bar,
+    '|',
     field('result', $.variable),
     $._arrow,
     field('determined', repeat1($.variable)),

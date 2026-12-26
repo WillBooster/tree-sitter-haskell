@@ -509,3 +509,193 @@ following = 1
       (match
         (literal
           (integer))))))
+
+================================================================================
+operator chains: sections and stars at the start of a line
+================================================================================
+
+a = (b
+  *)
+c = (b
+  :+
+  ) (d - {- e -}) (f `g`)
+type family H a ::
+  * -> *
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (left_section
+          (variable)
+          (operator))))
+    (bind
+      (variable)
+      (match
+        (apply
+          (apply
+            (left_section
+              (variable)
+              (constructor_operator))
+            (left_section
+              (variable)
+              (operator)
+              (comment)))
+          (left_section
+            (variable)
+            (infix_id
+              (variable))))))
+    (type_family
+      (name)
+      (type_params
+        (variable))
+      (function
+        (star)
+        (star)))))
+
+================================================================================
+operator chains: linear arrow with a dot outside types
+================================================================================
+
+(->.) = a
+b = c ->. d
+e = (c ->.)
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (prefix_id
+        (operator))
+      (match
+        (variable)))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (left_section
+          (variable)
+          (operator))))))
+
+================================================================================
+operator chains: linear arrows as operators in declaration heads
+================================================================================
+
+type a ⊸ b = a -> b
+newtype (a ->. b) c = D a
+class a ⊸ b
+instance a ⊸ b
+type instance a ->. b = c
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (type_synonym
+      (infix
+        (variable)
+        (operator)
+        (variable))
+      (function
+        (variable)
+        (variable)))
+    (newtype
+      (infix
+        (variable)
+        (operator)
+        (variable))
+      (type_params
+        (variable))
+      (newtype_constructor
+        (constructor)
+        (field
+          (variable))))
+    (class
+      (infix
+        (variable)
+        (operator)
+        (variable)))
+    (instance
+      (infix_chain
+        (variable)
+        (operator)
+        (variable)))
+    (type_instance
+      (infix_chain
+        (variable)
+        (operator)
+        (variable))
+      (variable))))
+
+================================================================================
+operator chains: operators after explicit semicolons and before keywords
+================================================================================
+
+a = do b; c; >> d
+e = case f of g -> h; i -> j;
+  `k` l
+m = n $$if o then p else q
+r = s $do t
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (do
+            (exp
+              (variable))
+            (exp
+              (variable)))
+          (operator)
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (case
+            (variable)
+            (alternatives
+              (alternative
+                (variable)
+                (match
+                  (variable)))
+              (alternative
+                (variable)
+                (match
+                  (variable)))))
+          (infix_id
+            (variable))
+          (variable))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (conditional
+            (variable)
+            (variable)
+            (variable)))))
+    (bind
+      (variable)
+      (match
+        (operator_chain
+          (variable)
+          (operator)
+          (do
+            (exp
+              (variable))))))))

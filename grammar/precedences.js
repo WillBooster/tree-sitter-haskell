@@ -70,6 +70,7 @@ module.exports = {
 
     [
       $.operator,
+      $._parenthesized_star,
       $._type_star,
     ],
 

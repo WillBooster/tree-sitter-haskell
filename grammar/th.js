@@ -62,12 +62,13 @@ module.exports = {
   */
   _exp_quote: $ => seq(
     choice(
-      seq(choice('⟦', quote_bracket($, optional('e'))), optional(alias($._exp, $.quoted_expression))),
-      seq(quote_bracket($, 't'), optional(alias($._ktype, $.quoted_type))),
-      seq(quote_bracket($, 'p'), optional(alias($._pat, $.quoted_pattern))),
-      seq(quote_bracket($, 'd'), optional($.quoted_decls)),
+      seq(choice('⟦', quote_bracket($, optional('e'))), $._cmd_bracket_start, optional(alias($._exp, $.quoted_expression))),
+      seq(quote_bracket($, 't'), $._cmd_bracket_start, optional(alias($._ktype, $.quoted_type))),
+      seq(quote_bracket($, 'p'), $._cmd_bracket_start, optional(alias($._pat, $.quoted_pattern))),
+      seq(quote_bracket($, 'd'), $._cmd_bracket_start, optional($.quoted_decls)),
     ),
     choice(token('|]'), '⟧'),
+    $._cmd_texp_end,
   ),
 
   _exp_typed_quote: $ => seq(
@@ -75,8 +76,10 @@ module.exports = {
     '[',
     optional('e'),
     '||',
+    $._cmd_bracket_start,
     optional(alias($._exp, $.quoted_expression)),
     token('||]'),
+    $._cmd_texp_end,
   ),
 
 }

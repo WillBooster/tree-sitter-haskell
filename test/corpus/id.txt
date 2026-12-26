@@ -133,3 +133,40 @@ data A## = A###
         (data_constructor
           (prefix
             (constructor)))))))
+
+================================================================================
+id: names beyond ASCII
+================================================================================
+
+data Été = Ünit | Ελλάδα# { été :: Ǆ }
+naïve λ = Été.Ünit λ
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (data_type
+      (name)
+      (data_constructors
+        (data_constructor
+          (prefix
+            (constructor)))
+        (data_constructor
+          (record
+            (constructor)
+            (fields
+              (field
+                (field_name
+                  (variable))
+                (name)))))))
+    (function
+      (variable)
+      (patterns
+        (variable))
+      (match
+        (apply
+          (qualified
+            (module
+              (module_id))
+            (constructor))
+          (variable))))))

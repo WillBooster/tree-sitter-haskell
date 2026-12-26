@@ -34,7 +34,7 @@ module.exports = {
    *            This is used to implement GHC's tactic of allowing layouts to end _whenever a parse error occurs_, but
    *            using specialized heuristics.
    *
-   * Most other symbols produce nodes, except for newline and the error sentinel.
+   * Most other symbols produce nodes, except for `_update` and the error sentinel.
    */
   externals: $ => [
 
@@ -56,6 +56,7 @@ module.exports = {
     $._cmd_layout_start_if,
     $._cmd_layout_start_let,
     $._cmd_layout_start_quote,
+    $._cmd_layout_start_gadt,
     // This variant is used in a `choice` with the others, and serves only to create a terminal node for explicit
     // braces.
     // If the scanner emitted the same symbol for virtual and explicit braces, we would either get an anonymous node
@@ -84,17 +85,23 @@ module.exports = {
     // In parenthesized or bracketed expressions, certain tokens (like commas, bars, and closing brackets), can end
     // layouts, so the scanner must be aware of them.
     $._cmd_texp_start,
+    $._cmd_bracket_start,
+    $._cmd_guard_start,
+    $._cmd_condition_start,
     $._cmd_texp_end,
+
+    // Tell the scanner that the head of an alternative or binding is complete. The scanner emits it only where that
+    // decides about a later token, see `body_matters`.
+    $._cmd_body_start,
+
+    // The keywords that end the head of a conditional or `case`, which pop its context.
+    $._cond_else,
+    $._cond_of,
 
     // Signal to the scanner that these symbols are valid.
     // See the explanation of phantom symbols above.
-    $._phantom_where,
     $._phantom_in,
     $._phantom_arrow,
-    $._phantom_linear_arrow,
-    $._phantom_bar,
-    $._phantom_deriving,
-    $._phantom_equals,
 
     // Detect and emit text nodes for comments and CPP.
     // In particular, #else branches of CPP conditionals a fully contained in the resulting node, since their nonlinear
@@ -131,13 +138,13 @@ module.exports = {
     // impossible without an external.
     // This symbol detects a qualified symbolic operator.
     $._cond_qualified_op,
-    // This one performs an additional lookahead check for a following closing parenthesis, to disambiguate left
-    // sections from infix ops in `(a - b +)`.
+    // The operators before a closing parenthesis have separate tokens, to disambiguate left sections from infix ops in
+    // `(a - b +)`. Those that the lexer reads have this zero-width token before them.
     $._cond_left_section_op,
-    // This is an auxiliary for `_cond_left_section_op` that allows restarting the scanner without that symbol being
-    // valid again when whitespace was skipped after a symop to discover that there's no parenthesis.
-    // Without this, we would get wrong token ranges for the operator.
-    $._cond_no_section_op,
+    $._section_varsym,
+    $._section_consym,
+    // This one is a type as well: `(a :: Maybe *)`.
+    $._closing_star,
 
     $._cond_minus,
 
@@ -174,9 +181,14 @@ module.exports = {
     $._rec_keyword,
     $._pattern_keyword,
 
-    // The newline is used as a dummy symbol that is emitted whenever the scanner has to update its state even though
-    // the current position must be parsed by the grammar.
-    /\n/,
+    // The scanner lexes only the names that start with an uppercase letter beyond ASCII. The lexer would need a large
+    // table to tell those from variables.
+    $.name,
+
+    // Emitted whenever the scanner has to update its state even though the current position must be parsed by the
+    // grammar. Using an extra that the lexer reads as well, like a newline, would make that token conflict with the
+    // keywords in every state, so that the generator could merge far fewer states.
+    $._update,
 
   ],
 

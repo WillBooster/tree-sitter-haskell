@@ -82,7 +82,7 @@ module.exports = {
     field('determined', repeat1($.variable)),
   ),
 
-  fundeps: $ => seq($._bar, sep1(',', field('fundep', $.fundep))),
+  fundeps: $ => seq('|', sep1(',', field('fundep', $.fundep))),
 
   class_declarations: $ => layout($, field('declaration', $.class_decl)),
 
@@ -122,7 +122,6 @@ module.exports = {
   ),
 
   deriving_instance: $ => seq(
-    optional($._phantom_deriving),
     'deriving',
     optional(choice(field('strategy', $.deriving_strategy), field('via', $.via))),
     $._instance,

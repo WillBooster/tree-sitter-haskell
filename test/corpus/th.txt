@@ -237,13 +237,10 @@ a = [t|-- a|]
 --------------------------------------------------------------------------------
 
 (haskell
-  (declarations
-    (bind
-      (variable)
-      (match
-        (quote
-          (comment)
-          (MISSING "|]"))))))
+  (ERROR
+    (variable))
+  (comment))
+
 
 ================================================================================
 th: qualified quoter
@@ -957,3 +954,29 @@ b = f '[] '()
               (list)))
           (th_quoted_name
             (unit)))))))
+
+================================================================================
+th: quasiquote starting with an operator character
+================================================================================
+
+a = [q|#b|]
+c = [q||d|]
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (bind
+      (variable)
+      (match
+        (quasiquote
+          (quoter
+            (variable))
+          (quasiquote_body))))
+    (bind
+      (variable)
+      (match
+        (quasiquote
+          (quoter
+            (variable))
+          (quasiquote_body))))))

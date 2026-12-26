@@ -20,7 +20,7 @@ module.exports = {
 
   _variable_ticked: $ => ticked($.variable),
 
-  _varop: $ => choice($.operator, alias($._variable_ticked, $.infix_id)),
+  _varop: $ => choice($._operator_alias, alias($._variable_ticked, $.infix_id)),
 
   _qvariable_ticked: $ => ticked($._qvarid),
 
@@ -69,7 +69,7 @@ module.exports = {
   _tyconids: $ => choice($._qtyconid, $._tyconid),
 
   _tycon_arrow: $ => parens($, alias($._arrow, $.operator)),
-  _qualified_arrow: $ => qualified($, alias(choice($._arrow, $._linear_arrow), $.operator)),
+  _qualified_arrow: $ => qualified($, alias($._arrow, $.operator)),
   _qtycon_arrow: $ => parens($, alias($._qualified_arrow, $.qualified)),
 
   _tycon: $ => choice($._tyconid, $._pvarsym, alias($._tycon_arrow, $.prefix_id), $._pconsym),
@@ -93,7 +93,8 @@ module.exports = {
   ),
 
   _tyconops: $ => choice(
-    $._sym,
+    $.operator,
+    $._constructor_operator_alias,
     $._qsym,
     $._operator_minus,
     $._tyconids_ticked,
@@ -106,8 +107,17 @@ module.exports = {
 
   _promoted_tyconops: $ => alias($._promoted_tyconops_alias, $.promoted),
 
+  // The operators after a type, before which the scanner emits the same zero-width tokens as after an expression.
+  _infix_tyconops: $ => choice(
+    $.operator,
+    $._constructor_operator_alias,
+    seq($._cond_qualified_op, $._qsym),
+    seq($._cond_minus, $._operator_minus),
+    $._tyconids_ticked,
+  ),
+
   _tyops: $ => choice(
-    $._tyconops,
+    $._infix_tyconops,
     $._promoted_tyconops,
   ),
 
@@ -121,7 +131,7 @@ module.exports = {
   ),
 
   _ops: $ => choice(
-    $.operator,
+    $._operator_alias,
     $._qvarsym,
     $.constructor_operator,
     $._qconsym,

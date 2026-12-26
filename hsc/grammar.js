@@ -1,6 +1,12 @@
 const haskell = require('../grammar.js')
 const literal = require('../grammar/literal.js')
 const lexeme = require('../grammar/lexeme.js')
+const { identifierRanges } = require('../grammar/unicode.js')
+
+const directiveName = new RegExp(
+  String.raw`[a-zA-Z_${identifierRanges}](?:[a-zA-Z0-9_${identifierRanges}]|\\\r?\n)*`,
+  'u',
+)
 
 const braced = ($, close) => seq(
   $._cond_hsc_hash,
@@ -57,6 +63,6 @@ module.exports = grammar(haskell, {
     ),
     _hsc_name_space: _ => token.immediate(/(?:[\t\v\f\r\p{Zs}\x85\u2028\u2029]|\\\r?\n)+/),
     _hsc_braced_space: _ => token.immediate(/(?:\p{White_Space}|\\\r?\n)+/),
-    hsc_directive_name: _ => token.immediate(prec(-1, /[\pL_](?:[\pL\pN_]|\\\r?\n)*/)),
+    hsc_directive_name: _ => token.immediate(prec(-1, directiveName)),
   },
 })

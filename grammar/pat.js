@@ -81,7 +81,6 @@ module.exports = (unboxed = true) => ({
   _pat_negation: $ => seq('-', field('number', $._number)),
 
   _pat_infix_operator: $ => seq(
-    optional($._cond_no_section_op),
     field('operator', choice(
       $.constructor_operator,
       $._conids_ticked,

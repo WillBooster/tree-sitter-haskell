@@ -2,7 +2,7 @@ const {
   sep1,
   sep,
   braces,
-  layout,
+  layout_sort,
   qualified,
   context,
   forall,
@@ -48,7 +48,6 @@ module.exports = (unboxed = true) => ({
   deriving_strategy: _ => choice('stock', 'newtype', 'anyclass'),
 
   deriving: $ => seq(
-    optional($._phantom_deriving),
     'deriving',
     optional(field('strategy', $.deriving_strategy)),
     field('classes', $.type),
@@ -84,7 +83,7 @@ module.exports = (unboxed = true) => ({
     )),
   ),
 
-  gadt_constructors: $ => layout($, field('constructor', $.gadt_constructor)),
+  gadt_constructors: $ => layout_sort($, $._cmd_layout_start_gadt, field('constructor', $.gadt_constructor)),
 
   _gadt: $ => seq(
     optional($._kind_annotation),
@@ -152,7 +151,7 @@ module.exports = (unboxed = true) => ({
     )),
   ),
 
-  data_constructors: $ => sep1($._bar, field('constructor', $.data_constructor)),
+  data_constructors: $ => sep1('|', field('constructor', $.data_constructor)),
 
   _data_rhs: $ => choice(
     $._kind_annotation,

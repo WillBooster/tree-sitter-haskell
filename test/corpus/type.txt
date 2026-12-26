@@ -1272,3 +1272,56 @@ type B = (# A | B #)
       (unboxed_sum
         (name)
         (name)))))
+
+================================================================================
+type: stars and minus before a closing parenthesis
+================================================================================
+
+a :: (b :: Maybe *) -> (c :: * -> *) -> d (e - 1)
+infixl 6 -
+infixr -1 ->
+f :: g M.- h
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (signature
+      (variable)
+      (function
+        (parens
+          (signature
+            (variable)
+            (apply
+              (name)
+              (star))))
+        (function
+          (parens
+            (signature
+              (variable)
+              (function
+                (star)
+                (star))))
+          (apply
+            (variable)
+            (parens
+              (infix_chain
+                (variable)
+                (operator)
+                (literal
+                  (integer))))))))
+    (fixity
+      (integer)
+      (operator))
+    (fixity
+      (integer)
+      (operator))
+    (signature
+      (variable)
+      (infix_chain
+        (variable)
+        (qualified
+          (module
+            (module_id))
+          (operator))
+        (variable)))))

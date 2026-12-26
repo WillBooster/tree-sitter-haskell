@@ -293,12 +293,12 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_bar"
+          "type": "STRING",
+          "value": "|"
         },
         {
           "type": "SYMBOL",
-          "name": "_cmd_texp_start"
+          "name": "_cmd_guard_start"
         },
         {
           "type": "FIELD",
@@ -798,6 +798,15 @@
           "value": "*"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_closing_star"
+          },
+          "named": false,
+          "value": "*"
+        },
+        {
           "type": "STRING",
           "value": "★"
         }
@@ -1184,29 +1193,12 @@
           ]
         },
         {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_phantom_linear_arrow"
-                },
-                {
-                  "type": "BLANK"
-                }
-              ]
-            },
-            {
-              "type": "FIELD",
-              "name": "arrow",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_linear_arrow"
-              }
-            }
-          ]
+          "type": "FIELD",
+          "name": "arrow",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_linear_arrow"
+          }
         }
       ]
     },
@@ -1536,8 +1528,17 @@
             "type": "FIELD",
             "name": "operator",
             "content": {
-              "type": "SYMBOL",
-              "name": "_tyconops"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_infix_tyconops"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_linear_arrow_operator"
+                }
+              ]
             }
           },
           {
@@ -1598,9 +1599,52 @@
       "type": "FIELD",
       "name": "head",
       "content": {
-        "type": "SYMBOL",
-        "name": "type"
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "type"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_linear_arrow_head"
+            },
+            "named": true,
+            "value": "infix_chain"
+          }
+        ]
       }
+    },
+    "_linear_arrow_head": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "operand",
+          "content": {
+            "type": "SYMBOL",
+            "name": "type_operand"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "operator",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_linear_arrow_operator"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "operand",
+          "content": {
+            "type": "SYMBOL",
+            "name": "type_operand"
+          }
+        }
+      ]
     },
     "type_synonym": {
       "type": "SEQ",
@@ -1724,8 +1768,8 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_bar"
+          "type": "STRING",
+          "value": "|"
         },
         {
           "type": "FIELD",
@@ -2873,6 +2917,18 @@
           }
         },
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_phantom_arrow"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
           "type": "SYMBOL",
           "name": "_arrow"
         },
@@ -2905,6 +2961,18 @@
             "type": "SYMBOL",
             "name": "pattern_operand"
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_phantom_arrow"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -2961,6 +3029,10 @@
           "value": "if"
         },
         {
+          "type": "SYMBOL",
+          "name": "_cmd_condition_start"
+        },
+        {
           "type": "FIELD",
           "name": "if",
           "content": {
@@ -2995,7 +3067,12 @@
           }
         },
         {
-          "type": "STRING",
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_cond_else"
+          },
+          "named": false,
           "value": "else"
         },
         {
@@ -3316,18 +3393,6 @@
           "name": "_guards"
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_phantom_arrow"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
           "type": "SYMBOL",
           "name": "_arrow"
         },
@@ -3349,8 +3414,32 @@
       "type": "SEQ",
       "members": [
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_phantom_arrow"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
           "type": "SYMBOL",
           "name": "_arrow"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_cmd_body_start"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "FIELD",
@@ -3738,10 +3827,19 @@
         },
         {
           "type": "SYMBOL",
+          "name": "_cmd_condition_start"
+        },
+        {
+          "type": "SYMBOL",
           "name": "_exp"
         },
         {
-          "type": "STRING",
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_cond_of"
+          },
+          "named": false,
           "value": "of"
         },
         {
@@ -4174,29 +4272,79 @@
           }
         },
         {
-          "type": "SYMBOL",
-          "name": "_cond_left_section_op"
-        },
-        {
-          "type": "FIELD",
-          "name": "operator",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_exp_op"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_operator_minus"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "_qsym"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "operator",
+              "content": {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_section_varsym"
+                    },
+                    "named": true,
+                    "value": "operator"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_parenthesized_star"
+                    },
+                    "named": true,
+                    "value": "operator"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_section_consym"
+                    },
+                    "named": true,
+                    "value": "constructor_operator"
+                  }
+                ]
               }
-            ]
-          }
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_cond_left_section_op"
+                },
+                {
+                  "type": "FIELD",
+                  "name": "operator",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_linear_arrow_operator"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_operator_minus"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_op_ticked"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "_qsym"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -4250,18 +4398,6 @@
     "_exp_infix_operator": {
       "type": "SEQ",
       "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_cond_no_section_op"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
         {
           "type": "FIELD",
           "name": "operator",
@@ -5251,18 +5387,6 @@
     "_pat_infix_operator": {
       "type": "SEQ",
       "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_cond_no_section_op"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
         {
           "type": "FIELD",
           "name": "operator",
@@ -6505,6 +6629,51 @@
         }
       ]
     },
+    "_last_imports": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "import",
+          "content": {
+            "type": "SYMBOL",
+            "name": "import"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "REPEAT1",
+                    "content": {
+                      "type": "STRING",
+                      "value": ";"
+                    }
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "_cond_layout_semicolon"
+                  }
+                ]
+              },
+              {
+                "type": "FIELD",
+                "name": "import",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "import"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
     "declarations": {
       "type": "SEQ",
       "members": [
@@ -6621,36 +6790,59 @@
           ]
         },
         {
-          "type": "FIELD",
-          "name": "imports",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "imports"
-              },
-              {
-                "type": "BLANK"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "FIELD",
+                  "name": "imports",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "imports"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "FIELD",
+                  "name": "declarations",
+                  "content": {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "declarations"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "type": "FIELD",
+              "name": "imports",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_last_imports"
+                },
+                "named": true,
+                "value": "imports"
               }
-            ]
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "declarations",
-          "content": {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "declarations"
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          }
+            }
+          ]
         },
         {
           "type": "SYMBOL",
@@ -7027,18 +7219,6 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_phantom_deriving"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
           "type": "STRING",
           "value": "deriving"
         },
@@ -7228,7 +7408,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "_cmd_layout_start"
+              "name": "_cmd_layout_start_gadt"
             },
             {
               "type": "ALIAS",
@@ -7728,8 +7908,8 @@
             "type": "SEQ",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "_bar"
+                "type": "STRING",
+                "value": "|"
               },
               {
                 "type": "FIELD",
@@ -8460,8 +8640,8 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_bar"
+          "type": "STRING",
+          "value": "|"
         },
         {
           "type": "SEQ",
@@ -8960,18 +9140,6 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_phantom_deriving"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
           "type": "STRING",
           "value": "deriving"
         },
@@ -9033,6 +9201,18 @@
             "type": "STRING",
             "value": "infixr"
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_cond_minus"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "FIELD",
@@ -9149,8 +9329,25 @@
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "SYMBOL",
-                        "name": "_operator_minus"
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "_cond_minus"
+                              },
+                              {
+                                "type": "BLANK"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_operator_minus"
+                          }
+                        ]
                       },
                       {
                         "type": "SYMBOL",
@@ -9175,8 +9372,25 @@
                           "type": "CHOICE",
                           "members": [
                             {
-                              "type": "SYMBOL",
-                              "name": "_operator_minus"
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "SYMBOL",
+                                      "name": "_cond_minus"
+                                    },
+                                    {
+                                      "type": "BLANK"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_operator_minus"
+                                }
+                              ]
                             },
                             {
                               "type": "SYMBOL",
@@ -9338,6 +9552,18 @@
           "value": "="
         },
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_cmd_body_start"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
           "type": "FIELD",
           "name": "expression",
           "content": {
@@ -9489,18 +9715,6 @@
             "type": "SYMBOL",
             "name": "pattern"
           }
-        },
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_cond_no_section_op"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
         },
         {
           "type": "FIELD",
@@ -9775,18 +9989,6 @@
                   {
                     "type": "SYMBOL",
                     "name": "_type_annotation"
-                  },
-                  {
-                    "type": "CHOICE",
-                    "members": [
-                      {
-                        "type": "SYMBOL",
-                        "name": "_phantom_equals"
-                      },
-                      {
-                        "type": "BLANK"
-                      }
-                    ]
                   }
                 ]
               },
@@ -10007,18 +10209,6 @@
                       {
                         "type": "SYMBOL",
                         "name": "_type_annotation"
-                      },
-                      {
-                        "type": "CHOICE",
-                        "members": [
-                          {
-                            "type": "SYMBOL",
-                            "name": "_phantom_equals"
-                          },
-                          {
-                            "type": "BLANK"
-                          }
-                        ]
                       }
                     ]
                   },
@@ -11254,6 +11444,10 @@
                   ]
                 },
                 {
+                  "type": "SYMBOL",
+                  "name": "_cmd_bracket_start"
+                },
+                {
                   "type": "CHOICE",
                   "members": [
                     {
@@ -11299,6 +11493,10 @@
                       "value": "|"
                     }
                   ]
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_cmd_bracket_start"
                 },
                 {
                   "type": "CHOICE",
@@ -11348,6 +11546,10 @@
                   ]
                 },
                 {
+                  "type": "SYMBOL",
+                  "name": "_cmd_bracket_start"
+                },
+                {
                   "type": "CHOICE",
                   "members": [
                     {
@@ -11395,6 +11597,10 @@
                   ]
                 },
                 {
+                  "type": "SYMBOL",
+                  "name": "_cmd_bracket_start"
+                },
+                {
                   "type": "CHOICE",
                   "members": [
                     {
@@ -11425,6 +11631,10 @@
               "value": "⟧"
             }
           ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cmd_texp_end"
         }
       ]
     },
@@ -11456,6 +11666,10 @@
           "value": "||"
         },
         {
+          "type": "SYMBOL",
+          "name": "_cmd_bracket_start"
+        },
+        {
           "type": "CHOICE",
           "members": [
             {
@@ -11478,6 +11692,10 @@
             "type": "STRING",
             "value": "||]"
           }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_cmd_texp_end"
         }
       ]
     },
@@ -12156,7 +12374,7 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "operator"
+          "name": "_operator_alias"
         },
         {
           "type": "ALIAS",
@@ -12494,17 +12712,8 @@
             "content": {
               "type": "ALIAS",
               "content": {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "SYMBOL",
-                    "name": "_arrow"
-                  },
-                  {
-                    "type": "SYMBOL",
-                    "name": "_linear_arrow"
-                  }
-                ]
+                "type": "SYMBOL",
+                "name": "_arrow"
               },
               "named": true,
               "value": "operator"
@@ -12688,7 +12897,11 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_sym"
+          "name": "operator"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_constructor_operator_alias"
         },
         {
           "type": "SYMBOL",
@@ -12726,12 +12939,55 @@
       "named": true,
       "value": "promoted"
     },
+    "_infix_tyconops": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "operator"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_constructor_operator_alias"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_cond_qualified_op"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_qsym"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_cond_minus"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_operator_minus"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_tyconids_ticked"
+        }
+      ]
+    },
     "_tyops": {
       "type": "CHOICE",
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_tyconops"
+          "name": "_infix_tyconops"
         },
         {
           "type": "SYMBOL",
@@ -12757,7 +13013,7 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "operator"
+          "name": "_operator_alias"
         },
         {
           "type": "SYMBOL",
@@ -12846,9 +13102,36 @@
         }
       ]
     },
+    "_linear_arrow_operator": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_linear_arrow"
+      },
+      "named": true,
+      "value": "operator"
+    },
     "_operator_alias": {
-      "type": "SYMBOL",
-      "name": "operator"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "operator"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_linear_arrow_operator"
+        }
+      ]
+    },
+    "_parenthesized_star": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_closing_star"
+      },
+      "named": false,
+      "value": "*"
     },
     "_operator_minus": {
       "type": "ALIAS",
@@ -12871,7 +13154,16 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "operator"
+              "name": "_operator_alias"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_parenthesized_star"
+              },
+              "named": true,
+              "value": "operator"
             },
             {
               "type": "SYMBOL",
@@ -12930,7 +13222,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "operator"
+                  "name": "_operator_alias"
                 },
                 {
                   "type": "SYMBOL",
@@ -13135,11 +13427,13 @@
         "members": [
           {
             "type": "PATTERN",
-            "value": "[_\\p{Ll}\\p{Lo}]"
+            "value": "[_a-z\\u{aa}-\\u{aa}\\u{b2}-\\u{b3}\\u{b5}-\\u{b5}\\u{b9}-\\u{ba}\\u{bc}-\\u{be}\\u{c0}-\\u{d6}\\u{d8}-\\u{f6}\\u{f8}-\\u{2c1}\\u{2c6}-\\u{2d1}\\u{2e0}-\\u{2e4}\\u{2ec}-\\u{2ec}\\u{2ee}-\\u{2ee}\\u{300}-\\u{374}\\u{376}-\\u{37d}\\u{37f}-\\u{383}\\u{386}-\\u{386}\\u{388}-\\u{3f5}\\u{3f7}-\\u{481}\\u{483}-\\u{559}\\u{560}-\\u{588}\\u{591}-\\u{5bd}\\u{5bf}-\\u{5bf}\\u{5c1}-\\u{5c2}\\u{5c4}-\\u{5c5}\\u{5c7}-\\u{5f2}\\u{610}-\\u{61a}\\u{620}-\\u{669}\\u{66e}-\\u{6d3}\\u{6d5}-\\u{6dd}\\u{6df}-\\u{6e8}\\u{6ea}-\\u{6fc}\\u{6ff}-\\u{6ff}\\u{710}-\\u{7f5}\\u{7fa}-\\u{7fd}\\u{800}-\\u{82f}\\u{840}-\\u{85d}\\u{860}-\\u{887}\\u{889}-\\u{963}\\u{966}-\\u{96f}\\u{971}-\\u{9f1}\\u{9f4}-\\u{9f9}\\u{9fc}-\\u{9fc}\\u{9fe}-\\u{a75}\\u{a81}-\\u{aef}\\u{af9}-\\u{b6f}\\u{b71}-\\u{bf2}\\u{c00}-\\u{c76}\\u{c78}-\\u{c7e}\\u{c80}-\\u{c83}\\u{c85}-\\u{d4e}\\u{d54}-\\u{d78}\\u{d7a}-\\u{df3}\\u{e01}-\\u{e3e}\\u{e40}-\\u{e4e}\\u{e50}-\\u{e59}\\u{e81}-\\u{f00}\\u{f18}-\\u{f19}\\u{f20}-\\u{f33}\\u{f35}-\\u{f35}\\u{f37}-\\u{f37}\\u{f39}-\\u{f39}\\u{f40}-\\u{f84}\\u{f86}-\\u{fbd}\\u{fc6}-\\u{fc6}\\u{1000}-\\u{1049}\\u{1050}-\\u{109d}\\u{10a0}-\\u{10fa}\\u{10fc}-\\u{135f}\\u{1369}-\\u{138f}\\u{13a0}-\\u{13ff}\\u{1401}-\\u{166c}\\u{166f}-\\u{167f}\\u{1681}-\\u{169a}\\u{16a0}-\\u{16ea}\\u{16ee}-\\u{1734}\\u{1740}-\\u{17d3}\\u{17d7}-\\u{17d7}\\u{17dc}-\\u{17ff}\\u{180b}-\\u{193f}\\u{1946}-\\u{19dd}\\u{1a00}-\\u{1a1d}\\u{1a20}-\\u{1a9f}\\u{1aa7}-\\u{1aa7}\\u{1ab0}-\\u{1b59}\\u{1b6b}-\\u{1b73}\\u{1b80}-\\u{1bfb}\\u{1c00}-\\u{1c3a}\\u{1c40}-\\u{1c7d}\\u{1c80}-\\u{1cbf}\\u{1cd0}-\\u{1cd2}\\u{1cd4}-\\u{1fbc}\\u{1fbe}-\\u{1fbe}\\u{1fc2}-\\u{1fcc}\\u{1fd0}-\\u{1fdc}\\u{1fe0}-\\u{1fec}\\u{1ff2}-\\u{1ffc}\\u{2070}-\\u{2079}\\u{207f}-\\u{2089}\\u{2090}-\\u{209f}\\u{20d0}-\\u{20ff}\\u{2102}-\\u{2102}\\u{2107}-\\u{2107}\\u{210a}-\\u{2113}\\u{2115}-\\u{2115}\\u{2119}-\\u{211d}\\u{2124}-\\u{2124}\\u{2126}-\\u{2126}\\u{2128}-\\u{2128}\\u{212a}-\\u{212d}\\u{212f}-\\u{2139}\\u{213c}-\\u{213f}\\u{2145}-\\u{2149}\\u{214e}-\\u{214e}\\u{2150}-\\u{2189}\\u{2460}-\\u{249b}\\u{24ea}-\\u{24ff}\\u{2776}-\\u{2793}\\u{2c00}-\\u{2ce4}\\u{2ceb}-\\u{2cf8}\\u{2cfd}-\\u{2cfd}\\u{2d00}-\\u{2d6f}\\u{2d7f}-\\u{2dff}\\u{2e2f}-\\u{2e2f}\\u{3005}-\\u{3007}\\u{3021}-\\u{302f}\\u{3031}-\\u{3035}\\u{3038}-\\u{303c}\\u{3041}-\\u{309a}\\u{309d}-\\u{309f}\\u{30a1}-\\u{30fa}\\u{30fc}-\\u{318f}\\u{3192}-\\u{3195}\\u{31a0}-\\u{31bf}\\u{31f0}-\\u{31ff}\\u{3220}-\\u{3229}\\u{3248}-\\u{324f}\\u{3251}-\\u{325f}\\u{3280}-\\u{3289}\\u{32b1}-\\u{32bf}\\u{3400}-\\u{4dbf}\\u{4e00}-\\u{a48f}\\u{a4d0}-\\u{a4fd}\\u{a500}-\\u{a60c}\\u{a610}-\\u{a672}\\u{a674}-\\u{a67d}\\u{a67f}-\\u{a6f1}\\u{a717}-\\u{a71f}\\u{a722}-\\u{a788}\\u{a78b}-\\u{a827}\\u{a82c}-\\u{a835}\\u{a840}-\\u{a873}\\u{a882}-\\u{a8cd}\\u{a8d0}-\\u{a8f7}\\u{a8fb}-\\u{a8fb}\\u{a8fd}-\\u{a92d}\\u{a930}-\\u{a95e}\\u{a960}-\\u{a9c0}\\u{a9cf}-\\u{a9dd}\\u{a9e0}-\\u{aa5b}\\u{aa60}-\\u{aa76}\\u{aa7a}-\\u{aadd}\\u{aae0}-\\u{aaef}\\u{aaf2}-\\u{ab5a}\\u{ab5c}-\\u{ab69}\\u{ab70}-\\u{abea}\\u{abed}-\\u{fb28}\\u{fb2a}-\\u{fbb1}\\u{fbd3}-\\u{fd3d}\\u{fd50}-\\u{fdce}\\u{fdf0}-\\u{fdfb}\\u{fe00}-\\u{fe0f}\\u{fe20}-\\u{fe2f}\\u{fe70}-\\u{ff00}\\u{ff10}-\\u{ff19}\\u{ff21}-\\u{ff3a}\\u{ff41}-\\u{ff5a}\\u{ff66}-\\u{ffdf}\\u{10000}-\\u{100ff}\\u{10107}-\\u{10136}\\u{10140}-\\u{10178}\\u{1018a}-\\u{1018b}\\u{101fd}-\\u{1039e}\\u{103a0}-\\u{103cf}\\u{103d1}-\\u{1056e}\\u{10570}-\\u{10856}\\u{10858}-\\u{10876}\\u{10879}-\\u{1091e}\\u{10920}-\\u{1093e}\\u{10980}-\\u{10a4f}\\u{10a60}-\\u{10a7e}\\u{10a80}-\\u{10ac7}\\u{10ac9}-\\u{10aef}\\u{10b00}-\\u{10b38}\\u{10b40}-\\u{10b98}\\u{10ba9}-\\u{10eac}\\u{10eb0}-\\u{10f54}\\u{10f70}-\\u{10f85}\\u{10fb0}-\\u{11046}\\u{11052}-\\u{110ba}\\u{110c2}-\\u{1113f}\\u{11144}-\\u{11173}\\u{11176}-\\u{111c4}\\u{111c9}-\\u{111cc}\\u{111cf}-\\u{111da}\\u{111dc}-\\u{111dc}\\u{111e1}-\\u{11237}\\u{1123e}-\\u{112a8}\\u{112b0}-\\u{1144a}\\u{11450}-\\u{11459}\\u{1145e}-\\u{114c5}\\u{114c7}-\\u{115c0}\\u{115d8}-\\u{11640}\\u{11644}-\\u{1165f}\\u{11680}-\\u{116b8}\\u{116c0}-\\u{1173b}\\u{11740}-\\u{1183a}\\u{118a0}-\\u{11943}\\u{11950}-\\u{119e1}\\u{119e3}-\\u{11a3e}\\u{11a47}-\\u{11a99}\\u{11a9d}-\\u{11a9d}\\u{11ab0}-\\u{11aff}\\u{11c00}-\\u{11c40}\\u{11c50}-\\u{11c6f}\\u{11c72}-\\u{11ef6}\\u{11f00}-\\u{11f42}\\u{11f50}-\\u{11fd4}\\u{12000}-\\u{1246f}\\u{12480}-\\u{12ff0}\\u{13000}-\\u{16a6d}\\u{16a70}-\\u{16af4}\\u{16b00}-\\u{16b36}\\u{16b40}-\\u{16b43}\\u{16b50}-\\u{16e96}\\u{16f00}-\\u{16fe1}\\u{16fe3}-\\u{1bc9b}\\u{1bc9d}-\\u{1bc9e}\\u{1cf00}-\\u{1cf4f}\\u{1d167}-\\u{1d169}\\u{1d17b}-\\u{1d182}\\u{1d185}-\\u{1d18b}\\u{1d1aa}-\\u{1d1ad}\\u{1d242}-\\u{1d244}\\u{1d2c0}-\\u{1d2ff}\\u{1d360}-\\u{1d6c0}\\u{1d6c2}-\\u{1d6da}\\u{1d6dc}-\\u{1d6fa}\\u{1d6fc}-\\u{1d714}\\u{1d716}-\\u{1d734}\\u{1d736}-\\u{1d74e}\\u{1d750}-\\u{1d76e}\\u{1d770}-\\u{1d788}\\u{1d78a}-\\u{1d7a8}\\u{1d7aa}-\\u{1d7c2}\\u{1d7c4}-\\u{1d7ff}\\u{1da00}-\\u{1da36}\\u{1da3b}-\\u{1da6c}\\u{1da75}-\\u{1da75}\\u{1da84}-\\u{1da84}\\u{1da9b}-\\u{1e14e}\\u{1e290}-\\u{1e2fe}\\u{1e4d0}-\\u{1e95d}\\u{1ec71}-\\u{1ecab}\\u{1ecad}-\\u{1ecaf}\\u{1ecb1}-\\u{1ed2d}\\u{1ed2f}-\\u{1eeef}\\u{1f100}-\\u{1f10c}\\u{1fbf0}-\\u{10ffff}]",
+            "flags": "u"
           },
           {
             "type": "PATTERN",
-            "value": "[\\pL\\p{Mn}\\pN_']*"
+            "value": "[a-zA-Z0-9_'\\u{aa}-\\u{aa}\\u{b2}-\\u{b3}\\u{b5}-\\u{b5}\\u{b9}-\\u{ba}\\u{bc}-\\u{be}\\u{c0}-\\u{d6}\\u{d8}-\\u{f6}\\u{f8}-\\u{2c1}\\u{2c6}-\\u{2d1}\\u{2e0}-\\u{2e4}\\u{2ec}-\\u{2ec}\\u{2ee}-\\u{2ee}\\u{300}-\\u{374}\\u{376}-\\u{37d}\\u{37f}-\\u{383}\\u{386}-\\u{386}\\u{388}-\\u{3f5}\\u{3f7}-\\u{481}\\u{483}-\\u{559}\\u{560}-\\u{588}\\u{591}-\\u{5bd}\\u{5bf}-\\u{5bf}\\u{5c1}-\\u{5c2}\\u{5c4}-\\u{5c5}\\u{5c7}-\\u{5f2}\\u{610}-\\u{61a}\\u{620}-\\u{669}\\u{66e}-\\u{6d3}\\u{6d5}-\\u{6dd}\\u{6df}-\\u{6e8}\\u{6ea}-\\u{6fc}\\u{6ff}-\\u{6ff}\\u{710}-\\u{7f5}\\u{7fa}-\\u{7fd}\\u{800}-\\u{82f}\\u{840}-\\u{85d}\\u{860}-\\u{887}\\u{889}-\\u{963}\\u{966}-\\u{96f}\\u{971}-\\u{9f1}\\u{9f4}-\\u{9f9}\\u{9fc}-\\u{9fc}\\u{9fe}-\\u{a75}\\u{a81}-\\u{aef}\\u{af9}-\\u{b6f}\\u{b71}-\\u{bf2}\\u{c00}-\\u{c76}\\u{c78}-\\u{c7e}\\u{c80}-\\u{c83}\\u{c85}-\\u{d4e}\\u{d54}-\\u{d78}\\u{d7a}-\\u{df3}\\u{e01}-\\u{e3e}\\u{e40}-\\u{e4e}\\u{e50}-\\u{e59}\\u{e81}-\\u{f00}\\u{f18}-\\u{f19}\\u{f20}-\\u{f33}\\u{f35}-\\u{f35}\\u{f37}-\\u{f37}\\u{f39}-\\u{f39}\\u{f40}-\\u{f84}\\u{f86}-\\u{fbd}\\u{fc6}-\\u{fc6}\\u{1000}-\\u{1049}\\u{1050}-\\u{109d}\\u{10a0}-\\u{10fa}\\u{10fc}-\\u{135f}\\u{1369}-\\u{138f}\\u{13a0}-\\u{13ff}\\u{1401}-\\u{166c}\\u{166f}-\\u{167f}\\u{1681}-\\u{169a}\\u{16a0}-\\u{16ea}\\u{16ee}-\\u{1734}\\u{1740}-\\u{17d3}\\u{17d7}-\\u{17d7}\\u{17dc}-\\u{17ff}\\u{180b}-\\u{193f}\\u{1946}-\\u{19dd}\\u{1a00}-\\u{1a1d}\\u{1a20}-\\u{1a9f}\\u{1aa7}-\\u{1aa7}\\u{1ab0}-\\u{1b59}\\u{1b6b}-\\u{1b73}\\u{1b80}-\\u{1bfb}\\u{1c00}-\\u{1c3a}\\u{1c40}-\\u{1c7d}\\u{1c80}-\\u{1cbf}\\u{1cd0}-\\u{1cd2}\\u{1cd4}-\\u{1fbc}\\u{1fbe}-\\u{1fbe}\\u{1fc2}-\\u{1fcc}\\u{1fd0}-\\u{1fdc}\\u{1fe0}-\\u{1fec}\\u{1ff2}-\\u{1ffc}\\u{2070}-\\u{2079}\\u{207f}-\\u{2089}\\u{2090}-\\u{209f}\\u{20d0}-\\u{20ff}\\u{2102}-\\u{2102}\\u{2107}-\\u{2107}\\u{210a}-\\u{2113}\\u{2115}-\\u{2115}\\u{2119}-\\u{211d}\\u{2124}-\\u{2124}\\u{2126}-\\u{2126}\\u{2128}-\\u{2128}\\u{212a}-\\u{212d}\\u{212f}-\\u{2139}\\u{213c}-\\u{213f}\\u{2145}-\\u{2149}\\u{214e}-\\u{214e}\\u{2150}-\\u{2189}\\u{2460}-\\u{249b}\\u{24ea}-\\u{24ff}\\u{2776}-\\u{2793}\\u{2c00}-\\u{2ce4}\\u{2ceb}-\\u{2cf8}\\u{2cfd}-\\u{2cfd}\\u{2d00}-\\u{2d6f}\\u{2d7f}-\\u{2dff}\\u{2e2f}-\\u{2e2f}\\u{3005}-\\u{3007}\\u{3021}-\\u{302f}\\u{3031}-\\u{3035}\\u{3038}-\\u{303c}\\u{3041}-\\u{309a}\\u{309d}-\\u{309f}\\u{30a1}-\\u{30fa}\\u{30fc}-\\u{318f}\\u{3192}-\\u{3195}\\u{31a0}-\\u{31bf}\\u{31f0}-\\u{31ff}\\u{3220}-\\u{3229}\\u{3248}-\\u{324f}\\u{3251}-\\u{325f}\\u{3280}-\\u{3289}\\u{32b1}-\\u{32bf}\\u{3400}-\\u{4dbf}\\u{4e00}-\\u{a48f}\\u{a4d0}-\\u{a4fd}\\u{a500}-\\u{a60c}\\u{a610}-\\u{a672}\\u{a674}-\\u{a67d}\\u{a67f}-\\u{a6f1}\\u{a717}-\\u{a71f}\\u{a722}-\\u{a788}\\u{a78b}-\\u{a827}\\u{a82c}-\\u{a835}\\u{a840}-\\u{a873}\\u{a882}-\\u{a8cd}\\u{a8d0}-\\u{a8f7}\\u{a8fb}-\\u{a8fb}\\u{a8fd}-\\u{a92d}\\u{a930}-\\u{a95e}\\u{a960}-\\u{a9c0}\\u{a9cf}-\\u{a9dd}\\u{a9e0}-\\u{aa5b}\\u{aa60}-\\u{aa76}\\u{aa7a}-\\u{aadd}\\u{aae0}-\\u{aaef}\\u{aaf2}-\\u{ab5a}\\u{ab5c}-\\u{ab69}\\u{ab70}-\\u{abea}\\u{abed}-\\u{fb28}\\u{fb2a}-\\u{fbb1}\\u{fbd3}-\\u{fd3d}\\u{fd50}-\\u{fdce}\\u{fdf0}-\\u{fdfb}\\u{fe00}-\\u{fe0f}\\u{fe20}-\\u{fe2f}\\u{fe70}-\\u{ff00}\\u{ff10}-\\u{ff19}\\u{ff21}-\\u{ff3a}\\u{ff41}-\\u{ff5a}\\u{ff66}-\\u{ffdf}\\u{10000}-\\u{100ff}\\u{10107}-\\u{10136}\\u{10140}-\\u{10178}\\u{1018a}-\\u{1018b}\\u{101fd}-\\u{1039e}\\u{103a0}-\\u{103cf}\\u{103d1}-\\u{1056e}\\u{10570}-\\u{10856}\\u{10858}-\\u{10876}\\u{10879}-\\u{1091e}\\u{10920}-\\u{1093e}\\u{10980}-\\u{10a4f}\\u{10a60}-\\u{10a7e}\\u{10a80}-\\u{10ac7}\\u{10ac9}-\\u{10aef}\\u{10b00}-\\u{10b38}\\u{10b40}-\\u{10b98}\\u{10ba9}-\\u{10eac}\\u{10eb0}-\\u{10f54}\\u{10f70}-\\u{10f85}\\u{10fb0}-\\u{11046}\\u{11052}-\\u{110ba}\\u{110c2}-\\u{1113f}\\u{11144}-\\u{11173}\\u{11176}-\\u{111c4}\\u{111c9}-\\u{111cc}\\u{111cf}-\\u{111da}\\u{111dc}-\\u{111dc}\\u{111e1}-\\u{11237}\\u{1123e}-\\u{112a8}\\u{112b0}-\\u{1144a}\\u{11450}-\\u{11459}\\u{1145e}-\\u{114c5}\\u{114c7}-\\u{115c0}\\u{115d8}-\\u{11640}\\u{11644}-\\u{1165f}\\u{11680}-\\u{116b8}\\u{116c0}-\\u{1173b}\\u{11740}-\\u{1183a}\\u{118a0}-\\u{11943}\\u{11950}-\\u{119e1}\\u{119e3}-\\u{11a3e}\\u{11a47}-\\u{11a99}\\u{11a9d}-\\u{11a9d}\\u{11ab0}-\\u{11aff}\\u{11c00}-\\u{11c40}\\u{11c50}-\\u{11c6f}\\u{11c72}-\\u{11ef6}\\u{11f00}-\\u{11f42}\\u{11f50}-\\u{11fd4}\\u{12000}-\\u{1246f}\\u{12480}-\\u{12ff0}\\u{13000}-\\u{16a6d}\\u{16a70}-\\u{16af4}\\u{16b00}-\\u{16b36}\\u{16b40}-\\u{16b43}\\u{16b50}-\\u{16e96}\\u{16f00}-\\u{16fe1}\\u{16fe3}-\\u{1bc9b}\\u{1bc9d}-\\u{1bc9e}\\u{1cf00}-\\u{1cf4f}\\u{1d167}-\\u{1d169}\\u{1d17b}-\\u{1d182}\\u{1d185}-\\u{1d18b}\\u{1d1aa}-\\u{1d1ad}\\u{1d242}-\\u{1d244}\\u{1d2c0}-\\u{1d2ff}\\u{1d360}-\\u{1d6c0}\\u{1d6c2}-\\u{1d6da}\\u{1d6dc}-\\u{1d6fa}\\u{1d6fc}-\\u{1d714}\\u{1d716}-\\u{1d734}\\u{1d736}-\\u{1d74e}\\u{1d750}-\\u{1d76e}\\u{1d770}-\\u{1d788}\\u{1d78a}-\\u{1d7a8}\\u{1d7aa}-\\u{1d7c2}\\u{1d7c4}-\\u{1d7ff}\\u{1da00}-\\u{1da36}\\u{1da3b}-\\u{1da6c}\\u{1da75}-\\u{1da75}\\u{1da84}-\\u{1da84}\\u{1da9b}-\\u{1e14e}\\u{1e290}-\\u{1e2fe}\\u{1e4d0}-\\u{1e95d}\\u{1ec71}-\\u{1ecab}\\u{1ecad}-\\u{1ecaf}\\u{1ecb1}-\\u{1ed2d}\\u{1ed2f}-\\u{1eeef}\\u{1f100}-\\u{1f10c}\\u{1fbf0}-\\u{10ffff}]*",
+            "flags": "u"
           },
           {
             "type": "PATTERN",
@@ -13159,11 +13453,13 @@
           },
           {
             "type": "PATTERN",
-            "value": "[_\\p{Ll}\\p{Lo}]"
+            "value": "[_a-z\\u{aa}-\\u{aa}\\u{b2}-\\u{b3}\\u{b5}-\\u{b5}\\u{b9}-\\u{ba}\\u{bc}-\\u{be}\\u{c0}-\\u{d6}\\u{d8}-\\u{f6}\\u{f8}-\\u{2c1}\\u{2c6}-\\u{2d1}\\u{2e0}-\\u{2e4}\\u{2ec}-\\u{2ec}\\u{2ee}-\\u{2ee}\\u{300}-\\u{374}\\u{376}-\\u{37d}\\u{37f}-\\u{383}\\u{386}-\\u{386}\\u{388}-\\u{3f5}\\u{3f7}-\\u{481}\\u{483}-\\u{559}\\u{560}-\\u{588}\\u{591}-\\u{5bd}\\u{5bf}-\\u{5bf}\\u{5c1}-\\u{5c2}\\u{5c4}-\\u{5c5}\\u{5c7}-\\u{5f2}\\u{610}-\\u{61a}\\u{620}-\\u{669}\\u{66e}-\\u{6d3}\\u{6d5}-\\u{6dd}\\u{6df}-\\u{6e8}\\u{6ea}-\\u{6fc}\\u{6ff}-\\u{6ff}\\u{710}-\\u{7f5}\\u{7fa}-\\u{7fd}\\u{800}-\\u{82f}\\u{840}-\\u{85d}\\u{860}-\\u{887}\\u{889}-\\u{963}\\u{966}-\\u{96f}\\u{971}-\\u{9f1}\\u{9f4}-\\u{9f9}\\u{9fc}-\\u{9fc}\\u{9fe}-\\u{a75}\\u{a81}-\\u{aef}\\u{af9}-\\u{b6f}\\u{b71}-\\u{bf2}\\u{c00}-\\u{c76}\\u{c78}-\\u{c7e}\\u{c80}-\\u{c83}\\u{c85}-\\u{d4e}\\u{d54}-\\u{d78}\\u{d7a}-\\u{df3}\\u{e01}-\\u{e3e}\\u{e40}-\\u{e4e}\\u{e50}-\\u{e59}\\u{e81}-\\u{f00}\\u{f18}-\\u{f19}\\u{f20}-\\u{f33}\\u{f35}-\\u{f35}\\u{f37}-\\u{f37}\\u{f39}-\\u{f39}\\u{f40}-\\u{f84}\\u{f86}-\\u{fbd}\\u{fc6}-\\u{fc6}\\u{1000}-\\u{1049}\\u{1050}-\\u{109d}\\u{10a0}-\\u{10fa}\\u{10fc}-\\u{135f}\\u{1369}-\\u{138f}\\u{13a0}-\\u{13ff}\\u{1401}-\\u{166c}\\u{166f}-\\u{167f}\\u{1681}-\\u{169a}\\u{16a0}-\\u{16ea}\\u{16ee}-\\u{1734}\\u{1740}-\\u{17d3}\\u{17d7}-\\u{17d7}\\u{17dc}-\\u{17ff}\\u{180b}-\\u{193f}\\u{1946}-\\u{19dd}\\u{1a00}-\\u{1a1d}\\u{1a20}-\\u{1a9f}\\u{1aa7}-\\u{1aa7}\\u{1ab0}-\\u{1b59}\\u{1b6b}-\\u{1b73}\\u{1b80}-\\u{1bfb}\\u{1c00}-\\u{1c3a}\\u{1c40}-\\u{1c7d}\\u{1c80}-\\u{1cbf}\\u{1cd0}-\\u{1cd2}\\u{1cd4}-\\u{1fbc}\\u{1fbe}-\\u{1fbe}\\u{1fc2}-\\u{1fcc}\\u{1fd0}-\\u{1fdc}\\u{1fe0}-\\u{1fec}\\u{1ff2}-\\u{1ffc}\\u{2070}-\\u{2079}\\u{207f}-\\u{2089}\\u{2090}-\\u{209f}\\u{20d0}-\\u{20ff}\\u{2102}-\\u{2102}\\u{2107}-\\u{2107}\\u{210a}-\\u{2113}\\u{2115}-\\u{2115}\\u{2119}-\\u{211d}\\u{2124}-\\u{2124}\\u{2126}-\\u{2126}\\u{2128}-\\u{2128}\\u{212a}-\\u{212d}\\u{212f}-\\u{2139}\\u{213c}-\\u{213f}\\u{2145}-\\u{2149}\\u{214e}-\\u{214e}\\u{2150}-\\u{2189}\\u{2460}-\\u{249b}\\u{24ea}-\\u{24ff}\\u{2776}-\\u{2793}\\u{2c00}-\\u{2ce4}\\u{2ceb}-\\u{2cf8}\\u{2cfd}-\\u{2cfd}\\u{2d00}-\\u{2d6f}\\u{2d7f}-\\u{2dff}\\u{2e2f}-\\u{2e2f}\\u{3005}-\\u{3007}\\u{3021}-\\u{302f}\\u{3031}-\\u{3035}\\u{3038}-\\u{303c}\\u{3041}-\\u{309a}\\u{309d}-\\u{309f}\\u{30a1}-\\u{30fa}\\u{30fc}-\\u{318f}\\u{3192}-\\u{3195}\\u{31a0}-\\u{31bf}\\u{31f0}-\\u{31ff}\\u{3220}-\\u{3229}\\u{3248}-\\u{324f}\\u{3251}-\\u{325f}\\u{3280}-\\u{3289}\\u{32b1}-\\u{32bf}\\u{3400}-\\u{4dbf}\\u{4e00}-\\u{a48f}\\u{a4d0}-\\u{a4fd}\\u{a500}-\\u{a60c}\\u{a610}-\\u{a672}\\u{a674}-\\u{a67d}\\u{a67f}-\\u{a6f1}\\u{a717}-\\u{a71f}\\u{a722}-\\u{a788}\\u{a78b}-\\u{a827}\\u{a82c}-\\u{a835}\\u{a840}-\\u{a873}\\u{a882}-\\u{a8cd}\\u{a8d0}-\\u{a8f7}\\u{a8fb}-\\u{a8fb}\\u{a8fd}-\\u{a92d}\\u{a930}-\\u{a95e}\\u{a960}-\\u{a9c0}\\u{a9cf}-\\u{a9dd}\\u{a9e0}-\\u{aa5b}\\u{aa60}-\\u{aa76}\\u{aa7a}-\\u{aadd}\\u{aae0}-\\u{aaef}\\u{aaf2}-\\u{ab5a}\\u{ab5c}-\\u{ab69}\\u{ab70}-\\u{abea}\\u{abed}-\\u{fb28}\\u{fb2a}-\\u{fbb1}\\u{fbd3}-\\u{fd3d}\\u{fd50}-\\u{fdce}\\u{fdf0}-\\u{fdfb}\\u{fe00}-\\u{fe0f}\\u{fe20}-\\u{fe2f}\\u{fe70}-\\u{ff00}\\u{ff10}-\\u{ff19}\\u{ff21}-\\u{ff3a}\\u{ff41}-\\u{ff5a}\\u{ff66}-\\u{ffdf}\\u{10000}-\\u{100ff}\\u{10107}-\\u{10136}\\u{10140}-\\u{10178}\\u{1018a}-\\u{1018b}\\u{101fd}-\\u{1039e}\\u{103a0}-\\u{103cf}\\u{103d1}-\\u{1056e}\\u{10570}-\\u{10856}\\u{10858}-\\u{10876}\\u{10879}-\\u{1091e}\\u{10920}-\\u{1093e}\\u{10980}-\\u{10a4f}\\u{10a60}-\\u{10a7e}\\u{10a80}-\\u{10ac7}\\u{10ac9}-\\u{10aef}\\u{10b00}-\\u{10b38}\\u{10b40}-\\u{10b98}\\u{10ba9}-\\u{10eac}\\u{10eb0}-\\u{10f54}\\u{10f70}-\\u{10f85}\\u{10fb0}-\\u{11046}\\u{11052}-\\u{110ba}\\u{110c2}-\\u{1113f}\\u{11144}-\\u{11173}\\u{11176}-\\u{111c4}\\u{111c9}-\\u{111cc}\\u{111cf}-\\u{111da}\\u{111dc}-\\u{111dc}\\u{111e1}-\\u{11237}\\u{1123e}-\\u{112a8}\\u{112b0}-\\u{1144a}\\u{11450}-\\u{11459}\\u{1145e}-\\u{114c5}\\u{114c7}-\\u{115c0}\\u{115d8}-\\u{11640}\\u{11644}-\\u{1165f}\\u{11680}-\\u{116b8}\\u{116c0}-\\u{1173b}\\u{11740}-\\u{1183a}\\u{118a0}-\\u{11943}\\u{11950}-\\u{119e1}\\u{119e3}-\\u{11a3e}\\u{11a47}-\\u{11a99}\\u{11a9d}-\\u{11a9d}\\u{11ab0}-\\u{11aff}\\u{11c00}-\\u{11c40}\\u{11c50}-\\u{11c6f}\\u{11c72}-\\u{11ef6}\\u{11f00}-\\u{11f42}\\u{11f50}-\\u{11fd4}\\u{12000}-\\u{1246f}\\u{12480}-\\u{12ff0}\\u{13000}-\\u{16a6d}\\u{16a70}-\\u{16af4}\\u{16b00}-\\u{16b36}\\u{16b40}-\\u{16b43}\\u{16b50}-\\u{16e96}\\u{16f00}-\\u{16fe1}\\u{16fe3}-\\u{1bc9b}\\u{1bc9d}-\\u{1bc9e}\\u{1cf00}-\\u{1cf4f}\\u{1d167}-\\u{1d169}\\u{1d17b}-\\u{1d182}\\u{1d185}-\\u{1d18b}\\u{1d1aa}-\\u{1d1ad}\\u{1d242}-\\u{1d244}\\u{1d2c0}-\\u{1d2ff}\\u{1d360}-\\u{1d6c0}\\u{1d6c2}-\\u{1d6da}\\u{1d6dc}-\\u{1d6fa}\\u{1d6fc}-\\u{1d714}\\u{1d716}-\\u{1d734}\\u{1d736}-\\u{1d74e}\\u{1d750}-\\u{1d76e}\\u{1d770}-\\u{1d788}\\u{1d78a}-\\u{1d7a8}\\u{1d7aa}-\\u{1d7c2}\\u{1d7c4}-\\u{1d7ff}\\u{1da00}-\\u{1da36}\\u{1da3b}-\\u{1da6c}\\u{1da75}-\\u{1da75}\\u{1da84}-\\u{1da84}\\u{1da9b}-\\u{1e14e}\\u{1e290}-\\u{1e2fe}\\u{1e4d0}-\\u{1e95d}\\u{1ec71}-\\u{1ecab}\\u{1ecad}-\\u{1ecaf}\\u{1ecb1}-\\u{1ed2d}\\u{1ed2f}-\\u{1eeef}\\u{1f100}-\\u{1f10c}\\u{1fbf0}-\\u{10ffff}]",
+            "flags": "u"
           },
           {
             "type": "PATTERN",
-            "value": "[\\pL\\p{Mn}\\pN_']*"
+            "value": "[a-zA-Z0-9_'\\u{aa}-\\u{aa}\\u{b2}-\\u{b3}\\u{b5}-\\u{b5}\\u{b9}-\\u{ba}\\u{bc}-\\u{be}\\u{c0}-\\u{d6}\\u{d8}-\\u{f6}\\u{f8}-\\u{2c1}\\u{2c6}-\\u{2d1}\\u{2e0}-\\u{2e4}\\u{2ec}-\\u{2ec}\\u{2ee}-\\u{2ee}\\u{300}-\\u{374}\\u{376}-\\u{37d}\\u{37f}-\\u{383}\\u{386}-\\u{386}\\u{388}-\\u{3f5}\\u{3f7}-\\u{481}\\u{483}-\\u{559}\\u{560}-\\u{588}\\u{591}-\\u{5bd}\\u{5bf}-\\u{5bf}\\u{5c1}-\\u{5c2}\\u{5c4}-\\u{5c5}\\u{5c7}-\\u{5f2}\\u{610}-\\u{61a}\\u{620}-\\u{669}\\u{66e}-\\u{6d3}\\u{6d5}-\\u{6dd}\\u{6df}-\\u{6e8}\\u{6ea}-\\u{6fc}\\u{6ff}-\\u{6ff}\\u{710}-\\u{7f5}\\u{7fa}-\\u{7fd}\\u{800}-\\u{82f}\\u{840}-\\u{85d}\\u{860}-\\u{887}\\u{889}-\\u{963}\\u{966}-\\u{96f}\\u{971}-\\u{9f1}\\u{9f4}-\\u{9f9}\\u{9fc}-\\u{9fc}\\u{9fe}-\\u{a75}\\u{a81}-\\u{aef}\\u{af9}-\\u{b6f}\\u{b71}-\\u{bf2}\\u{c00}-\\u{c76}\\u{c78}-\\u{c7e}\\u{c80}-\\u{c83}\\u{c85}-\\u{d4e}\\u{d54}-\\u{d78}\\u{d7a}-\\u{df3}\\u{e01}-\\u{e3e}\\u{e40}-\\u{e4e}\\u{e50}-\\u{e59}\\u{e81}-\\u{f00}\\u{f18}-\\u{f19}\\u{f20}-\\u{f33}\\u{f35}-\\u{f35}\\u{f37}-\\u{f37}\\u{f39}-\\u{f39}\\u{f40}-\\u{f84}\\u{f86}-\\u{fbd}\\u{fc6}-\\u{fc6}\\u{1000}-\\u{1049}\\u{1050}-\\u{109d}\\u{10a0}-\\u{10fa}\\u{10fc}-\\u{135f}\\u{1369}-\\u{138f}\\u{13a0}-\\u{13ff}\\u{1401}-\\u{166c}\\u{166f}-\\u{167f}\\u{1681}-\\u{169a}\\u{16a0}-\\u{16ea}\\u{16ee}-\\u{1734}\\u{1740}-\\u{17d3}\\u{17d7}-\\u{17d7}\\u{17dc}-\\u{17ff}\\u{180b}-\\u{193f}\\u{1946}-\\u{19dd}\\u{1a00}-\\u{1a1d}\\u{1a20}-\\u{1a9f}\\u{1aa7}-\\u{1aa7}\\u{1ab0}-\\u{1b59}\\u{1b6b}-\\u{1b73}\\u{1b80}-\\u{1bfb}\\u{1c00}-\\u{1c3a}\\u{1c40}-\\u{1c7d}\\u{1c80}-\\u{1cbf}\\u{1cd0}-\\u{1cd2}\\u{1cd4}-\\u{1fbc}\\u{1fbe}-\\u{1fbe}\\u{1fc2}-\\u{1fcc}\\u{1fd0}-\\u{1fdc}\\u{1fe0}-\\u{1fec}\\u{1ff2}-\\u{1ffc}\\u{2070}-\\u{2079}\\u{207f}-\\u{2089}\\u{2090}-\\u{209f}\\u{20d0}-\\u{20ff}\\u{2102}-\\u{2102}\\u{2107}-\\u{2107}\\u{210a}-\\u{2113}\\u{2115}-\\u{2115}\\u{2119}-\\u{211d}\\u{2124}-\\u{2124}\\u{2126}-\\u{2126}\\u{2128}-\\u{2128}\\u{212a}-\\u{212d}\\u{212f}-\\u{2139}\\u{213c}-\\u{213f}\\u{2145}-\\u{2149}\\u{214e}-\\u{214e}\\u{2150}-\\u{2189}\\u{2460}-\\u{249b}\\u{24ea}-\\u{24ff}\\u{2776}-\\u{2793}\\u{2c00}-\\u{2ce4}\\u{2ceb}-\\u{2cf8}\\u{2cfd}-\\u{2cfd}\\u{2d00}-\\u{2d6f}\\u{2d7f}-\\u{2dff}\\u{2e2f}-\\u{2e2f}\\u{3005}-\\u{3007}\\u{3021}-\\u{302f}\\u{3031}-\\u{3035}\\u{3038}-\\u{303c}\\u{3041}-\\u{309a}\\u{309d}-\\u{309f}\\u{30a1}-\\u{30fa}\\u{30fc}-\\u{318f}\\u{3192}-\\u{3195}\\u{31a0}-\\u{31bf}\\u{31f0}-\\u{31ff}\\u{3220}-\\u{3229}\\u{3248}-\\u{324f}\\u{3251}-\\u{325f}\\u{3280}-\\u{3289}\\u{32b1}-\\u{32bf}\\u{3400}-\\u{4dbf}\\u{4e00}-\\u{a48f}\\u{a4d0}-\\u{a4fd}\\u{a500}-\\u{a60c}\\u{a610}-\\u{a672}\\u{a674}-\\u{a67d}\\u{a67f}-\\u{a6f1}\\u{a717}-\\u{a71f}\\u{a722}-\\u{a788}\\u{a78b}-\\u{a827}\\u{a82c}-\\u{a835}\\u{a840}-\\u{a873}\\u{a882}-\\u{a8cd}\\u{a8d0}-\\u{a8f7}\\u{a8fb}-\\u{a8fb}\\u{a8fd}-\\u{a92d}\\u{a930}-\\u{a95e}\\u{a960}-\\u{a9c0}\\u{a9cf}-\\u{a9dd}\\u{a9e0}-\\u{aa5b}\\u{aa60}-\\u{aa76}\\u{aa7a}-\\u{aadd}\\u{aae0}-\\u{aaef}\\u{aaf2}-\\u{ab5a}\\u{ab5c}-\\u{ab69}\\u{ab70}-\\u{abea}\\u{abed}-\\u{fb28}\\u{fb2a}-\\u{fbb1}\\u{fbd3}-\\u{fd3d}\\u{fd50}-\\u{fdce}\\u{fdf0}-\\u{fdfb}\\u{fe00}-\\u{fe0f}\\u{fe20}-\\u{fe2f}\\u{fe70}-\\u{ff00}\\u{ff10}-\\u{ff19}\\u{ff21}-\\u{ff3a}\\u{ff41}-\\u{ff5a}\\u{ff66}-\\u{ffdf}\\u{10000}-\\u{100ff}\\u{10107}-\\u{10136}\\u{10140}-\\u{10178}\\u{1018a}-\\u{1018b}\\u{101fd}-\\u{1039e}\\u{103a0}-\\u{103cf}\\u{103d1}-\\u{1056e}\\u{10570}-\\u{10856}\\u{10858}-\\u{10876}\\u{10879}-\\u{1091e}\\u{10920}-\\u{1093e}\\u{10980}-\\u{10a4f}\\u{10a60}-\\u{10a7e}\\u{10a80}-\\u{10ac7}\\u{10ac9}-\\u{10aef}\\u{10b00}-\\u{10b38}\\u{10b40}-\\u{10b98}\\u{10ba9}-\\u{10eac}\\u{10eb0}-\\u{10f54}\\u{10f70}-\\u{10f85}\\u{10fb0}-\\u{11046}\\u{11052}-\\u{110ba}\\u{110c2}-\\u{1113f}\\u{11144}-\\u{11173}\\u{11176}-\\u{111c4}\\u{111c9}-\\u{111cc}\\u{111cf}-\\u{111da}\\u{111dc}-\\u{111dc}\\u{111e1}-\\u{11237}\\u{1123e}-\\u{112a8}\\u{112b0}-\\u{1144a}\\u{11450}-\\u{11459}\\u{1145e}-\\u{114c5}\\u{114c7}-\\u{115c0}\\u{115d8}-\\u{11640}\\u{11644}-\\u{1165f}\\u{11680}-\\u{116b8}\\u{116c0}-\\u{1173b}\\u{11740}-\\u{1183a}\\u{118a0}-\\u{11943}\\u{11950}-\\u{119e1}\\u{119e3}-\\u{11a3e}\\u{11a47}-\\u{11a99}\\u{11a9d}-\\u{11a9d}\\u{11ab0}-\\u{11aff}\\u{11c00}-\\u{11c40}\\u{11c50}-\\u{11c6f}\\u{11c72}-\\u{11ef6}\\u{11f00}-\\u{11f42}\\u{11f50}-\\u{11fd4}\\u{12000}-\\u{1246f}\\u{12480}-\\u{12ff0}\\u{13000}-\\u{16a6d}\\u{16a70}-\\u{16af4}\\u{16b00}-\\u{16b36}\\u{16b40}-\\u{16b43}\\u{16b50}-\\u{16e96}\\u{16f00}-\\u{16fe1}\\u{16fe3}-\\u{1bc9b}\\u{1bc9d}-\\u{1bc9e}\\u{1cf00}-\\u{1cf4f}\\u{1d167}-\\u{1d169}\\u{1d17b}-\\u{1d182}\\u{1d185}-\\u{1d18b}\\u{1d1aa}-\\u{1d1ad}\\u{1d242}-\\u{1d244}\\u{1d2c0}-\\u{1d2ff}\\u{1d360}-\\u{1d6c0}\\u{1d6c2}-\\u{1d6da}\\u{1d6dc}-\\u{1d6fa}\\u{1d6fc}-\\u{1d714}\\u{1d716}-\\u{1d734}\\u{1d736}-\\u{1d74e}\\u{1d750}-\\u{1d76e}\\u{1d770}-\\u{1d788}\\u{1d78a}-\\u{1d7a8}\\u{1d7aa}-\\u{1d7c2}\\u{1d7c4}-\\u{1d7ff}\\u{1da00}-\\u{1da36}\\u{1da3b}-\\u{1da6c}\\u{1da75}-\\u{1da75}\\u{1da84}-\\u{1da84}\\u{1da9b}-\\u{1e14e}\\u{1e290}-\\u{1e2fe}\\u{1e4d0}-\\u{1e95d}\\u{1ec71}-\\u{1ecab}\\u{1ecad}-\\u{1ecaf}\\u{1ecb1}-\\u{1ed2d}\\u{1ed2f}-\\u{1eeef}\\u{1f100}-\\u{1f10c}\\u{1fbf0}-\\u{10ffff}]*",
+            "flags": "u"
           }
         ]
       }
@@ -13175,11 +13471,12 @@
         "members": [
           {
             "type": "PATTERN",
-            "value": "[\\p{Lu}\\p{Lt}]"
+            "value": "[A-Z]"
           },
           {
             "type": "PATTERN",
-            "value": "[\\pL\\p{Mn}\\pN_']*"
+            "value": "[a-zA-Z0-9_'\\u{aa}-\\u{aa}\\u{b2}-\\u{b3}\\u{b5}-\\u{b5}\\u{b9}-\\u{ba}\\u{bc}-\\u{be}\\u{c0}-\\u{d6}\\u{d8}-\\u{f6}\\u{f8}-\\u{2c1}\\u{2c6}-\\u{2d1}\\u{2e0}-\\u{2e4}\\u{2ec}-\\u{2ec}\\u{2ee}-\\u{2ee}\\u{300}-\\u{374}\\u{376}-\\u{37d}\\u{37f}-\\u{383}\\u{386}-\\u{386}\\u{388}-\\u{3f5}\\u{3f7}-\\u{481}\\u{483}-\\u{559}\\u{560}-\\u{588}\\u{591}-\\u{5bd}\\u{5bf}-\\u{5bf}\\u{5c1}-\\u{5c2}\\u{5c4}-\\u{5c5}\\u{5c7}-\\u{5f2}\\u{610}-\\u{61a}\\u{620}-\\u{669}\\u{66e}-\\u{6d3}\\u{6d5}-\\u{6dd}\\u{6df}-\\u{6e8}\\u{6ea}-\\u{6fc}\\u{6ff}-\\u{6ff}\\u{710}-\\u{7f5}\\u{7fa}-\\u{7fd}\\u{800}-\\u{82f}\\u{840}-\\u{85d}\\u{860}-\\u{887}\\u{889}-\\u{963}\\u{966}-\\u{96f}\\u{971}-\\u{9f1}\\u{9f4}-\\u{9f9}\\u{9fc}-\\u{9fc}\\u{9fe}-\\u{a75}\\u{a81}-\\u{aef}\\u{af9}-\\u{b6f}\\u{b71}-\\u{bf2}\\u{c00}-\\u{c76}\\u{c78}-\\u{c7e}\\u{c80}-\\u{c83}\\u{c85}-\\u{d4e}\\u{d54}-\\u{d78}\\u{d7a}-\\u{df3}\\u{e01}-\\u{e3e}\\u{e40}-\\u{e4e}\\u{e50}-\\u{e59}\\u{e81}-\\u{f00}\\u{f18}-\\u{f19}\\u{f20}-\\u{f33}\\u{f35}-\\u{f35}\\u{f37}-\\u{f37}\\u{f39}-\\u{f39}\\u{f40}-\\u{f84}\\u{f86}-\\u{fbd}\\u{fc6}-\\u{fc6}\\u{1000}-\\u{1049}\\u{1050}-\\u{109d}\\u{10a0}-\\u{10fa}\\u{10fc}-\\u{135f}\\u{1369}-\\u{138f}\\u{13a0}-\\u{13ff}\\u{1401}-\\u{166c}\\u{166f}-\\u{167f}\\u{1681}-\\u{169a}\\u{16a0}-\\u{16ea}\\u{16ee}-\\u{1734}\\u{1740}-\\u{17d3}\\u{17d7}-\\u{17d7}\\u{17dc}-\\u{17ff}\\u{180b}-\\u{193f}\\u{1946}-\\u{19dd}\\u{1a00}-\\u{1a1d}\\u{1a20}-\\u{1a9f}\\u{1aa7}-\\u{1aa7}\\u{1ab0}-\\u{1b59}\\u{1b6b}-\\u{1b73}\\u{1b80}-\\u{1bfb}\\u{1c00}-\\u{1c3a}\\u{1c40}-\\u{1c7d}\\u{1c80}-\\u{1cbf}\\u{1cd0}-\\u{1cd2}\\u{1cd4}-\\u{1fbc}\\u{1fbe}-\\u{1fbe}\\u{1fc2}-\\u{1fcc}\\u{1fd0}-\\u{1fdc}\\u{1fe0}-\\u{1fec}\\u{1ff2}-\\u{1ffc}\\u{2070}-\\u{2079}\\u{207f}-\\u{2089}\\u{2090}-\\u{209f}\\u{20d0}-\\u{20ff}\\u{2102}-\\u{2102}\\u{2107}-\\u{2107}\\u{210a}-\\u{2113}\\u{2115}-\\u{2115}\\u{2119}-\\u{211d}\\u{2124}-\\u{2124}\\u{2126}-\\u{2126}\\u{2128}-\\u{2128}\\u{212a}-\\u{212d}\\u{212f}-\\u{2139}\\u{213c}-\\u{213f}\\u{2145}-\\u{2149}\\u{214e}-\\u{214e}\\u{2150}-\\u{2189}\\u{2460}-\\u{249b}\\u{24ea}-\\u{24ff}\\u{2776}-\\u{2793}\\u{2c00}-\\u{2ce4}\\u{2ceb}-\\u{2cf8}\\u{2cfd}-\\u{2cfd}\\u{2d00}-\\u{2d6f}\\u{2d7f}-\\u{2dff}\\u{2e2f}-\\u{2e2f}\\u{3005}-\\u{3007}\\u{3021}-\\u{302f}\\u{3031}-\\u{3035}\\u{3038}-\\u{303c}\\u{3041}-\\u{309a}\\u{309d}-\\u{309f}\\u{30a1}-\\u{30fa}\\u{30fc}-\\u{318f}\\u{3192}-\\u{3195}\\u{31a0}-\\u{31bf}\\u{31f0}-\\u{31ff}\\u{3220}-\\u{3229}\\u{3248}-\\u{324f}\\u{3251}-\\u{325f}\\u{3280}-\\u{3289}\\u{32b1}-\\u{32bf}\\u{3400}-\\u{4dbf}\\u{4e00}-\\u{a48f}\\u{a4d0}-\\u{a4fd}\\u{a500}-\\u{a60c}\\u{a610}-\\u{a672}\\u{a674}-\\u{a67d}\\u{a67f}-\\u{a6f1}\\u{a717}-\\u{a71f}\\u{a722}-\\u{a788}\\u{a78b}-\\u{a827}\\u{a82c}-\\u{a835}\\u{a840}-\\u{a873}\\u{a882}-\\u{a8cd}\\u{a8d0}-\\u{a8f7}\\u{a8fb}-\\u{a8fb}\\u{a8fd}-\\u{a92d}\\u{a930}-\\u{a95e}\\u{a960}-\\u{a9c0}\\u{a9cf}-\\u{a9dd}\\u{a9e0}-\\u{aa5b}\\u{aa60}-\\u{aa76}\\u{aa7a}-\\u{aadd}\\u{aae0}-\\u{aaef}\\u{aaf2}-\\u{ab5a}\\u{ab5c}-\\u{ab69}\\u{ab70}-\\u{abea}\\u{abed}-\\u{fb28}\\u{fb2a}-\\u{fbb1}\\u{fbd3}-\\u{fd3d}\\u{fd50}-\\u{fdce}\\u{fdf0}-\\u{fdfb}\\u{fe00}-\\u{fe0f}\\u{fe20}-\\u{fe2f}\\u{fe70}-\\u{ff00}\\u{ff10}-\\u{ff19}\\u{ff21}-\\u{ff3a}\\u{ff41}-\\u{ff5a}\\u{ff66}-\\u{ffdf}\\u{10000}-\\u{100ff}\\u{10107}-\\u{10136}\\u{10140}-\\u{10178}\\u{1018a}-\\u{1018b}\\u{101fd}-\\u{1039e}\\u{103a0}-\\u{103cf}\\u{103d1}-\\u{1056e}\\u{10570}-\\u{10856}\\u{10858}-\\u{10876}\\u{10879}-\\u{1091e}\\u{10920}-\\u{1093e}\\u{10980}-\\u{10a4f}\\u{10a60}-\\u{10a7e}\\u{10a80}-\\u{10ac7}\\u{10ac9}-\\u{10aef}\\u{10b00}-\\u{10b38}\\u{10b40}-\\u{10b98}\\u{10ba9}-\\u{10eac}\\u{10eb0}-\\u{10f54}\\u{10f70}-\\u{10f85}\\u{10fb0}-\\u{11046}\\u{11052}-\\u{110ba}\\u{110c2}-\\u{1113f}\\u{11144}-\\u{11173}\\u{11176}-\\u{111c4}\\u{111c9}-\\u{111cc}\\u{111cf}-\\u{111da}\\u{111dc}-\\u{111dc}\\u{111e1}-\\u{11237}\\u{1123e}-\\u{112a8}\\u{112b0}-\\u{1144a}\\u{11450}-\\u{11459}\\u{1145e}-\\u{114c5}\\u{114c7}-\\u{115c0}\\u{115d8}-\\u{11640}\\u{11644}-\\u{1165f}\\u{11680}-\\u{116b8}\\u{116c0}-\\u{1173b}\\u{11740}-\\u{1183a}\\u{118a0}-\\u{11943}\\u{11950}-\\u{119e1}\\u{119e3}-\\u{11a3e}\\u{11a47}-\\u{11a99}\\u{11a9d}-\\u{11a9d}\\u{11ab0}-\\u{11aff}\\u{11c00}-\\u{11c40}\\u{11c50}-\\u{11c6f}\\u{11c72}-\\u{11ef6}\\u{11f00}-\\u{11f42}\\u{11f50}-\\u{11fd4}\\u{12000}-\\u{1246f}\\u{12480}-\\u{12ff0}\\u{13000}-\\u{16a6d}\\u{16a70}-\\u{16af4}\\u{16b00}-\\u{16b36}\\u{16b40}-\\u{16b43}\\u{16b50}-\\u{16e96}\\u{16f00}-\\u{16fe1}\\u{16fe3}-\\u{1bc9b}\\u{1bc9d}-\\u{1bc9e}\\u{1cf00}-\\u{1cf4f}\\u{1d167}-\\u{1d169}\\u{1d17b}-\\u{1d182}\\u{1d185}-\\u{1d18b}\\u{1d1aa}-\\u{1d1ad}\\u{1d242}-\\u{1d244}\\u{1d2c0}-\\u{1d2ff}\\u{1d360}-\\u{1d6c0}\\u{1d6c2}-\\u{1d6da}\\u{1d6dc}-\\u{1d6fa}\\u{1d6fc}-\\u{1d714}\\u{1d716}-\\u{1d734}\\u{1d736}-\\u{1d74e}\\u{1d750}-\\u{1d76e}\\u{1d770}-\\u{1d788}\\u{1d78a}-\\u{1d7a8}\\u{1d7aa}-\\u{1d7c2}\\u{1d7c4}-\\u{1d7ff}\\u{1da00}-\\u{1da36}\\u{1da3b}-\\u{1da6c}\\u{1da75}-\\u{1da75}\\u{1da84}-\\u{1da84}\\u{1da9b}-\\u{1e14e}\\u{1e290}-\\u{1e2fe}\\u{1e4d0}-\\u{1e95d}\\u{1ec71}-\\u{1ecab}\\u{1ecad}-\\u{1ecaf}\\u{1ecb1}-\\u{1ed2d}\\u{1ed2f}-\\u{1eeef}\\u{1f100}-\\u{1f10c}\\u{1fbf0}-\\u{10ffff}]*",
+            "flags": "u"
           },
           {
             "type": "PATTERN",
@@ -13202,7 +13499,8 @@
             "members": [
               {
                 "type": "PATTERN",
-                "value": "[\\pL\\p{Mn}\\pN_']+"
+                "value": "[a-zA-Z0-9_'\\u{aa}-\\u{aa}\\u{b2}-\\u{b3}\\u{b5}-\\u{b5}\\u{b9}-\\u{ba}\\u{bc}-\\u{be}\\u{c0}-\\u{d6}\\u{d8}-\\u{f6}\\u{f8}-\\u{2c1}\\u{2c6}-\\u{2d1}\\u{2e0}-\\u{2e4}\\u{2ec}-\\u{2ec}\\u{2ee}-\\u{2ee}\\u{300}-\\u{374}\\u{376}-\\u{37d}\\u{37f}-\\u{383}\\u{386}-\\u{386}\\u{388}-\\u{3f5}\\u{3f7}-\\u{481}\\u{483}-\\u{559}\\u{560}-\\u{588}\\u{591}-\\u{5bd}\\u{5bf}-\\u{5bf}\\u{5c1}-\\u{5c2}\\u{5c4}-\\u{5c5}\\u{5c7}-\\u{5f2}\\u{610}-\\u{61a}\\u{620}-\\u{669}\\u{66e}-\\u{6d3}\\u{6d5}-\\u{6dd}\\u{6df}-\\u{6e8}\\u{6ea}-\\u{6fc}\\u{6ff}-\\u{6ff}\\u{710}-\\u{7f5}\\u{7fa}-\\u{7fd}\\u{800}-\\u{82f}\\u{840}-\\u{85d}\\u{860}-\\u{887}\\u{889}-\\u{963}\\u{966}-\\u{96f}\\u{971}-\\u{9f1}\\u{9f4}-\\u{9f9}\\u{9fc}-\\u{9fc}\\u{9fe}-\\u{a75}\\u{a81}-\\u{aef}\\u{af9}-\\u{b6f}\\u{b71}-\\u{bf2}\\u{c00}-\\u{c76}\\u{c78}-\\u{c7e}\\u{c80}-\\u{c83}\\u{c85}-\\u{d4e}\\u{d54}-\\u{d78}\\u{d7a}-\\u{df3}\\u{e01}-\\u{e3e}\\u{e40}-\\u{e4e}\\u{e50}-\\u{e59}\\u{e81}-\\u{f00}\\u{f18}-\\u{f19}\\u{f20}-\\u{f33}\\u{f35}-\\u{f35}\\u{f37}-\\u{f37}\\u{f39}-\\u{f39}\\u{f40}-\\u{f84}\\u{f86}-\\u{fbd}\\u{fc6}-\\u{fc6}\\u{1000}-\\u{1049}\\u{1050}-\\u{109d}\\u{10a0}-\\u{10fa}\\u{10fc}-\\u{135f}\\u{1369}-\\u{138f}\\u{13a0}-\\u{13ff}\\u{1401}-\\u{166c}\\u{166f}-\\u{167f}\\u{1681}-\\u{169a}\\u{16a0}-\\u{16ea}\\u{16ee}-\\u{1734}\\u{1740}-\\u{17d3}\\u{17d7}-\\u{17d7}\\u{17dc}-\\u{17ff}\\u{180b}-\\u{193f}\\u{1946}-\\u{19dd}\\u{1a00}-\\u{1a1d}\\u{1a20}-\\u{1a9f}\\u{1aa7}-\\u{1aa7}\\u{1ab0}-\\u{1b59}\\u{1b6b}-\\u{1b73}\\u{1b80}-\\u{1bfb}\\u{1c00}-\\u{1c3a}\\u{1c40}-\\u{1c7d}\\u{1c80}-\\u{1cbf}\\u{1cd0}-\\u{1cd2}\\u{1cd4}-\\u{1fbc}\\u{1fbe}-\\u{1fbe}\\u{1fc2}-\\u{1fcc}\\u{1fd0}-\\u{1fdc}\\u{1fe0}-\\u{1fec}\\u{1ff2}-\\u{1ffc}\\u{2070}-\\u{2079}\\u{207f}-\\u{2089}\\u{2090}-\\u{209f}\\u{20d0}-\\u{20ff}\\u{2102}-\\u{2102}\\u{2107}-\\u{2107}\\u{210a}-\\u{2113}\\u{2115}-\\u{2115}\\u{2119}-\\u{211d}\\u{2124}-\\u{2124}\\u{2126}-\\u{2126}\\u{2128}-\\u{2128}\\u{212a}-\\u{212d}\\u{212f}-\\u{2139}\\u{213c}-\\u{213f}\\u{2145}-\\u{2149}\\u{214e}-\\u{214e}\\u{2150}-\\u{2189}\\u{2460}-\\u{249b}\\u{24ea}-\\u{24ff}\\u{2776}-\\u{2793}\\u{2c00}-\\u{2ce4}\\u{2ceb}-\\u{2cf8}\\u{2cfd}-\\u{2cfd}\\u{2d00}-\\u{2d6f}\\u{2d7f}-\\u{2dff}\\u{2e2f}-\\u{2e2f}\\u{3005}-\\u{3007}\\u{3021}-\\u{302f}\\u{3031}-\\u{3035}\\u{3038}-\\u{303c}\\u{3041}-\\u{309a}\\u{309d}-\\u{309f}\\u{30a1}-\\u{30fa}\\u{30fc}-\\u{318f}\\u{3192}-\\u{3195}\\u{31a0}-\\u{31bf}\\u{31f0}-\\u{31ff}\\u{3220}-\\u{3229}\\u{3248}-\\u{324f}\\u{3251}-\\u{325f}\\u{3280}-\\u{3289}\\u{32b1}-\\u{32bf}\\u{3400}-\\u{4dbf}\\u{4e00}-\\u{a48f}\\u{a4d0}-\\u{a4fd}\\u{a500}-\\u{a60c}\\u{a610}-\\u{a672}\\u{a674}-\\u{a67d}\\u{a67f}-\\u{a6f1}\\u{a717}-\\u{a71f}\\u{a722}-\\u{a788}\\u{a78b}-\\u{a827}\\u{a82c}-\\u{a835}\\u{a840}-\\u{a873}\\u{a882}-\\u{a8cd}\\u{a8d0}-\\u{a8f7}\\u{a8fb}-\\u{a8fb}\\u{a8fd}-\\u{a92d}\\u{a930}-\\u{a95e}\\u{a960}-\\u{a9c0}\\u{a9cf}-\\u{a9dd}\\u{a9e0}-\\u{aa5b}\\u{aa60}-\\u{aa76}\\u{aa7a}-\\u{aadd}\\u{aae0}-\\u{aaef}\\u{aaf2}-\\u{ab5a}\\u{ab5c}-\\u{ab69}\\u{ab70}-\\u{abea}\\u{abed}-\\u{fb28}\\u{fb2a}-\\u{fbb1}\\u{fbd3}-\\u{fd3d}\\u{fd50}-\\u{fdce}\\u{fdf0}-\\u{fdfb}\\u{fe00}-\\u{fe0f}\\u{fe20}-\\u{fe2f}\\u{fe70}-\\u{ff00}\\u{ff10}-\\u{ff19}\\u{ff21}-\\u{ff3a}\\u{ff41}-\\u{ff5a}\\u{ff66}-\\u{ffdf}\\u{10000}-\\u{100ff}\\u{10107}-\\u{10136}\\u{10140}-\\u{10178}\\u{1018a}-\\u{1018b}\\u{101fd}-\\u{1039e}\\u{103a0}-\\u{103cf}\\u{103d1}-\\u{1056e}\\u{10570}-\\u{10856}\\u{10858}-\\u{10876}\\u{10879}-\\u{1091e}\\u{10920}-\\u{1093e}\\u{10980}-\\u{10a4f}\\u{10a60}-\\u{10a7e}\\u{10a80}-\\u{10ac7}\\u{10ac9}-\\u{10aef}\\u{10b00}-\\u{10b38}\\u{10b40}-\\u{10b98}\\u{10ba9}-\\u{10eac}\\u{10eb0}-\\u{10f54}\\u{10f70}-\\u{10f85}\\u{10fb0}-\\u{11046}\\u{11052}-\\u{110ba}\\u{110c2}-\\u{1113f}\\u{11144}-\\u{11173}\\u{11176}-\\u{111c4}\\u{111c9}-\\u{111cc}\\u{111cf}-\\u{111da}\\u{111dc}-\\u{111dc}\\u{111e1}-\\u{11237}\\u{1123e}-\\u{112a8}\\u{112b0}-\\u{1144a}\\u{11450}-\\u{11459}\\u{1145e}-\\u{114c5}\\u{114c7}-\\u{115c0}\\u{115d8}-\\u{11640}\\u{11644}-\\u{1165f}\\u{11680}-\\u{116b8}\\u{116c0}-\\u{1173b}\\u{11740}-\\u{1183a}\\u{118a0}-\\u{11943}\\u{11950}-\\u{119e1}\\u{119e3}-\\u{11a3e}\\u{11a47}-\\u{11a99}\\u{11a9d}-\\u{11a9d}\\u{11ab0}-\\u{11aff}\\u{11c00}-\\u{11c40}\\u{11c50}-\\u{11c6f}\\u{11c72}-\\u{11ef6}\\u{11f00}-\\u{11f42}\\u{11f50}-\\u{11fd4}\\u{12000}-\\u{1246f}\\u{12480}-\\u{12ff0}\\u{13000}-\\u{16a6d}\\u{16a70}-\\u{16af4}\\u{16b00}-\\u{16b36}\\u{16b40}-\\u{16b43}\\u{16b50}-\\u{16e96}\\u{16f00}-\\u{16fe1}\\u{16fe3}-\\u{1bc9b}\\u{1bc9d}-\\u{1bc9e}\\u{1cf00}-\\u{1cf4f}\\u{1d167}-\\u{1d169}\\u{1d17b}-\\u{1d182}\\u{1d185}-\\u{1d18b}\\u{1d1aa}-\\u{1d1ad}\\u{1d242}-\\u{1d244}\\u{1d2c0}-\\u{1d2ff}\\u{1d360}-\\u{1d6c0}\\u{1d6c2}-\\u{1d6da}\\u{1d6dc}-\\u{1d6fa}\\u{1d6fc}-\\u{1d714}\\u{1d716}-\\u{1d734}\\u{1d736}-\\u{1d74e}\\u{1d750}-\\u{1d76e}\\u{1d770}-\\u{1d788}\\u{1d78a}-\\u{1d7a8}\\u{1d7aa}-\\u{1d7c2}\\u{1d7c4}-\\u{1d7ff}\\u{1da00}-\\u{1da36}\\u{1da3b}-\\u{1da6c}\\u{1da75}-\\u{1da75}\\u{1da84}-\\u{1da84}\\u{1da9b}-\\u{1e14e}\\u{1e290}-\\u{1e2fe}\\u{1e4d0}-\\u{1e95d}\\u{1ec71}-\\u{1ecab}\\u{1ecad}-\\u{1ecaf}\\u{1ecb1}-\\u{1ed2d}\\u{1ed2f}-\\u{1eeef}\\u{1f100}-\\u{1f10c}\\u{1fbf0}-\\u{10ffff}]+",
+                "flags": "u"
               },
               {
                 "type": "SEQ",
@@ -13218,7 +13516,7 @@
                       "members": [
                         {
                           "type": "PATTERN",
-                          "value": "[^\\p{C}\\p{Zl}\\p{Zp}\\\\\"]"
+                          "value": "[^\\n\\\\\"]"
                         },
                         {
                           "type": "PATTERN",
@@ -13551,7 +13849,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_cmd_texp_start"
+          "name": "_cmd_bracket_start"
         }
       ]
     },
@@ -13601,46 +13899,8 @@
       "value": "##)"
     },
     "_where": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_phantom_where"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "STRING",
-          "value": "where"
-        }
-      ]
-    },
-    "_bar": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "_phantom_bar"
-            },
-            {
-              "type": "BLANK"
-            }
-          ]
-        },
-        {
-          "type": "STRING",
-          "value": "|"
-        }
-      ]
+      "type": "STRING",
+      "value": "where"
     },
     "hsc": {
       "type": "CHOICE",
@@ -13804,7 +14064,8 @@
         "value": -1,
         "content": {
           "type": "PATTERN",
-          "value": "[\\pL_](?:[\\pL\\pN_]|\\\\\\r?\\n)*"
+          "value": "[a-zA-Z_\\u{aa}-\\u{aa}\\u{b2}-\\u{b3}\\u{b5}-\\u{b5}\\u{b9}-\\u{ba}\\u{bc}-\\u{be}\\u{c0}-\\u{d6}\\u{d8}-\\u{f6}\\u{f8}-\\u{2c1}\\u{2c6}-\\u{2d1}\\u{2e0}-\\u{2e4}\\u{2ec}-\\u{2ec}\\u{2ee}-\\u{2ee}\\u{300}-\\u{374}\\u{376}-\\u{37d}\\u{37f}-\\u{383}\\u{386}-\\u{386}\\u{388}-\\u{3f5}\\u{3f7}-\\u{481}\\u{483}-\\u{559}\\u{560}-\\u{588}\\u{591}-\\u{5bd}\\u{5bf}-\\u{5bf}\\u{5c1}-\\u{5c2}\\u{5c4}-\\u{5c5}\\u{5c7}-\\u{5f2}\\u{610}-\\u{61a}\\u{620}-\\u{669}\\u{66e}-\\u{6d3}\\u{6d5}-\\u{6dd}\\u{6df}-\\u{6e8}\\u{6ea}-\\u{6fc}\\u{6ff}-\\u{6ff}\\u{710}-\\u{7f5}\\u{7fa}-\\u{7fd}\\u{800}-\\u{82f}\\u{840}-\\u{85d}\\u{860}-\\u{887}\\u{889}-\\u{963}\\u{966}-\\u{96f}\\u{971}-\\u{9f1}\\u{9f4}-\\u{9f9}\\u{9fc}-\\u{9fc}\\u{9fe}-\\u{a75}\\u{a81}-\\u{aef}\\u{af9}-\\u{b6f}\\u{b71}-\\u{bf2}\\u{c00}-\\u{c76}\\u{c78}-\\u{c7e}\\u{c80}-\\u{c83}\\u{c85}-\\u{d4e}\\u{d54}-\\u{d78}\\u{d7a}-\\u{df3}\\u{e01}-\\u{e3e}\\u{e40}-\\u{e4e}\\u{e50}-\\u{e59}\\u{e81}-\\u{f00}\\u{f18}-\\u{f19}\\u{f20}-\\u{f33}\\u{f35}-\\u{f35}\\u{f37}-\\u{f37}\\u{f39}-\\u{f39}\\u{f40}-\\u{f84}\\u{f86}-\\u{fbd}\\u{fc6}-\\u{fc6}\\u{1000}-\\u{1049}\\u{1050}-\\u{109d}\\u{10a0}-\\u{10fa}\\u{10fc}-\\u{135f}\\u{1369}-\\u{138f}\\u{13a0}-\\u{13ff}\\u{1401}-\\u{166c}\\u{166f}-\\u{167f}\\u{1681}-\\u{169a}\\u{16a0}-\\u{16ea}\\u{16ee}-\\u{1734}\\u{1740}-\\u{17d3}\\u{17d7}-\\u{17d7}\\u{17dc}-\\u{17ff}\\u{180b}-\\u{193f}\\u{1946}-\\u{19dd}\\u{1a00}-\\u{1a1d}\\u{1a20}-\\u{1a9f}\\u{1aa7}-\\u{1aa7}\\u{1ab0}-\\u{1b59}\\u{1b6b}-\\u{1b73}\\u{1b80}-\\u{1bfb}\\u{1c00}-\\u{1c3a}\\u{1c40}-\\u{1c7d}\\u{1c80}-\\u{1cbf}\\u{1cd0}-\\u{1cd2}\\u{1cd4}-\\u{1fbc}\\u{1fbe}-\\u{1fbe}\\u{1fc2}-\\u{1fcc}\\u{1fd0}-\\u{1fdc}\\u{1fe0}-\\u{1fec}\\u{1ff2}-\\u{1ffc}\\u{2070}-\\u{2079}\\u{207f}-\\u{2089}\\u{2090}-\\u{209f}\\u{20d0}-\\u{20ff}\\u{2102}-\\u{2102}\\u{2107}-\\u{2107}\\u{210a}-\\u{2113}\\u{2115}-\\u{2115}\\u{2119}-\\u{211d}\\u{2124}-\\u{2124}\\u{2126}-\\u{2126}\\u{2128}-\\u{2128}\\u{212a}-\\u{212d}\\u{212f}-\\u{2139}\\u{213c}-\\u{213f}\\u{2145}-\\u{2149}\\u{214e}-\\u{214e}\\u{2150}-\\u{2189}\\u{2460}-\\u{249b}\\u{24ea}-\\u{24ff}\\u{2776}-\\u{2793}\\u{2c00}-\\u{2ce4}\\u{2ceb}-\\u{2cf8}\\u{2cfd}-\\u{2cfd}\\u{2d00}-\\u{2d6f}\\u{2d7f}-\\u{2dff}\\u{2e2f}-\\u{2e2f}\\u{3005}-\\u{3007}\\u{3021}-\\u{302f}\\u{3031}-\\u{3035}\\u{3038}-\\u{303c}\\u{3041}-\\u{309a}\\u{309d}-\\u{309f}\\u{30a1}-\\u{30fa}\\u{30fc}-\\u{318f}\\u{3192}-\\u{3195}\\u{31a0}-\\u{31bf}\\u{31f0}-\\u{31ff}\\u{3220}-\\u{3229}\\u{3248}-\\u{324f}\\u{3251}-\\u{325f}\\u{3280}-\\u{3289}\\u{32b1}-\\u{32bf}\\u{3400}-\\u{4dbf}\\u{4e00}-\\u{a48f}\\u{a4d0}-\\u{a4fd}\\u{a500}-\\u{a60c}\\u{a610}-\\u{a672}\\u{a674}-\\u{a67d}\\u{a67f}-\\u{a6f1}\\u{a717}-\\u{a71f}\\u{a722}-\\u{a788}\\u{a78b}-\\u{a827}\\u{a82c}-\\u{a835}\\u{a840}-\\u{a873}\\u{a882}-\\u{a8cd}\\u{a8d0}-\\u{a8f7}\\u{a8fb}-\\u{a8fb}\\u{a8fd}-\\u{a92d}\\u{a930}-\\u{a95e}\\u{a960}-\\u{a9c0}\\u{a9cf}-\\u{a9dd}\\u{a9e0}-\\u{aa5b}\\u{aa60}-\\u{aa76}\\u{aa7a}-\\u{aadd}\\u{aae0}-\\u{aaef}\\u{aaf2}-\\u{ab5a}\\u{ab5c}-\\u{ab69}\\u{ab70}-\\u{abea}\\u{abed}-\\u{fb28}\\u{fb2a}-\\u{fbb1}\\u{fbd3}-\\u{fd3d}\\u{fd50}-\\u{fdce}\\u{fdf0}-\\u{fdfb}\\u{fe00}-\\u{fe0f}\\u{fe20}-\\u{fe2f}\\u{fe70}-\\u{ff00}\\u{ff10}-\\u{ff19}\\u{ff21}-\\u{ff3a}\\u{ff41}-\\u{ff5a}\\u{ff66}-\\u{ffdf}\\u{10000}-\\u{100ff}\\u{10107}-\\u{10136}\\u{10140}-\\u{10178}\\u{1018a}-\\u{1018b}\\u{101fd}-\\u{1039e}\\u{103a0}-\\u{103cf}\\u{103d1}-\\u{1056e}\\u{10570}-\\u{10856}\\u{10858}-\\u{10876}\\u{10879}-\\u{1091e}\\u{10920}-\\u{1093e}\\u{10980}-\\u{10a4f}\\u{10a60}-\\u{10a7e}\\u{10a80}-\\u{10ac7}\\u{10ac9}-\\u{10aef}\\u{10b00}-\\u{10b38}\\u{10b40}-\\u{10b98}\\u{10ba9}-\\u{10eac}\\u{10eb0}-\\u{10f54}\\u{10f70}-\\u{10f85}\\u{10fb0}-\\u{11046}\\u{11052}-\\u{110ba}\\u{110c2}-\\u{1113f}\\u{11144}-\\u{11173}\\u{11176}-\\u{111c4}\\u{111c9}-\\u{111cc}\\u{111cf}-\\u{111da}\\u{111dc}-\\u{111dc}\\u{111e1}-\\u{11237}\\u{1123e}-\\u{112a8}\\u{112b0}-\\u{1144a}\\u{11450}-\\u{11459}\\u{1145e}-\\u{114c5}\\u{114c7}-\\u{115c0}\\u{115d8}-\\u{11640}\\u{11644}-\\u{1165f}\\u{11680}-\\u{116b8}\\u{116c0}-\\u{1173b}\\u{11740}-\\u{1183a}\\u{118a0}-\\u{11943}\\u{11950}-\\u{119e1}\\u{119e3}-\\u{11a3e}\\u{11a47}-\\u{11a99}\\u{11a9d}-\\u{11a9d}\\u{11ab0}-\\u{11aff}\\u{11c00}-\\u{11c40}\\u{11c50}-\\u{11c6f}\\u{11c72}-\\u{11ef6}\\u{11f00}-\\u{11f42}\\u{11f50}-\\u{11fd4}\\u{12000}-\\u{1246f}\\u{12480}-\\u{12ff0}\\u{13000}-\\u{16a6d}\\u{16a70}-\\u{16af4}\\u{16b00}-\\u{16b36}\\u{16b40}-\\u{16b43}\\u{16b50}-\\u{16e96}\\u{16f00}-\\u{16fe1}\\u{16fe3}-\\u{1bc9b}\\u{1bc9d}-\\u{1bc9e}\\u{1cf00}-\\u{1cf4f}\\u{1d167}-\\u{1d169}\\u{1d17b}-\\u{1d182}\\u{1d185}-\\u{1d18b}\\u{1d1aa}-\\u{1d1ad}\\u{1d242}-\\u{1d244}\\u{1d2c0}-\\u{1d2ff}\\u{1d360}-\\u{1d6c0}\\u{1d6c2}-\\u{1d6da}\\u{1d6dc}-\\u{1d6fa}\\u{1d6fc}-\\u{1d714}\\u{1d716}-\\u{1d734}\\u{1d736}-\\u{1d74e}\\u{1d750}-\\u{1d76e}\\u{1d770}-\\u{1d788}\\u{1d78a}-\\u{1d7a8}\\u{1d7aa}-\\u{1d7c2}\\u{1d7c4}-\\u{1d7ff}\\u{1da00}-\\u{1da36}\\u{1da3b}-\\u{1da6c}\\u{1da75}-\\u{1da75}\\u{1da84}-\\u{1da84}\\u{1da9b}-\\u{1e14e}\\u{1e290}-\\u{1e2fe}\\u{1e4d0}-\\u{1e95d}\\u{1ec71}-\\u{1ecab}\\u{1ecad}-\\u{1ecaf}\\u{1ecb1}-\\u{1ed2d}\\u{1ed2f}-\\u{1eeef}\\u{1f100}-\\u{1f10c}\\u{1fbf0}-\\u{10ffff}](?:[a-zA-Z0-9_\\u{aa}-\\u{aa}\\u{b2}-\\u{b3}\\u{b5}-\\u{b5}\\u{b9}-\\u{ba}\\u{bc}-\\u{be}\\u{c0}-\\u{d6}\\u{d8}-\\u{f6}\\u{f8}-\\u{2c1}\\u{2c6}-\\u{2d1}\\u{2e0}-\\u{2e4}\\u{2ec}-\\u{2ec}\\u{2ee}-\\u{2ee}\\u{300}-\\u{374}\\u{376}-\\u{37d}\\u{37f}-\\u{383}\\u{386}-\\u{386}\\u{388}-\\u{3f5}\\u{3f7}-\\u{481}\\u{483}-\\u{559}\\u{560}-\\u{588}\\u{591}-\\u{5bd}\\u{5bf}-\\u{5bf}\\u{5c1}-\\u{5c2}\\u{5c4}-\\u{5c5}\\u{5c7}-\\u{5f2}\\u{610}-\\u{61a}\\u{620}-\\u{669}\\u{66e}-\\u{6d3}\\u{6d5}-\\u{6dd}\\u{6df}-\\u{6e8}\\u{6ea}-\\u{6fc}\\u{6ff}-\\u{6ff}\\u{710}-\\u{7f5}\\u{7fa}-\\u{7fd}\\u{800}-\\u{82f}\\u{840}-\\u{85d}\\u{860}-\\u{887}\\u{889}-\\u{963}\\u{966}-\\u{96f}\\u{971}-\\u{9f1}\\u{9f4}-\\u{9f9}\\u{9fc}-\\u{9fc}\\u{9fe}-\\u{a75}\\u{a81}-\\u{aef}\\u{af9}-\\u{b6f}\\u{b71}-\\u{bf2}\\u{c00}-\\u{c76}\\u{c78}-\\u{c7e}\\u{c80}-\\u{c83}\\u{c85}-\\u{d4e}\\u{d54}-\\u{d78}\\u{d7a}-\\u{df3}\\u{e01}-\\u{e3e}\\u{e40}-\\u{e4e}\\u{e50}-\\u{e59}\\u{e81}-\\u{f00}\\u{f18}-\\u{f19}\\u{f20}-\\u{f33}\\u{f35}-\\u{f35}\\u{f37}-\\u{f37}\\u{f39}-\\u{f39}\\u{f40}-\\u{f84}\\u{f86}-\\u{fbd}\\u{fc6}-\\u{fc6}\\u{1000}-\\u{1049}\\u{1050}-\\u{109d}\\u{10a0}-\\u{10fa}\\u{10fc}-\\u{135f}\\u{1369}-\\u{138f}\\u{13a0}-\\u{13ff}\\u{1401}-\\u{166c}\\u{166f}-\\u{167f}\\u{1681}-\\u{169a}\\u{16a0}-\\u{16ea}\\u{16ee}-\\u{1734}\\u{1740}-\\u{17d3}\\u{17d7}-\\u{17d7}\\u{17dc}-\\u{17ff}\\u{180b}-\\u{193f}\\u{1946}-\\u{19dd}\\u{1a00}-\\u{1a1d}\\u{1a20}-\\u{1a9f}\\u{1aa7}-\\u{1aa7}\\u{1ab0}-\\u{1b59}\\u{1b6b}-\\u{1b73}\\u{1b80}-\\u{1bfb}\\u{1c00}-\\u{1c3a}\\u{1c40}-\\u{1c7d}\\u{1c80}-\\u{1cbf}\\u{1cd0}-\\u{1cd2}\\u{1cd4}-\\u{1fbc}\\u{1fbe}-\\u{1fbe}\\u{1fc2}-\\u{1fcc}\\u{1fd0}-\\u{1fdc}\\u{1fe0}-\\u{1fec}\\u{1ff2}-\\u{1ffc}\\u{2070}-\\u{2079}\\u{207f}-\\u{2089}\\u{2090}-\\u{209f}\\u{20d0}-\\u{20ff}\\u{2102}-\\u{2102}\\u{2107}-\\u{2107}\\u{210a}-\\u{2113}\\u{2115}-\\u{2115}\\u{2119}-\\u{211d}\\u{2124}-\\u{2124}\\u{2126}-\\u{2126}\\u{2128}-\\u{2128}\\u{212a}-\\u{212d}\\u{212f}-\\u{2139}\\u{213c}-\\u{213f}\\u{2145}-\\u{2149}\\u{214e}-\\u{214e}\\u{2150}-\\u{2189}\\u{2460}-\\u{249b}\\u{24ea}-\\u{24ff}\\u{2776}-\\u{2793}\\u{2c00}-\\u{2ce4}\\u{2ceb}-\\u{2cf8}\\u{2cfd}-\\u{2cfd}\\u{2d00}-\\u{2d6f}\\u{2d7f}-\\u{2dff}\\u{2e2f}-\\u{2e2f}\\u{3005}-\\u{3007}\\u{3021}-\\u{302f}\\u{3031}-\\u{3035}\\u{3038}-\\u{303c}\\u{3041}-\\u{309a}\\u{309d}-\\u{309f}\\u{30a1}-\\u{30fa}\\u{30fc}-\\u{318f}\\u{3192}-\\u{3195}\\u{31a0}-\\u{31bf}\\u{31f0}-\\u{31ff}\\u{3220}-\\u{3229}\\u{3248}-\\u{324f}\\u{3251}-\\u{325f}\\u{3280}-\\u{3289}\\u{32b1}-\\u{32bf}\\u{3400}-\\u{4dbf}\\u{4e00}-\\u{a48f}\\u{a4d0}-\\u{a4fd}\\u{a500}-\\u{a60c}\\u{a610}-\\u{a672}\\u{a674}-\\u{a67d}\\u{a67f}-\\u{a6f1}\\u{a717}-\\u{a71f}\\u{a722}-\\u{a788}\\u{a78b}-\\u{a827}\\u{a82c}-\\u{a835}\\u{a840}-\\u{a873}\\u{a882}-\\u{a8cd}\\u{a8d0}-\\u{a8f7}\\u{a8fb}-\\u{a8fb}\\u{a8fd}-\\u{a92d}\\u{a930}-\\u{a95e}\\u{a960}-\\u{a9c0}\\u{a9cf}-\\u{a9dd}\\u{a9e0}-\\u{aa5b}\\u{aa60}-\\u{aa76}\\u{aa7a}-\\u{aadd}\\u{aae0}-\\u{aaef}\\u{aaf2}-\\u{ab5a}\\u{ab5c}-\\u{ab69}\\u{ab70}-\\u{abea}\\u{abed}-\\u{fb28}\\u{fb2a}-\\u{fbb1}\\u{fbd3}-\\u{fd3d}\\u{fd50}-\\u{fdce}\\u{fdf0}-\\u{fdfb}\\u{fe00}-\\u{fe0f}\\u{fe20}-\\u{fe2f}\\u{fe70}-\\u{ff00}\\u{ff10}-\\u{ff19}\\u{ff21}-\\u{ff3a}\\u{ff41}-\\u{ff5a}\\u{ff66}-\\u{ffdf}\\u{10000}-\\u{100ff}\\u{10107}-\\u{10136}\\u{10140}-\\u{10178}\\u{1018a}-\\u{1018b}\\u{101fd}-\\u{1039e}\\u{103a0}-\\u{103cf}\\u{103d1}-\\u{1056e}\\u{10570}-\\u{10856}\\u{10858}-\\u{10876}\\u{10879}-\\u{1091e}\\u{10920}-\\u{1093e}\\u{10980}-\\u{10a4f}\\u{10a60}-\\u{10a7e}\\u{10a80}-\\u{10ac7}\\u{10ac9}-\\u{10aef}\\u{10b00}-\\u{10b38}\\u{10b40}-\\u{10b98}\\u{10ba9}-\\u{10eac}\\u{10eb0}-\\u{10f54}\\u{10f70}-\\u{10f85}\\u{10fb0}-\\u{11046}\\u{11052}-\\u{110ba}\\u{110c2}-\\u{1113f}\\u{11144}-\\u{11173}\\u{11176}-\\u{111c4}\\u{111c9}-\\u{111cc}\\u{111cf}-\\u{111da}\\u{111dc}-\\u{111dc}\\u{111e1}-\\u{11237}\\u{1123e}-\\u{112a8}\\u{112b0}-\\u{1144a}\\u{11450}-\\u{11459}\\u{1145e}-\\u{114c5}\\u{114c7}-\\u{115c0}\\u{115d8}-\\u{11640}\\u{11644}-\\u{1165f}\\u{11680}-\\u{116b8}\\u{116c0}-\\u{1173b}\\u{11740}-\\u{1183a}\\u{118a0}-\\u{11943}\\u{11950}-\\u{119e1}\\u{119e3}-\\u{11a3e}\\u{11a47}-\\u{11a99}\\u{11a9d}-\\u{11a9d}\\u{11ab0}-\\u{11aff}\\u{11c00}-\\u{11c40}\\u{11c50}-\\u{11c6f}\\u{11c72}-\\u{11ef6}\\u{11f00}-\\u{11f42}\\u{11f50}-\\u{11fd4}\\u{12000}-\\u{1246f}\\u{12480}-\\u{12ff0}\\u{13000}-\\u{16a6d}\\u{16a70}-\\u{16af4}\\u{16b00}-\\u{16b36}\\u{16b40}-\\u{16b43}\\u{16b50}-\\u{16e96}\\u{16f00}-\\u{16fe1}\\u{16fe3}-\\u{1bc9b}\\u{1bc9d}-\\u{1bc9e}\\u{1cf00}-\\u{1cf4f}\\u{1d167}-\\u{1d169}\\u{1d17b}-\\u{1d182}\\u{1d185}-\\u{1d18b}\\u{1d1aa}-\\u{1d1ad}\\u{1d242}-\\u{1d244}\\u{1d2c0}-\\u{1d2ff}\\u{1d360}-\\u{1d6c0}\\u{1d6c2}-\\u{1d6da}\\u{1d6dc}-\\u{1d6fa}\\u{1d6fc}-\\u{1d714}\\u{1d716}-\\u{1d734}\\u{1d736}-\\u{1d74e}\\u{1d750}-\\u{1d76e}\\u{1d770}-\\u{1d788}\\u{1d78a}-\\u{1d7a8}\\u{1d7aa}-\\u{1d7c2}\\u{1d7c4}-\\u{1d7ff}\\u{1da00}-\\u{1da36}\\u{1da3b}-\\u{1da6c}\\u{1da75}-\\u{1da75}\\u{1da84}-\\u{1da84}\\u{1da9b}-\\u{1e14e}\\u{1e290}-\\u{1e2fe}\\u{1e4d0}-\\u{1e95d}\\u{1ec71}-\\u{1ecab}\\u{1ecad}-\\u{1ecaf}\\u{1ecb1}-\\u{1ed2d}\\u{1ed2f}-\\u{1eeef}\\u{1f100}-\\u{1f10c}\\u{1fbf0}-\\u{10ffff}]|\\\\\\r?\\n)*",
+          "flags": "u"
         }
       }
     }
@@ -13821,6 +14082,10 @@
     {
       "type": "PATTERN",
       "value": "\\n"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_update"
     },
     {
       "type": "PATTERN",
@@ -13978,6 +14243,10 @@
       },
       {
         "type": "SYMBOL",
+        "name": "_parenthesized_star"
+      },
+      {
+        "type": "SYMBOL",
         "name": "_type_star"
       }
     ],
@@ -14057,6 +14326,10 @@
     },
     {
       "type": "SYMBOL",
+      "name": "_cmd_layout_start_gadt"
+    },
+    {
+      "type": "SYMBOL",
       "name": "_cmd_layout_start_explicit"
     },
     {
@@ -14081,11 +14354,31 @@
     },
     {
       "type": "SYMBOL",
+      "name": "_cmd_bracket_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_cmd_guard_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_cmd_condition_start"
+    },
+    {
+      "type": "SYMBOL",
       "name": "_cmd_texp_end"
     },
     {
       "type": "SYMBOL",
-      "name": "_phantom_where"
+      "name": "_cmd_body_start"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_cond_else"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_cond_of"
     },
     {
       "type": "SYMBOL",
@@ -14094,22 +14387,6 @@
     {
       "type": "SYMBOL",
       "name": "_phantom_arrow"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_phantom_linear_arrow"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_phantom_bar"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_phantom_deriving"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_phantom_equals"
     },
     {
       "type": "SYMBOL",
@@ -14193,7 +14470,15 @@
     },
     {
       "type": "SYMBOL",
-      "name": "_cond_no_section_op"
+      "name": "_section_varsym"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_section_consym"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_closing_star"
     },
     {
       "type": "SYMBOL",
@@ -14245,6 +14530,10 @@
     },
     {
       "type": "SYMBOL",
+      "name": "name"
+    },
+    {
+      "type": "SYMBOL",
       "name": "_cmd_hsc_brace_open"
     },
     {
@@ -14260,8 +14549,8 @@
       "name": "hsc_args_newline"
     },
     {
-      "type": "PATTERN",
-      "value": "\\n"
+      "type": "SYMBOL",
+      "name": "_update"
     }
   ],
   "inline": [
@@ -14303,6 +14592,7 @@
     "_tycons",
     "_tyconops",
     "_tyops",
+    "_infix_tyconops",
     "_type_name",
     "_type_apply_arg",
     "_parameter_type",
@@ -14336,14 +14626,17 @@
   ],
   "mergeable_externals": [
     {
-      "name": "_phantom_where",
+      "name": "_cond_layout_end",
       "unless": [
         {
           "type": "SYMBOL",
-          "name": "_cond_layout_end"
+          "name": "_phantom_in"
         }
       ]
     },
+    "_cond_layout_end_explicit",
+    "_cond_else",
+    "_cond_of",
     {
       "name": "_phantom_in",
       "unless": [
@@ -14353,59 +14646,7 @@
         }
       ]
     },
-    {
-      "name": "_phantom_arrow",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "_cond_layout_end"
-        }
-      ]
-    },
-    {
-      "name": "_phantom_bar",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "_cond_layout_end"
-        }
-      ]
-    },
-    {
-      "name": "_phantom_deriving",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "_cond_layout_end"
-        }
-      ]
-    },
-    {
-      "name": "_phantom_equals",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "_cond_layout_end"
-        }
-      ]
-    },
-    {
-      "name": "_phantom_linear_arrow",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "_cond_layout_end"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_varsym"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_left_section_op"
-        }
-      ]
-    },
+    "_phantom_arrow",
     {
       "name": "_cond_quote_start",
       "unless": [
@@ -14426,14 +14667,6 @@
         {
           "type": "STRING",
           "value": ".."
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_varsym"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_left_section_op"
         }
       ]
     },
@@ -14443,14 +14676,6 @@
         {
           "type": "STRING",
           "value": "."
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_qual_dot"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_varsym"
         }
       ]
     },
@@ -14460,66 +14685,22 @@
         {
           "type": "STRING",
           "value": "."
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_varsym"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_left_section_op"
         }
       ]
     },
-    {
-      "name": "_cond_dotdot",
-      "unless": [
-        {
-          "type": "STRING",
-          "value": ".."
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_qual_dot"
-        }
-      ]
-    },
-    {
-      "name": "_cond_tight_at",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "_varsym"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_left_section_op"
-        }
-      ]
-    },
-    {
-      "name": "_cond_prefix_at",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "_varsym"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_left_section_op"
-        }
-      ]
-    },
+    "_cond_dotdot",
+    "_cond_tight_at",
+    "_cond_prefix_at",
     {
       "name": "_cond_tight_bang",
       "unless": [
         {
           "type": "SYMBOL",
-          "name": "_varsym"
+          "name": "_cond_minus"
         },
         {
           "type": "SYMBOL",
-          "name": "_cond_left_section_op"
+          "name": "_varsym"
         }
       ]
     },
@@ -14528,11 +14709,11 @@
       "unless": [
         {
           "type": "SYMBOL",
-          "name": "_varsym"
+          "name": "_cond_minus"
         },
         {
           "type": "SYMBOL",
-          "name": "_cond_left_section_op"
+          "name": "_varsym"
         }
       ]
     },
@@ -14541,11 +14722,11 @@
       "unless": [
         {
           "type": "SYMBOL",
-          "name": "_varsym"
+          "name": "_cond_minus"
         },
         {
           "type": "SYMBOL",
-          "name": "_cond_left_section_op"
+          "name": "_varsym"
         }
       ]
     },
@@ -14554,154 +14735,32 @@
       "unless": [
         {
           "type": "SYMBOL",
-          "name": "_varsym"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_left_section_op"
-        }
-      ]
-    },
-    {
-      "name": "_cond_prefix_percent",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "_varsym"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_left_section_op"
-        }
-      ]
-    },
-    {
-      "name": "_cond_qualified_op",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "name"
-        }
-      ]
-    },
-    {
-      "name": "_cond_left_section_op",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "name"
-        },
-        {
-          "type": "STRING",
-          "value": "."
-        },
-        {
-          "type": "STRING",
-          "value": "|"
-        }
-      ]
-    },
-    {
-      "name": "_cond_no_section_op",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "name"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_varsym"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_consym"
-        },
-        {
-          "type": "STRING",
-          "value": "|"
-        },
-        {
-          "type": "STRING",
-          "value": "`"
-        },
-        {
-          "type": "STRING",
-          "value": "*"
-        },
-        {
-          "type": "STRING",
-          "value": "-"
-        },
-        {
-          "type": "SYMBOL",
           "name": "_cond_minus"
         },
         {
           "type": "SYMBOL",
-          "name": "_cond_qualified_op"
+          "name": "_varsym"
         }
       ]
     },
+    "_cond_prefix_percent",
+    "_cond_qualified_op",
+    "_cond_left_section_op",
+    "_section_varsym",
+    "_section_consym",
+    "_closing_star",
     {
       "name": "_varsym",
       "unless": [
         {
-          "type": "SYMBOL",
-          "name": "_cond_layout_end"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_prefix_percent"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_prefix_dot"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_phantom_linear_arrow"
-        },
-        {
           "type": "STRING",
           "value": "."
-        },
-        {
-          "type": "STRING",
-          "value": "|"
         }
       ]
     },
-    {
-      "name": "_cond_minus",
-      "unless": [
-        {
-          "type": "STRING",
-          "value": "-"
-        }
-      ]
-    },
-    {
-      "name": "_consym",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "_cond_layout_end"
-        }
-      ]
-    },
-    {
-      "name": "_cmd_unboxed_end",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "_varsym"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_left_section_op"
-        }
-      ]
-    },
+    "_cond_minus",
+    "_consym",
+    "_cmd_unboxed_end",
     {
       "name": "_sized_integer",
       "unless": [
@@ -14711,31 +14770,9 @@
         }
       ]
     },
-    {
-      "name": "_proc_keyword",
-      "unless": [
-        {
-          "type": "SYMBOL",
-          "name": "variable"
-        }
-      ]
-    },
-    {
-      "name": "_cond_layout_semicolon",
-      "unless": [
-        {
-          "type": "STRING",
-          "value": ";"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_cond_layout_end"
-        },
-        {
-          "type": "EOF"
-        }
-      ]
-    }
+    "_proc_keyword",
+    "_cond_layout_semicolon",
+    "name"
   ],
   "reserved": {}
 }

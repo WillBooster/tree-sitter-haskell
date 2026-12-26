@@ -8,12 +8,14 @@ f = a | a
 
 (haskell
   (declarations
-    (bind
-      (variable)
-      (match
-        (variable))))
-  (ERROR
-    (variable)))
+    (top_splice
+      (apply
+        (variable)
+        (ERROR
+          (match
+            (variable)))
+        (variable)))))
+
 
 ================================================================================
 varsym: error: lambda

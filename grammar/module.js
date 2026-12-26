@@ -120,13 +120,17 @@ module.exports = (extensions = true) => ({
 
   imports: $ => seq(semis($, field('import', $.import)), semi($)),
 
+  _last_imports: $ => semis($, field('import', $.import)),
+
   declarations: $ => seq($.declaration, repeat(seq(semi($), choice($.declaration, $.import))), semi_opt($)),
 
   _body: $ => seq(
     choice($._cmd_layout_start, alias($._cmd_layout_start_explicit, '{')),
     semi_opt($),
-    field('imports', optional($.imports)),
-    field('declarations', optional($.declarations)),
+    choice(
+      seq(field('imports', optional($.imports)), field('declarations', optional($.declarations))),
+      field('imports', alias($._last_imports, $.imports)),
+    ),
     $._layout_end,
   ),
 

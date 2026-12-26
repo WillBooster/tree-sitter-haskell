@@ -57,6 +57,7 @@ module.exports = grammar({
     /\p{Zs}/,
     /\t/,
     /\n/,
+    $._update,
     /\r/,
     $.cpp,
     $.comment,
