@@ -61,18 +61,18 @@ test('parses repeated unterminated macro-call comments in linear time', { timeou
 });
 
 // Cheap cases need more repetitions to span several CPU timer ticks. Nested recovery costs much more per line.
-test.each([
-  { line: 'v = let { x = 1 in x;\n', repetitions: 500 },
-  { line: 'v=let {x=1 in x;\nvalue = let { x = 1 in x;\n', repetitions: 500 },
-  { line: 'v = (R { x = 1\n', repetitions: 500 },
-  { line: 'v = (let { x = 1 in x);\n', repetitions: 150 },
-  { line: 'v = [let { x = 1 in x];\n', repetitions: 150 },
-  { line: 'v = ((let { x = let { y = 1 in y in x));\n', repetitions: 150 },
-  { line: 'v = (((let { x = let { y = let { z = 1 in z in y in x)));\n', repetitions: 150 },
-  { line: 'v = [[let { x = let { y = 1 in y in x]];\n', repetitions: 150 },
-  { line: 'v = (let { x = (let { y = ((let { z = 1 in z)) in y) in x);\n', repetitions: 150 },
-  { line: 'v = [let { x = [let { y = [[let { z = 1 in z]] in y] in x];\n', repetitions: 150 },
-])('parses malformed explicit lets in linear time: $line', { timeout: 60_000 }, ({ line, repetitions }) => {
+test.each<[string, number]>([
+  ['v = let { x = 1 in x;\n', 500],
+  ['v=let {x=1 in x;\nvalue = let { x = 1 in x;\n', 500],
+  ['v = (R { x = 1\n', 500],
+  ['v = (let { x = 1 in x);\n', 150],
+  ['v = [let { x = 1 in x];\n', 150],
+  ['v = ((let { x = let { y = 1 in y in x));\n', 150],
+  ['v = (((let { x = let { y = let { z = 1 in z in y in x)));\n', 150],
+  ['v = [[let { x = let { y = 1 in y in x]];\n', 150],
+  ['v = (let { x = (let { y = ((let { z = 1 in z)) in y) in x);\n', 150],
+  ['v = [let { x = [let { y = [[let { z = 1 in z]] in y] in x];\n', 150],
+])('parses malformed explicit lets in linear time: %j', { timeout: 60_000 }, (line, repetitions) => {
   expectLinearTime(line.repeat(repetitions), line.repeat(repetitions * 10), 18);
 });
 
