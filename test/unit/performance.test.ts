@@ -35,7 +35,7 @@ test.each([' + ', ' {- c -} '])(
   }
 );
 
-test.each(['class ', 'data ', 'newtype '])(
+test.each(['class (', 'data (', 'newtype ('])(
   'recovers from repeated %j in linear time',
   { timeout: 60_000 },
   (keyword) => {

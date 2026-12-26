@@ -3877,17 +3877,11 @@ static CtrResult ctr_top(Env *env, Lexed next) {
         case ':':
           if (char1(env, ':')) break;
           return CtrUndecided;
-        case 'c':
-          return ctr_stop_on_token(env, "class");
-        case 'd':
-          return ctr_stop_on_token(env, "data");
         case 'f':
           SEQ(ctr_stop_on_token(env, "forall"));
           return ctr_stop_on_token(env, "family");
         case 'i':
           return ctr_stop_on_token(env, "instance");
-        case 'n':
-          return ctr_stop_on_token(env, "newtype");
         default:
           return CtrUndecided;
       }
@@ -3952,7 +3946,10 @@ static CtrResult ctr_lookahead_step(Env *env, CtrState *state, Lexed next) {
           state->reset = take_char_literal(env);
           return CtrUndecided;
         default:
-          if (varid_start_char(peek0(env))) state->reset = advance_while(env, 1, is_id_char);
+          if (varid_start_char(peek0(env))) {
+            if (token(env, "class") || token(env, "data") || token(env, "newtype")) return CtrImpossible;
+            state->reset = advance_while(env, 1, is_id_char);
+          }
           break;
       }
     default:
