@@ -17,7 +17,9 @@ module.exports = {
   ),
 
   // Types use `operator` alone, since the arrow is a function arrow there.
-  _operator_alias: $ => choice($.operator, alias($._linear_arrow, $.operator)),
+  _linear_arrow_operator: $ => alias($._linear_arrow, $.operator),
+
+  _operator_alias: $ => choice($.operator, $._linear_arrow_operator),
 
   _parenthesized_star: $ => alias($._closing_star, '*'),
 

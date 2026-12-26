@@ -269,7 +269,7 @@ module.exports = (unboxed = true) => ({
 
   _type_head_infix: $ => prec('infix', seq(
     field('left_operand', $.type_param),
-    field('operator', $._infix_tyconops),
+    field('operator', choice($._infix_tyconops, $._linear_arrow_operator)),
     field('right_operand', $.type_param),
   )),
 
@@ -286,7 +286,14 @@ module.exports = (unboxed = true) => ({
   /**
    * Instance heads are parsed as types; the infix form needs no lookahead since it is a type operator chain.
    */
-  _type_instance_head: $ => field('head', $.type),
+  _type_instance_head: $ => field('head', choice($.type, alias($._linear_arrow_head, $.infix_chain))),
+
+  // In types, the linear arrow builds a function instead of an operator chain.
+  _linear_arrow_head: $ => seq(
+    field('operand', $.type_operand),
+    field('operator', $._linear_arrow_operator),
+    field('operand', $.type_operand),
+  ),
 
   // ------------------------------------------------------------------------
   // type decl

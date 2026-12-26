@@ -586,3 +586,53 @@ e = (c ->.)
         (left_section
           (variable)
           (operator))))))
+
+================================================================================
+operator chains: linear arrows as operators in declaration heads
+================================================================================
+
+type a ⊸ b = a -> b
+newtype (a ->. b) c = D a
+class a ⊸ b
+instance a ⊸ b
+type instance a ->. b = c
+
+--------------------------------------------------------------------------------
+
+(haskell
+  (declarations
+    (type_synonym
+      (infix
+        (variable)
+        (operator)
+        (variable))
+      (function
+        (variable)
+        (variable)))
+    (newtype
+      (infix
+        (variable)
+        (operator)
+        (variable))
+      (type_params
+        (variable))
+      (newtype_constructor
+        (constructor)
+        (field
+          (variable))))
+    (class
+      (infix
+        (variable)
+        (operator)
+        (variable)))
+    (instance
+      (infix_chain
+        (variable)
+        (operator)
+        (variable)))
+    (type_instance
+      (infix_chain
+        (variable)
+        (operator)
+        (variable))
+      (variable))))

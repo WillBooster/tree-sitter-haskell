@@ -329,7 +329,7 @@ module.exports = (extensions = true) => ({
       seq(
         $._cond_left_section_op,
         field('operator', choice(
-          alias($._linear_arrow, $.operator),
+          $._linear_arrow_operator,
           $._operator_minus,
           $._op_ticked,
           $._qsym,

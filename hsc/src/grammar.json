@@ -1528,8 +1528,17 @@
             "type": "FIELD",
             "name": "operator",
             "content": {
-              "type": "SYMBOL",
-              "name": "_infix_tyconops"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_infix_tyconops"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_linear_arrow_operator"
+                }
+              ]
             }
           },
           {
@@ -1590,9 +1599,52 @@
       "type": "FIELD",
       "name": "head",
       "content": {
-        "type": "SYMBOL",
-        "name": "type"
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "type"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_linear_arrow_head"
+            },
+            "named": true,
+            "value": "infix_chain"
+          }
+        ]
       }
+    },
+    "_linear_arrow_head": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "operand",
+          "content": {
+            "type": "SYMBOL",
+            "name": "type_operand"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "operator",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_linear_arrow_operator"
+          }
+        },
+        {
+          "type": "FIELD",
+          "name": "operand",
+          "content": {
+            "type": "SYMBOL",
+            "name": "type_operand"
+          }
+        }
+      ]
     },
     "type_synonym": {
       "type": "SEQ",
@@ -4272,13 +4324,8 @@
                     "type": "CHOICE",
                     "members": [
                       {
-                        "type": "ALIAS",
-                        "content": {
-                          "type": "SYMBOL",
-                          "name": "_linear_arrow"
-                        },
-                        "named": true,
-                        "value": "operator"
+                        "type": "SYMBOL",
+                        "name": "_linear_arrow_operator"
                       },
                       {
                         "type": "SYMBOL",
@@ -13055,6 +13102,15 @@
         }
       ]
     },
+    "_linear_arrow_operator": {
+      "type": "ALIAS",
+      "content": {
+        "type": "SYMBOL",
+        "name": "_linear_arrow"
+      },
+      "named": true,
+      "value": "operator"
+    },
     "_operator_alias": {
       "type": "CHOICE",
       "members": [
@@ -13063,13 +13119,8 @@
           "name": "operator"
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_linear_arrow"
-          },
-          "named": true,
-          "value": "operator"
+          "type": "SYMBOL",
+          "name": "_linear_arrow_operator"
         }
       ]
     },
