@@ -48,21 +48,20 @@ test('parses repeated unterminated macro-call comments in linear time', { timeou
   expectLinearTime(prefix + 'import /* a\n'.repeat(500), prefix + 'import /* a\n'.repeat(2000), 9);
 });
 
+// Cheap cases need more repetitions to span several CPU timer ticks. Nested recovery costs much more per line.
 test.each([
-  'v = let { x = 1 in x;\n',
-  'v=let {x=1 in x;\nvalue = let { x = 1 in x;\n',
-  'v = (let { x = 1 in x);\n',
-  'v = [let { x = 1 in x];\n',
-  'v = (R { x = 1\n',
-  'v = ((let { x = let { y = 1 in y in x));\n',
-  'v = (((let { x = let { y = let { z = 1 in z in y in x)));\n',
-  'v = [[let { x = let { y = 1 in y in x]];\n',
-  'v = (let { x = (let { y = ((let { z = 1 in z)) in y) in x);\n',
-  'v = [let { x = [let { y = [[let { z = 1 in z]] in y] in x];\n',
-])('parses malformed explicit lets in linear time: %j', { timeout: 60_000 }, (line) => {
-  // Nested recovery is costly per line: keep the tenfold comparison within slow runners' timeout while measuring
-  // enough lines for the smaller parse to span several thread CPU timer ticks.
-  expectLinearTime(line.repeat(500), line.repeat(5000), 18);
+  { line: 'v = let { x = 1 in x;\n', repetitions: 500 },
+  { line: 'v=let {x=1 in x;\nvalue = let { x = 1 in x;\n', repetitions: 500 },
+  { line: 'v = (R { x = 1\n', repetitions: 500 },
+  { line: 'v = (let { x = 1 in x);\n', repetitions: 150 },
+  { line: 'v = [let { x = 1 in x];\n', repetitions: 150 },
+  { line: 'v = ((let { x = let { y = 1 in y in x));\n', repetitions: 150 },
+  { line: 'v = (((let { x = let { y = let { z = 1 in z in y in x)));\n', repetitions: 150 },
+  { line: 'v = [[let { x = let { y = 1 in y in x]];\n', repetitions: 150 },
+  { line: 'v = (let { x = (let { y = ((let { z = 1 in z)) in y) in x);\n', repetitions: 150 },
+  { line: 'v = [let { x = [let { y = [[let { z = 1 in z]] in y] in x];\n', repetitions: 150 },
+])('parses malformed explicit lets in linear time: $line', { timeout: 60_000 }, ({ line, repetitions }) => {
+  expectLinearTime(line.repeat(repetitions), line.repeat(repetitions * 10), 18);
 });
 
 function expectLinearTime(small: string, large: string, maxRatio: number, expectedError = true): void {
