@@ -24,7 +24,6 @@ test.each([' + ', ' {- c -} '])(
   (separator) => {
     const source = (size: number): string =>
       `f = [ ${Array.from({ length: size }, (_, index) => `a${index}`).join(separator)} ]\n`;
-    // Thread CPU time can advance in ticks of a few milliseconds, so the smaller input must take several ticks.
     const small = source(8000);
     const large = source(32_000);
     const tree = parser.parse(large)!;
@@ -60,7 +59,7 @@ test('parses repeated unterminated macro-call comments in linear time', { timeou
   expectLinearTime(prefix + 'import /* a\n'.repeat(500), prefix + 'import /* a\n'.repeat(2000), 9);
 });
 
-// Cheap cases need more repetitions to span several CPU timer ticks. Nested recovery costs much more per line.
+// Nested recovery costs much more per line, so those cases use fewer repetitions.
 test.each<[string, number]>([
   ['v = let { x = 1 in x;\n', 500],
   ['v=let {x=1 in x;\nvalue = let { x = 1 in x;\n', 500],
