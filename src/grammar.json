@@ -11499,96 +11499,28 @@
         "type": "SEQ",
         "members": [
           {
-            "type": "PATTERN",
-            "value": "[0-9][0-9_]*"
-          },
-          {
             "type": "CHOICE",
-            "members": [
-              {
-                "type": "IMMEDIATE_TOKEN",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "##?"
-                }
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "_binary_literal": {
-      "type": "TOKEN",
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "PATTERN",
-            "value": "0[bB][01_]+"
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "IMMEDIATE_TOKEN",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "##?"
-                }
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "_octal_literal": {
-      "type": "TOKEN",
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "PATTERN",
-            "value": "0[oO][0-7]+"
-          },
-          {
-            "type": "CHOICE",
-            "members": [
-              {
-                "type": "IMMEDIATE_TOKEN",
-                "content": {
-                  "type": "PATTERN",
-                  "value": "##?"
-                }
-              },
-              {
-                "type": "BLANK"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    "_hex_literal": {
-      "type": "TOKEN",
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "SEQ",
             "members": [
               {
                 "type": "PATTERN",
-                "value": "0[xX]_*"
+                "value": "[0-9][0-9_]*"
               },
               {
                 "type": "PATTERN",
-                "value": "[0-9a-fA-F](?:_*[0-9a-fA-F])*"
+                "value": "0[bBoO][0-9_]+"
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "PATTERN",
+                    "value": "0[xX]_*"
+                  },
+                  {
+                    "type": "PATTERN",
+                    "value": "[0-9a-fA-F](?:_*[0-9a-fA-F])*"
+                  }
+                ]
               }
             ]
           },
@@ -11619,19 +11551,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_binary_literal"
-        },
-        {
-          "type": "SYMBOL",
           "name": "_integer_literal"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_octal_literal"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_hex_literal"
         }
       ]
     },

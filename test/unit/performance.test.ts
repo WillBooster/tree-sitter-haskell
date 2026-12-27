@@ -81,10 +81,9 @@ function nestedDo(depth: number): string {
 
 function expectLinearTime(small: string, large: string, maxRatio: number, expectedError = true): void {
   parseCpuTime(large, expectedError);
-  let smallFastest = Infinity;
-  let largeFastest = Infinity;
-  for (let run = 0; run < 5; run++) {
-    smallFastest = Math.min(smallFastest, sampleCpuTime(small, expectedError));
+  const smallFastest = Math.min(...Array.from({ length: 5 }, () => sampleCpuTime(small, expectedError)));
+  let largeFastest = sampleCpuTime(large, expectedError);
+  for (let run = 1; run < 5 && largeFastest >= smallFastest * maxRatio; run++) {
     largeFastest = Math.min(largeFastest, sampleCpuTime(large, expectedError));
   }
   expect(largeFastest / smallFastest).toBeLessThan(maxRatio);
