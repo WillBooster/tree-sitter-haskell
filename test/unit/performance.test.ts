@@ -14,7 +14,6 @@ test('parses a file with an error on each line in linear time', { timeout: 60_00
   const line = '= a\n';
   const small = line.repeat(2000);
   const large = line.repeat(20_000);
-  parseCpuTime(large);
   expectLinearTime(small, large, 18);
 });
 
@@ -81,12 +80,17 @@ function nestedDo(depth: number): string {
 
 function expectLinearTime(small: string, large: string, maxRatio: number, expectedError = true): void {
   parseCpuTime(large, expectedError);
-  const smallFastest = Math.min(...Array.from({ length: 5 }, () => sampleCpuTime(small, expectedError)));
-  let largeFastest = sampleCpuTime(large, expectedError);
-  for (let run = 1; run < 5 && largeFastest >= smallFastest * maxRatio; run++) {
-    largeFastest = Math.min(largeFastest, sampleCpuTime(large, expectedError));
+  const samples = [];
+  let passing = 0;
+  // Pair adjacent samples so separate minima cannot mix Wasm compilation tiers.
+  for (let run = 0; run < 5 && passing < 3; run++) {
+    const smallTime = sampleCpuTime(small, expectedError);
+    const largeTime = sampleCpuTime(large, expectedError);
+    const ratio = largeTime / smallTime;
+    samples.push({ smallTime, largeTime, ratio });
+    if (ratio < maxRatio) passing++;
   }
-  expect(largeFastest / smallFastest).toBeLessThan(maxRatio);
+  expect(passing, `parse CPU microseconds: ${JSON.stringify(samples)}`).toBe(3);
 }
 
 function sampleCpuTime(source: string, expectedError: boolean): number {
