@@ -52,19 +52,9 @@ module.exports = (hashSuffix = /##?/) => {
     ),
   ),
 
-  _integer_literal: _ => magic_hash(decimal),
-  _binary_literal: _ => magic_hash(/0[bB][01_]+/),
-  _octal_literal: _ => magic_hash(/0[oO][0-7]+/),
+  _integer_literal: _ => magic_hash(choice(decimal, /0[bBoO][0-9_]+/, seq(hex_prefix, hex_digits))),
 
-  _hex_literal: _ => magic_hash(seq(hex_prefix, hex_digits)),
-
-  integer: $ => choice(
-    ...(hashSuffix ? [$._sized_integer] : []),
-    $._binary_literal,
-    $._integer_literal,
-    $._octal_literal,
-    $._hex_literal,
-  ),
+  integer: $ => hashSuffix ? choice($._sized_integer, $._integer_literal) : $._integer_literal,
 
   _stringly: $ => choice(
     $.string,
