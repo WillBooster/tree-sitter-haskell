@@ -4,7 +4,6 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-# A generation profile makes the parsers slightly faster but their Wasm about 9% larger.
 grammars=$(node -e 'const {grammars} = require("./tree-sitter.json"); console.log([...new Set(grammars.map(({path}) => path ?? "."))].sort().join("\n"));')
 while IFS= read -r grammar; do
   script/tree-sitter generate "$grammar/grammar.js"
@@ -12,6 +11,6 @@ done <<< "$grammars"
 
 if [[ ${1:-} == --build-wasm ]]; then
   while IFS= read -r grammar; do
-    script/tree-sitter build --wasm --optimization 2 "$grammar"
+    script/tree-sitter build --wasm "$grammar"
   done <<< "$grammars"
 fi

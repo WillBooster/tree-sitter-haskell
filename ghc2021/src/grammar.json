@@ -13298,7 +13298,6 @@
     "_field_type",
     "_type_head",
     "_type_annotation",
-    "_kind_annotation",
     "_number",
     "_stringly",
     "_universal",
@@ -13307,6 +13306,7 @@
     "_layout_end",
     "_unboxed_close",
     "_colon2",
+    "_arrow",
     "_sym_prefix"
   ],
   "supertypes": [
