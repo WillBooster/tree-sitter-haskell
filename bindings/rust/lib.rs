@@ -1,6 +1,6 @@
 //! This crate provides Haskell language support for the [tree-sitter] parsing library.
 //!
-//! The parsers use ABI `0x57420017` and require [`willbooster-tree-sitter`] version 60.0.3 or later.
+//! The parsers use ABI `0x57420018` and require [`willbooster-tree-sitter`] version 62.0.3 or later.
 //! Upstream's `tree-sitter` crate rejects this ABI with a `LanguageError`.
 //!
 //! Typically, you will use the [`LANGUAGE`] constant to add this language to a
@@ -19,7 +19,7 @@
 //! assert!(!tree.root_node().has_error());
 //! ```
 //!
-//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/60.0.3/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/62.0.3/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 //! [`willbooster-tree-sitter`]: https://crates.io/crates/willbooster-tree-sitter
 

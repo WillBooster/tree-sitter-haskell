@@ -38,7 +38,6 @@ module.exports = {
     $._pat_wildcard,
 
     $._tyconid,
-    $._tyconids,
     $._tycon,
     $._qtycon,
     $._tycons,
@@ -58,12 +57,12 @@ module.exports = {
     $._universal,
 
     $._function_head_patterns,
-    $._function_head,
 
     $._layout_end,
     $._unboxed_close,
     $._colon2,
     $._arrow,
+    $._linear_arrow,
     $._sym_prefix,
   ],
 }
