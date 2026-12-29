@@ -94,7 +94,13 @@ function build(name: string, debug: boolean): Promise<string> {
   let pending = builds.get(library);
   if (!pending) {
     const args = ['build', ...(debug ? ['-0'] : []), '-o', library, name === 'hsc' ? 'hsc' : '.'];
-    pending = run(cli, args, options).then(() => library);
+    pending = run(cli, args, options).then(
+      () => library,
+      (error: Error) => {
+        builds.delete(library);
+        throw error;
+      }
+    );
     builds.set(library, pending);
   }
   return pending;
