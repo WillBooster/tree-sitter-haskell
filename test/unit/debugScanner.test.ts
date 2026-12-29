@@ -95,7 +95,9 @@ async function parseTail(library: string, name: string, input: string): Promise<
     name,
     input,
   ];
-  const child = spawn(cli, args, { cwd: root, timeout: 120_000, stdio: ['ignore', 'pipe', 'ignore'] });
+  const child = spawn(cli, args, { cwd: root, timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
+  // On macOS concurrent debug scanners spend more CPU writing to /dev/null than to independent pipes.
+  child.stderr.resume();
   let tail = '';
   child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
     tail = (tail + chunk).slice(-4096);
