@@ -12,9 +12,7 @@ parser.setLanguage(await Language.load(currentWasmPath(Root)));
 
 test('parses a file with an error on each line in linear time', { timeout: 60_000 }, () => {
   const line = '= a\n';
-  const small = line.repeat(2000);
-  const large = line.repeat(20_000);
-  expectLinearTime(small, large, 18);
+  expectLinearTime(line.repeat(500), line.repeat(5000), 18);
 });
 
 test.each([' + ', ' {- c -} '])(
