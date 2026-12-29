@@ -117,11 +117,15 @@ async function parseTail(library: string, name: string, input: string): Promise<
     name,
     input,
   ];
-  const child = spawn(cli, args, { cwd: root, timeout: options.timeout, stdio: ['ignore', 'pipe', 'pipe'] });
-  // On macOS concurrent debug scanners spend more CPU writing to /dev/null than to independent pipes.
-  child.stderr.resume();
+  // Concurrent debug scanners contend on /dev/null on macOS, while piping the same logs slows down Linux.
+  const child = spawn(cli, args, {
+    cwd: root,
+    timeout: options.timeout,
+    stdio: ['ignore', 'pipe', process.platform === 'darwin' ? 'pipe' : 'ignore'],
+  });
+  child.stderr?.resume();
   let tail = '';
-  child.stdout.setEncoding('utf8').on('data', (chunk: string) => {
+  child.stdout!.setEncoding('utf8').on('data', (chunk: string) => {
     tail = (tail + chunk).slice(-4096);
   });
   const [code] = await once(child, 'close');
