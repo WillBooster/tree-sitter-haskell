@@ -13,7 +13,7 @@ Haskell grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), f
 to its authors and contributors. This is not an official release of that project.
 
 This fork is based on upstream's version 0.23.1 grammar and generates the parser with the
-[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420016`, which upstream Tree-sitter runtimes and WillBooster runtimes prior to 56.0.0 reject. This package targets and requires the fork's runtime (`@willbooster/web-tree-sitter` / `willbooster-tree-sitter` version 56.0.0 or later).
+[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parsers use ABI `0x57420017` and require `@willbooster/web-tree-sitter` or `willbooster-tree-sitter` version 60.0.3 or later. Upstream Tree-sitter runtimes reject this ABI.
 [Upstream's README at that version](https://github.com/tree-sitter/tree-sitter-haskell/blob/v0.23.1/README.md) lists
 the supported language extensions. The fork's node contracts are described below.
 
@@ -57,7 +57,7 @@ recovery produces may change; such changes are released as new major versions.
 ## Usage
 
 The npm package ships `tree-sitter-haskell.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 56.0.0 or later, which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 60.0.3 or later, which runs in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -126,7 +126,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@59.0.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@61.0.5 --rename tree-sitter
 cargo add willbooster-tree-sitter-haskell --rename tree-sitter-haskell
 ```
 
