@@ -13,6 +13,7 @@ const cli = 'script/tree-sitter';
 const run = promisify(execFile);
 const options = { cwd: root, timeout: 120_000, maxBuffer: 16 * 1024 * 1024 };
 const builds = new Map<string, Promise<string>>();
+const commands = new Set<Promise<unknown>>();
 let workspace: string;
 
 beforeAll(() => {
@@ -22,19 +23,21 @@ beforeAll(() => {
   for (const { label, source } of examples) fs.writeFileSync(path.join(workspace, `${label}.hs`), source);
 });
 
-afterAll(() => {
+afterAll(async () => {
+  // Vitest can finish an aborted test while its native command is still using the workspace.
+  await Promise.allSettled(commands);
   builds.clear();
   if (workspace) fs.rmSync(workspace, { recursive: true, force: true });
-});
+}, options.timeout + 10_000);
 
 test.concurrent.for(languages.flatMap((name) => [false, true].map((debug) => ({ name, debug }))))(
   'preserves deep $name patterns and following-name ranges in native builds with debug=$debug',
   { timeout: 300_000 },
-  async ({ name, debug }, { expect }) => {
-    const library = await build(name, debug);
+  async ({ name, debug }, { expect, signal }) => {
+    const library = await command(signal, () => build(name, debug));
     for (const { label, source } of examples) {
       const input = path.join(workspace, `${label}.hs`);
-      const tail = await parseTail(library, name, input);
+      const tail = await command(signal, () => parseTail(library, name, input));
       const row = source.split('\n').length - 2;
       expect(tail, label).toContain(
         `    (bind [${row}, 0] - [${row}, 13]\n      name: (variable [${row}, 0] - [${row}, 9])`
@@ -43,14 +46,14 @@ test.concurrent.for(languages.flatMap((name) => [false, true].map((debug) => ({ 
   }
 );
 
-test.concurrent('scanner diagnostics preserve long-line trees', async ({ expect }) => {
-  const debug = await build('haskell', true);
-  const optimized = await build('haskell', false);
-  await run(cli, ['test', '--lib-path', debug, '--lang-name', 'haskell'], options);
+test.concurrent('scanner diagnostics preserve long-line trees', async ({ expect, signal }) => {
+  const debug = await command(signal, () => build('haskell', true));
+  const optimized = await command(signal, () => build('haskell', false));
+  await command(signal, () => run(cli, ['test', '--lib-path', debug, '--lang-name', 'haskell'], options));
 
   const input = path.join(workspace, 'diagnostics.hs');
   const parse = (library: string): Promise<{ stdout: string; stderr: string }> =>
-    run(cli, ['parse', '--lib-path', library, '--lang-name', 'haskell', input], options);
+    command(signal, () => run(cli, ['parse', '--lib-path', library, '--lang-name', 'haskell', input], options));
   const check = async (source: string): Promise<string> => {
     fs.writeFileSync(input, source);
     const { stdout, stderr } = await parse(debug);
@@ -72,6 +75,19 @@ test.concurrent('scanner diagnostics preserve long-line trees', async ({ expect 
   }
   await check(layoutSource(160, '1'));
 }, 300_000);
+
+async function command<T>(signal: AbortSignal, start: () => Promise<T>): Promise<T> {
+  signal.throwIfAborted();
+  const pending = start();
+  commands.add(pending);
+  try {
+    const result = await pending;
+    signal.throwIfAborted();
+    return result;
+  } finally {
+    commands.delete(pending);
+  }
+}
 
 function build(name: string, debug: boolean): Promise<string> {
   const library = path.join(workspace, `${name}-${debug ? 'debug' : 'optimized'}.dylib`);
@@ -95,7 +111,7 @@ async function parseTail(library: string, name: string, input: string): Promise<
     name,
     input,
   ];
-  const child = spawn(cli, args, { cwd: root, timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(cli, args, { cwd: root, timeout: options.timeout, stdio: ['ignore', 'pipe', 'pipe'] });
   // On macOS concurrent debug scanners spend more CPU writing to /dev/null than to independent pipes.
   child.stderr.resume();
   let tail = '';
