@@ -11,10 +11,12 @@ const KillMargin = 10_000;
 // entire process tree. Only the watcher inherits ignored SIGTERM so it survives until
 // the pipe closes and can give Git time to release locks before killing stalled parsers.
 const RunInGroup = `
+set +o monitor
+set +o errexit
 exec 3<&0
 trap "" TERM
 (
-  read -r -t "$1" <&3 || :
+  read -r -t "$1" <&3
   kill -TERM -- -$$
   sleep 0.5
   kill -KILL -- -$$
@@ -22,10 +24,10 @@ trap "" TERM
 watcher=$!
 trap - TERM
 shift
-status=0
-"$@" </dev/null 3<&- || status=$?
+"$@" </dev/null 3<&-
+status=$?
 kill -KILL "$watcher"
-wait "$watcher" 2>/dev/null || :
+wait "$watcher" 2>/dev/null
 exit "$status"
 `;
 
