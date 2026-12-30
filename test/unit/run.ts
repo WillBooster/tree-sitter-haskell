@@ -14,17 +14,18 @@ const RunInGroup = `
 exec 3<&0
 trap "" TERM
 (
-  read -r <&3
+  read -r -t "$1" <&3 || :
   kill -TERM -- -$$
   sleep 0.5
   kill -KILL -- -$$
 ) &
 watcher=$!
 trap - TERM
-"$@" </dev/null 3<&-
-status=$?
+shift
+status=0
+"$@" </dev/null 3<&- || status=$?
 kill -KILL "$watcher"
-wait "$watcher" 2>/dev/null
+wait "$watcher" 2>/dev/null || :
 exit "$status"
 `;
 
@@ -32,7 +33,9 @@ export function testCommand(name: string, command: [string, ...string[]], timeou
   test(
     name,
     async () => {
-      const child = spawn('bash', ['-c', RunInGroup, 'bash', ...command], {
+      // An inherited TMOUT would otherwise shorten the watcher's read.
+      const seconds = Math.ceil((timeout + KillMargin) / 1000);
+      const child = spawn('bash', ['-c', RunInGroup, 'bash', String(seconds), ...command], {
         cwd: repositoryRoot,
         detached: true,
         // The CLI caches compiled parsers by language name in a directory shared by every checkout and reuses one that is
