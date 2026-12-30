@@ -27,9 +27,11 @@ export default defineConfig({
         plugins: [
           {
             name: 'examples-first',
-            configureVitest({ vitest }) {
+            configureVitest({ project, vitest }) {
               const { sequence } = vitest.config;
-              if (sequence.sequencer === BaseSequencer) sequence.sequencer = ExamplesFirst;
+              if (project.config.maxWorkers > 1 && sequence.sequencer === BaseSequencer) {
+                sequence.sequencer = ExamplesFirst;
+              }
             },
           },
         ],
