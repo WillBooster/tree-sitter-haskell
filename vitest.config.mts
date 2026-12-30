@@ -22,9 +22,17 @@ export default defineConfig({
   test: {
     // tsconfig.json declares the `vitest/globals` types, so the runner must provide those globals.
     globals: true,
-    sequence: { sequencer: ExamplesFirst },
     projects: [
       {
+        plugins: [
+          {
+            name: 'examples-first',
+            configureVitest({ vitest }) {
+              const { sequence } = vitest.config;
+              if (sequence.sequencer === BaseSequencer) sequence.sequencer = ExamplesFirst;
+            },
+          },
+        ],
         test: {
           name: 'node',
           globalSetup: 'test/helpers/installCli.ts',
