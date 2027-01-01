@@ -70,7 +70,6 @@ prepareCheckout() {
 }
 
 cd "$(dirname "$0")/.."
-export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
 clone xmonad https://github.com/xmonad/xmonad 1396343a58c9cd205457a5658ec18a20e91e49b1
 clone pandoc https://github.com/jgm/pandoc 8a72b8449ddccd84fcdffc1a09ae18c4baaca32a
